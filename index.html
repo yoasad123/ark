@@ -156,6 +156,10 @@ h2>span:first-child{display:flex;flex-wrap:wrap;gap:0 14px}h2 .so+.so{margin-lef
 @media(prefers-reduced-motion:reduce){.xd,.row .cv{transition:none}}
 @media(max-width:420px){.og .oi{width:18px;height:18px;margin-right:5px}.og .oi img{width:18px!important;height:18px!important}.og td{padding-left:8px}.og .tkl{display:block;font-size:11px;line-height:1}}
 .og .ol{display:inline-block;vertical-align:middle;text-align:left}
+.ic .dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:3px 14px;width:100%}.ic i.dt{display:flex;align-items:center;gap:5px;min-width:0}.ic i.dt>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ic i.dt em{font-style:normal;color:var(--t);font-weight:500;white-space:nowrap}
+.ic .sm{flex-basis:100%;margin-top:6px;font-size:12px;color:var(--s);line-height:1.6}.ic .sm b{color:var(--t)}.ic .sm b.hi{color:var(--a)}.ic .sm .ed{color:var(--a);font-weight:600;font-size:12px;margin-left:4px}
+@media(max-width:420px){.ic .dg{grid-template-columns:1fr 1fr;gap:3px 10px}}
+.ic.fin{animation:fin .22s ease}@keyframes fin{from{opacity:0;transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){.ic.fin{animation:none}}
 </style>
 </head>
 <body>
@@ -308,7 +312,7 @@ function render(){
     L.push({x:k.id,id:k.id,name:k.name,g,p:k.price,items:k.items,cn:m8?'芯片礼包':pnR(k.name)!==k.name?esc(k.name):'',nm:(m8?'직군 칩 패키지':pn(k.name)),sp:sub(k.price)+a3m(k.price),e,ch:chips(k.items,m8),d,gen:m8})});
   const V=L;PKM={};V.forEach(x=>{PKM[x.x]=x;const r=r0(x);x.r=isNaN(r)?-9:r});V.sort((a,b)=>b.r-a.r||a.p-b.p);
   const ed=x=>x.id&&x.id[0]!=='y';
-  const one=x=>row(x.nm,segs([x.cn,x.sp,x.e,x.d?`<span class="nt">${x.d}</span>`:'']),vcell(x,m),`data-x="${x.x}" tabindex="0" role="button" aria-expanded="${OPEN.has(x.x)}"`,x.ch||'',OPEN.has(x.x))+(OPEN.has(x.x)&&r?`<div class="xd on"><div class="xi">${pkBody(x)}</div></div>`:'');
+  const one=x=>row(x.nm,segs([x.cn,x.sp,x.e,x.d?`<span class="nt">${x.d}</span>`:'']),vcell(x,m),`data-x="${x.x}" tabindex="0" role="button" aria-expanded="${OPEN.has(x.x)}"`,(OPEN.has(x.x)&&r?chipsD(x):x.ch)||'',OPEN.has(x.x));
   const og=r?`<div class="seg ots">${[['b','일반'],['f','초회']].map(([k,t])=>`<button data-ot="${k}" class="${st.ot===k?'on':''}">${t}</button>`).join('')}</div><table class="og"><tr><th>상품</th><th>가격</th><th>뽑</th><th>1뽑</th></tr>${TIERS.map(([p,n,f])=>{const c=st.ot==='f'?f:n;return`<tr${p===648&&st.ot!=='f'?' class="tk"':''}><td><span class="oi"><img src="${ICON('至纯源石')}" width="${p>=328?26:p>=98?22:18}" height="${p>=328?26:p>=98?22:18}" alt="" onerror="this.remove()"></span><span class="ol">${p===648&&st.ot!=='f'?'<span class="tkl">1트럭 </span>':''}¥${p}${a3m(p)} · <b class="oc">${c}개</b></span></td><td>${fmt(krw(p))}원</td><td>${fP(c*.3)}</td><td class="${st.ot==='f'?'f':''}">${fmt(cost(p)/(c*.3))}원</td></tr>`}).join('')}</table>`:'';
   uT=r?cost(648)/(185*.3):0;let h=r?'':'<div class="bx">환율을 불러오는 중이에요</div>';
   const SEC={o:['오리지늄',null]};{const A=V.filter(x=>ALLG.includes(x.g));if(A.length)SEC.all=['전체',A]}['a','mc','mo','w','p','n','r','u'].forEach(g=>{const A=V.filter(x=>x.g===g);if(A.length)SEC[g]=[TABT[g]||TABN[g],A]});SEC.v=[TABT.v,null];
@@ -467,15 +471,13 @@ function openSheet(id){
   };
 }
 let PKM={};
-function pkBody(x){const wps=WPS(),ut=UT(),E=evl(x,'a'),G=evl(x,'g'),gn=n=>x.gen&&/双芯片$/.test(n)?'직군 듀얼 칩':x.gen&&/芯片$/.test(n)?'직군 칩':kn(n);
-  const rows=Object.entries(x.items).map(([n,c])=>{const k=KERN(n),g=PULL[n]!=null,pu=(PULL[n]||0)*c,w=k?0:g?pu*ut:ivOf(n)*c*wps,ic=ICON(n)&&!(x.gen&&/芯片$/.test(n));
-    return`<div class="rl">${ic?`<img src="${ICON(n)}" width="22" height="22" alt="" onerror="this.remove()">`:'<span class="ipx"></span>'}<span>${gn(n)}</span><b class="rc">${cnt(c)}</b><em>${k?'뽑 제외':`${g?fP(pu)+'뽑':fP(ivOf(n)*c)+' 이성'}<br>${fmt(w)}원`}</em></div>`}).join('');
-  return`<div class="xb">${x.d?`<div class="ds" style="margin:0 0 4px">${x.d}</div>`:''}${rows}
-  <div class="rs"><div><span>가격</span><b>${fmt(E.c)}원</b></div><div><span>뽑</span><b>${E.pu>0?fP(E.pu):'—'}</b><small>${E.pu>0?'1뽑 '+fmt(G.u)+'원':''}</small></div><div><span>재료 가치</span><b>${fmt(E.mw)}원</b><small>${E.mw>0?'이성 '+fmt(E.mw/wps):''}</small></div><div><span>1트럭 대비</span><b class="${E.r>.005?'hi':''}">${tpct(E.r)}</b><small>재료 포함 · 뽑만 ${tpct(G.r)}</small></div></div>
-  <div class="ds">가치 ${fmt(E.tot)}원 = 뽑 ${fP(E.pu)} × 1트럭 1뽑 ${fmt(ut)}원 + 재료 ${fmt(E.mw)}원${x.id&&x.id[0]!=='y'?` <button class="ed" data-e="${x.id}">수정</button>`:''}</div></div>`}
-function togPk(row){const id=row.dataset.x,x=PKM[id];if(!x||!st.rate)return;const nx=row.nextElementSibling,op=nx&&nx.classList.contains('xd');
-  if(op){OPEN.delete(id);row.classList.remove('open');row.setAttribute('aria-expanded','false');nx.classList.remove('on');setTimeout(()=>nx.remove(),260);return}
-  OPEN.add(id);row.classList.add('open');row.setAttribute('aria-expanded','true');row.insertAdjacentHTML('afterend',`<div class="xd"><div class="xi">${pkBody(x)}</div></div>`);const d=row.nextElementSibling;d.offsetHeight;d.classList.add('on')}
+function chipsD(x){const wps=WPS(),ut=UT(),E=evl(x,'a'),G=evl(x,'g'),gn=n=>x.gen&&/双芯片$/.test(n)?'직군 듀얼 칩':x.gen&&/芯片$/.test(n)?'직군 칩':kn(n);
+  const it=Object.entries(x.items).map(([n,c])=>{const k=KERN(n),g=PULL[n]!=null,w=k?0:g?(PULL[n]||0)*c*ut:ivOf(n)*c*wps,ic=ICON(n)&&!(x.gen&&/芯片$/.test(n));
+    return`<i class="dt">${ic?`<img src="${ICON(n)}" width="18" height="18" alt="" onerror="this.remove()">`:'<span class="ipx"></span>'}<span>${gn(n)} <b>${cnt(c)}</b></span><em>${k?'뽑 제외':fmt(w)+'원'}</em></i>`}).join('');
+  return`<div class="dg">${it}</div><div class="sm">가치 <b>${fmt(E.tot)}원</b> = 뽑 ${fP(E.pu)} × ${fmt(ut)}원 + 재료 ${fmt(E.mw)}원 · 트럭 <b class="${E.r>.005?'hi':''}">${tpct(E.r)}</b>${E.pu>0?` · 뽑만 ${tpct(G.r)}`:''}${x.id&&x.id[0]!=='y'?` <button class="ed" data-e="${x.id}">수정</button>`:''}</div>`}
+function togPk(row){const id=row.dataset.x,x=PKM[id];if(!x||!st.rate)return;const op=!OPEN.has(id),ic=row.querySelector('.ic');
+  op?OPEN.add(id):OPEN.delete(id);row.classList.toggle('open',op);row.setAttribute('aria-expanded',op);
+  if(ic){ic.innerHTML=op?chipsD(x):x.ch;ic.classList.remove('fin');ic.offsetWidth;ic.classList.add('fin')}}
 let LAST=null;function openS(){if($('#sbg').hidden){LAST=document.activeElement;$('#sbg').hidden=false;history.pushState({sh:1},'');$('#sheet').focus()}}
 function closeSheet(){if($('#sbg').hidden)return;$('#sbg').hidden=true;if(history.state&&history.state.sh)history.back();LAST&&LAST.focus&&LAST.focus()}
 addEventListener('popstate',()=>{$('#sbg').hidden=true});
