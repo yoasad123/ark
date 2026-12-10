@@ -41,7 +41,7 @@ h2 .seg button{padding:5px 10px;font-size:13px}
 .row.new{animation:fl 1.6s}
 @keyframes fl{0%,40%{background:var(--ab)}}
 .fab{position:fixed;z-index:5;right:24px;bottom:calc(24px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--t);color:#fff;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.18)}
-.fab.busy svg{animation:sp 1s linear infinite}
+#fab.busy svg{animation:sp 1s linear infinite}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--t);color:#fff;font-size:14px;padding:10px 16px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
 .drop{position:fixed;inset:0;background:rgba(49,130,246,.08);border:2px dashed var(--a);pointer-events:none}
@@ -50,7 +50,7 @@ h2 .seg button{padding:5px 10px;font-size:13px}
 @media(min-width:600px){.sheetbg{align-items:center}.sheet{border-radius:20px}main{max-width:640px;padding-top:64px}}
 @media(hover:hover){.row{margin:0 -12px;padding:16px 12px}.row:hover{background:var(--l)}.seg button:not(.on):hover{color:var(--t)}.pb:hover,.sec:hover,.ed:hover{opacity:.7}}
 @media(min-width:840px){.fab{right:calc(50vw - 392px)}}
-@media(max-width:374px){main{padding-left:16px;padding-right:16px}.rate b{font-size:38px}.seg button{padding:7px 10px}.row .n div{font-size:16px}}
+@media(max-width:374px){main{padding-left:16px;padding-right:16px}.hd h1{font-size:17px}.rate b{font-size:38px}.seg button{padding:7px 10px}.row .n div{font-size:16px}}
 .sheet input{font:inherit;border:0;border-bottom:1px solid var(--g);padding:10px 0;width:100%;outline:none;font-size:17px;background:none;color:var(--t)}
 .sheet input:focus{border-color:var(--a)}
 .sheet .nm{font-size:20px;font-weight:700}
@@ -103,23 +103,28 @@ h2>span:first-child{display:flex;flex-wrap:wrap;gap:0 14px}h2 .so+.so{margin-lef
 .br.me{color:var(--t);font-weight:600}.br.me b{background:var(--a)}
 .dl small.rt{font-size:12px;color:var(--s);margin-left:2px;white-space:nowrap}.dl.hd{font-size:12px;color:var(--s);margin-top:12px;padding-bottom:2px}
 .fi{display:flex;align-items:center;gap:6px;color:var(--s)}.fi input{width:64px!important;text-align:right;padding:4px 0!important;font-size:16px!important}
+.hd{display:flex;align-items:center;margin-bottom:28px}.hd h1{font-size:20px;font-weight:700}
+#cur{display:flex;flex-direction:column;margin-top:4px}
+.cr{display:flex;align-items:center;gap:12px;padding:12px 0;text-align:left;width:100%}
+.cr i{width:20px;height:20px;border-radius:50%;border:2px solid var(--g);flex:none}.cr.on i{border:6px solid var(--a)}
+.cr span{flex:1;font-size:17px;font-weight:600}.cr span small,.cr b small{display:block;font-size:12px;font-weight:400;color:var(--s);margin-top:2px}
+.cr b{font-size:17px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.cr em{font-style:normal;width:52px;text-align:right;font-size:13px;font-weight:600;color:var(--s)}.cr em.lo{color:var(--a)}
+#pay{margin-top:4px;font-size:13px;font-weight:500}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-top:48px}.ph h2{margin:0;font-size:20px;font-weight:700;color:var(--t)}.ph .seg{margin:0}
+.row .v small.hi{color:var(--a);font-weight:600}
 </style>
 </head>
 <body>
 <main>
-  <div class="cap">¥1 결제하면 실제로</div>
-  <div class="rate"><b id="rv">—</b><span id="ru">원</span>
-    <span class="top"><button class="rf" id="th" aria-label="테마"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button class="rf" id="rf" aria-label="새로고침"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg></button></span>
-  </div>
-  <div class="cmp" id="cmp" hidden></div>
-  <div class="cap" style="margin-top:32px">결제 통화</div>
-  <div class="pr"><div class="seg" id="cur"><button data-c="cny">위안</button><button data-c="twd">대만달러</button><button data-c="hkd">홍콩달러</button><button data-c="usd">미국달러</button></div><button class="pb" id="pay"></button></div>
-
-  <div class="seg md" id="mode"><button data-m="g">가챠 재화만</button><button data-m="a">이성 가치 포함</button></div>
+  <header class="hd"><h1>명방 중섭 결제 계산기</h1><span class="top"><button class="rf" id="fab" aria-label="스크린샷 인식" title="스크린샷 인식 (붙여넣기·끌어놓기 가능)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-4.5-4.5L5 21"/></svg></button><button class="rf" id="th" aria-label="테마"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button class="rf" id="rf" aria-label="새로고침"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg></button></span></header>
+  <div class="cap">¥1 결제하면</div>
+  <div id="cur"></div>
+  <button class="pb" id="pay"></button>
+  <div class="ph"><h2>패키지</h2><div class="seg" id="mode"><button data-m="g">뽑기만</button><button data-m="a">재료까지</button></div></div>
   <div id="list"></div>
 </main>
 
-<button class="fab" id="fab" aria-label="이미지" title="스크린샷 인식 (붙여넣기·끌어놓기 가능)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-4.5-4.5L5 21"/></svg></button>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <div class="toast" id="toast"></div>
 <div class="drop" id="drop" hidden></div>
@@ -176,13 +181,13 @@ const accOf=()=>ACC.find(a=>a[0]===st.acc)||ACC[0];
 function ivOf(n){const a=accOf(),v=IV[n]||0;if(n==='龙门币')return .0036*a[2];if(/作战记录/.test(n))return EXPN[n]*.0036;const e=EXPN[n];return e?v-e*.0036*145/229+e*.0036*a[3]:v}
 function value(items,m){let v=0;for(const[k,c]of Object.entries(items)){v+=m==='g'?(PULL[k]||0)*c:ivOf(k)*c/135}return v}
 const FX={twd:[p=>Math.ceil(p*4.61-1e-9),'NT$','TWD',0],hkd:[p=>Math.round(p*115)/100,'HK$','HKD',2],usd:[p=>Math.round(p*15)/100,'US$','USD',2]};
-function amt(p){return FX[st.cur]?FX[st.cur][0](p):p}
+function amt(p,c=st.cur){return FX[c]?FX[c][0](p):p}
 const UP_END=Date.parse('2027-01-01T00:00:00+08:00');
 if(!st.pay){const o=ld('pay3',null);st.pay={u:o?o.b==='u':false,fee:o&&o.f==='c'?Math.max(0,+o.fee||0):o&&o.f==='g'?2.25:0,pp:o?o.pp:'c'}}
 const feeP=()=>Math.max(0,+st.pay.fee||0);
-const ali3=p=>!FX[st.cur]&&p>200&&!(st.pay.u&&Date.now()<UP_END);
-function krw(p){const r=st.rate;if(!r)return NaN;const f=FX[st.cur],c=st.pay;let v=f?amt(p)*r.KRW/r[f[2]]:p*r.KRW;
-  if(ali3(p))v*=1.03;
+const ali3=(p,c=st.cur)=>!FX[c]&&p>200&&!(st.pay.u&&Date.now()<UP_END);
+function krw(p,cu=st.cur){const r=st.rate;if(!r)return NaN;const f=FX[cu],c=st.pay;let v=f?amt(p,cu)*r.KRW/r[f[2]]:p*r.KRW;
+  if(ali3(p,cu))v*=1.03;
   if(f&&c.pp==='p')v*=1.013;
   return v*(1+feeP()/100)}
 const cost=p=>{const v=krw(p);return isNaN(v)?p:v};
@@ -193,19 +198,16 @@ const OPEN=new Set();
 function detail(x){let h=x.d?`<div class="ds" style="margin:0 0 6px">${x.d}</div>`:'';
   for(const[n,c]of Object.entries(x.items))h+=`<div class="dl"><span>${ICO[n]?`<img src="${ICON(n)}" alt="">`:''}${kn(n)}</span><span>${cnt(c)}</span></div>`;
   return`<div class="det">${h}${x.id&&x.id[0]!=='y'?`<button class="ed" data-e="${x.id}">수정</button>`:''}</div>`}
-function row(n,s,p,e,extra='',ch='',u=0){return`<div class="row" ${extra}><div class="n"><div>${n}</div><small>${s}</small>${ch?`<div class="ic">${ch}</div>`:''}</div><div class="v"><span class="${e>=100.5?'hi':''}">${isNaN(krw(p))?'—':fmt(u)+'원'}</span><small>${st.mode==='g'?'1뽑당':'오리지늄 1개당'}</small></div></div>`}
+function row(n,s,p,e,extra='',ch='',u=0){return`<div class="row" ${extra}><div class="n"><div>${n}</div><small>${s}</small>${ch?`<div class="ic">${ch}</div>`:''}</div><div class="v">${isNaN(krw(p))?'—':fmt(krw(p))+'원'}<small class="${e>=100.5?'hi':''}">${u?(st.mode==='g'?'1뽑 ':'오리지늄 1개 ')+fmt(u)+'원':''}</small></div></div>`}
 const uP=(items,p,m)=>cost(p)/value(items,m);
 const CHEV='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>';
 
 function render(){
   const r=st.rate;
-  const ef=r?krw(648)/648:0;
-  $('#rv').textContent=r?ef.toFixed(2):'—';
-  $('#ru').textContent='원';
-  $('#cmp').hidden=!r;
-  if(r){const d=(ef/r.KRW-1)*100,a=Math.abs(d).toFixed(1);$('#cmp').innerHTML=`은행 환율 ${r.KRW.toFixed(2)}원보다 <b class="${d<-.05?'dn':d>.05?'up':''}">${Math.abs(d)<.05?'차이 없음':a+'% '+(d<0?'싸요':'비싸요')}</b>${ali3(648)?'<br><small>알리 수수료 3% 포함</small>':''}`}
-  {const c=st.pay,fp=feeP();$('#pay').innerHTML=(fp?'카드 수수료 '+fp+'%':'카드 수수료 없음')+(c.u?' · 유니온페이':'')+(FX[st.cur]&&c.pp==='p'?' · 페이팔 환전':'')+'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>'}
-  document.querySelectorAll('#cur button').forEach(b=>b.classList.toggle('on',b.dataset.c===st.cur));
+  const CU=[['twd','대만달러','페이팔'],['hkd','홍콩달러','페이팔'],['usd','미국달러','페이팔'],['cny','위안','알리페이']].map(c=>[...c,r?krw(648,c[0])/648:0]);
+  const lo=Math.min(...CU.map(c=>c[3]));
+  $('#cur').innerHTML=CU.map(([c,n,w,v])=>`<button class="cr${c===st.cur?' on':''}" data-c="${c}"><i></i><span>${n}<small>${w}</small></span><b>${r?v.toFixed(2)+'원':'—'}${c==='cny'&&ali3(648,'cny')&&r?`<small>¥200 이하 ${(krw(100,'cny')/100).toFixed(2)}원</small>`:''}</b><em class="${v<=lo+1e-9?'lo':''}">${!r?'':v<=lo+1e-9?'최저':'+'+((v/lo-1)*100).toFixed(1)+'%'}</em></button>`).join('');
+  {const fp=feeP();$('#pay').innerHTML=(r?`은행 환율 ${r.KRW.toFixed(2)}원 · `:'')+(fp?'카드 수수료 '+fp+'%':'카드 수수료 0%')+(st.pay.pp==='p'?' · 페이팔 환전':'')+'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>'}
   document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===st.mode));
   const m=st.mode,L=[];const si=`<img class="si" src="${ICON('至纯源石')}" alt="">`;
   TIERS.forEach(([p,n,f])=>L.push({x:'f'+p,g:'n',p,items:{'至纯源石':f},nm:`${si}순오리지늄 ${f}<span class="tag">첫 구매</span>`,s:sub(p)}));
@@ -213,9 +215,9 @@ function render(){
     const g=k.type==='return'||/^归航/.test(k.name)?'r':k.type==='newbie'?'n':k.type==='activity'?'a':k.type==='monthly'?'mo':k.type==='weekly'?'w':'p';
     L.push({x:k.id,id:k.id,name:k.name,g,p:k.price,items:k.items,cn:m8?'芯片礼包':k.name,nm:(m8?'직군 칩 패키지':pn(k.name)),s:sub(k.price)+e,ch:chips(k.items),d:m8?'8개 직군 각각 판매':NOTE[k.name]})});
   const V=L.filter(x=>value(x.items,m)>0);V.forEach(x=>x.e=effN(x.items,x.p,m));V.sort((a,b)=>b.e-a.e||a.p-b.p);
-  const one=x=>row(x.nm,(x.cn?x.cn+' · ':'')+(isNaN(krw(x.p))?'':fmt(krw(x.p))+'원 · ')+x.s,x.p,x.e,`data-x="${x.x}"`,x.ch||'',uP(x.items,x.p,m))+(OPEN.has(x.x)?detail(x):'');
+  const one=x=>row(x.nm,(x.cn?x.cn+' · ':'')+x.s,x.p,x.e,`data-x="${x.x}"`,x.ch||'',uP(x.items,x.p,m))+(OPEN.has(x.x)?detail(x):'');
   const mh=BASEP.find(d=>d[1]==='每月寻访组合包');
-  let h=`<div class="bx">${m==='g'?'1뽑당':'오리지늄 1개당'} · 깡트럭 <b>${fmt(uP(TRUCK[1],648,m))}원</b>${mh?` · 월간 헤드헌팅 <b>${fmt(uP(mh[5],mh[2],m))}원</b>`:''}</div>`;
+  const U=m==='g'?'1뽑':'오리지늄 1개';let h=`<div class="bx">비교 기준 · 깡트럭 ${U} <b>${fmt(uP(TRUCK[1],648,m))}원</b>${mh?` · 월간 헤드헌팅 ${U} <b>${fmt(uP(mh[5],mh[2],m))}원</b>`:''}</div>`;
   [['a','기간 한정'],['mo','월간'],['w','주간'],['p','상시']].forEach(([g,t])=>{const A=V.filter(x=>x.g===g);if(A.length)h+=`<div class="gh">${t}</div>`+A.map(one).join('')});
   [['n','1회 한정'],['r','복귀 유저']].forEach(([g,t])=>{const A=V.filter(x=>x.g===g);if(!A.length)return;const o=st.sec.includes(g);
     h+=`<button class="sec${o?' o':''}" data-s="${g}">${t} ${A.length}${CHEV}</button>`+(o?A.map(one).join(''):'')});
@@ -357,7 +359,7 @@ $('#pay').onclick=openPay;
 const setTheme=d=>{document.documentElement.classList.toggle('dark',d)};
 setTheme(ld('dark',matchMedia('(prefers-color-scheme: dark)').matches));
 $('#th').onclick=()=>{const d=!document.documentElement.classList.contains('dark');setTheme(d);sv('dark',d)};
-$('#cur').onclick=e=>{const c=e.target.dataset.c;if(c){st.cur=c;save();render()}};
+$('#cur').onclick=e=>{const b=e.target.closest('[data-c]');if(b){st.cur=b.dataset.c;save();render()}};
 $('#mode').onclick=e=>{const m=e.target.dataset.m;if(m){st.mode=m;save();render()}};
 $('#list').onclick=e=>{const sc=e.target.closest('[data-s]');if(sc){const g=sc.dataset.s;st.sec=st.sec.includes(g)?st.sec.filter(x=>x!==g):[...st.sec,g];save();return render()}const b=e.target.closest('[data-e]');if(b)return openSheet(b.dataset.e);const r=e.target.closest('[data-x]');if(r){const x=r.dataset.x;OPEN.has(x)?OPEN.delete(x):OPEN.add(x);render()}};
 $('#fab').onclick=()=>$('#file').click();
