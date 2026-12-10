@@ -64,6 +64,9 @@ h2 .seg button{padding:5px 10px;font-size:13px}
 .ic i.t{font-size:12px}
 .si{width:22px;height:22px;object-fit:contain;vertical-align:-4px;margin-right:6px}
 .top{display:flex;gap:4px;margin-left:auto;align-self:center}
+.cat{display:flex;margin-top:48px}.cat button{flex:1}
+h2 .so{font-size:15px;font-weight:600;color:var(--s);padding:6px 0}
+h2{margin-top:20px}
 .add{color:var(--a);font-weight:600;padding:14px 0;font-size:15px}
 </style>
 </head>
@@ -75,11 +78,9 @@ h2 .seg button{padding:5px 10px;font-size:13px}
   <div class="cmp" id="cmp" hidden></div>
   <div class="seg" id="cur"><button data-c="cny">CNY</button><button data-c="twd">TWD</button><button data-c="hkd">HKD</button><button data-c="usd">USD</button></div>
 
-  <h2>오리지늄</h2>
-  <div id="stones"></div>
-
-  <h2>패키지<span class="seg" id="mode"><button data-m="g">뽑기</button><button data-m="a">전체</button></span></h2>
-  <div id="packs"></div>
+  <div class="seg cat" id="cat"><button data-k="all">전체</button><button data-k="o">오리지늄</button><button data-k="f">첫 구매</button><button data-k="p">패키지</button></div>
+  <h2><button class="so" id="sort"></button><span class="seg" id="mode"><button data-m="g">뽑기</button><button data-m="a">가치</button></span></h2>
+  <div id="list"></div>
 </main>
 
 <button class="fab" id="fab" aria-label="이미지"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-4.5-4.5L5 21"/></svg></button>
@@ -92,8 +93,8 @@ h2 .seg button{padding:5px 10px;font-size:13px}
 const IV={"晶体电子单元":325.9625,"烧结核凝晶":308.2495,"聚合剂":236.045,"D32钢":197.5738,"双极纳米片":200.2359,"重相位对映体":354.8105,"手性屈光体":87.8577,"液化醚吸聚体":87.8577,"聚能动力单元":87.8577,"异铁块":109.7107,"环烃预制体":101.5878,"酮阵列":75.8752,"改量装置":99.3426,"RMA70-24":95.6238,"五水研磨石":91.9593,"固化纤维板":92.0926,"糖聚块":70.0867,"晶体电路":91.2666,"炽合金块":90.402,"精炼溶剂":81.7195,"切削原液":76.7903,"转质盐聚块":82.6056,"聚合凝胶":79.4396,"三水锰矿":24.576,"聚酸酯块":70.1427,"提纯源岩":65.0445,"白马醇":57.7393,"环烃聚质":38.277,"类凝结核":31.0614,"液化高能气体":34.1677,"电极单元":31.054,"全新装置":37.144,"RMA70-12":37.42,"褐素纤维":34.1286,"转质盐组":33.015,"研磨石":31.5927,"化合切削液":23.7619,"凝胶":30.7191,"半自然溶剂":31.0713,"轻锰矿":2.16,"酮凝集组":27.598,"异铁组":27.0553,"扭转醇":1.8,"炽合金":25.498,"聚酸酯组":22.2888,"糖组":22.3521,"晶体元件":19.4411,"固源岩组":17.2193,"装置":9.3987,"酮凝集":7.0121,"异铁":6.8765,"聚酸酯":5.6848,"糖":5.7007,"固源岩":3.534,"破损装置":3.1437,"双酮":2.3482,"异铁碎片":2.303,"酯原料":1.9057,"代糖":1.911,"源岩":1.1888,"高级作战记录":4.559,"中级作战记录":2.2795,"初级作战记录":0.9118,"基础作战记录":0.4559,"龙门币":0.0036,"技巧概要·卷1":1.5736,"技巧概要·卷2":4.0007,"技巧概要·卷3":10.1713,"赤金":0.9118,"医疗芯片":17.2224,"辅助芯片":17.2224,"先锋芯片":17.2224,"特种芯片":17.2224,"近卫芯片":17.2224,"重装芯片":17.2224,"狙击芯片":17.2224,"术师芯片":17.2224,"医疗芯片组":34.4448,"辅助芯片组":34.4448,"先锋芯片组":34.4448,"特种芯片组":34.4448,"近卫芯片组":34.4448,"重装芯片组":34.4448,"狙击芯片组":34.4448,"术师芯片组":34.4448,"医疗双芯片":191.907,"辅助双芯片":191.907,"先锋双芯片":191.907,"特种双芯片":191.907,"近卫双芯片":191.907,"重装双芯片":191.907,"狙击双芯片":191.907,"术师双芯片":191.907,"合成玉":0.75,"寻访凭证":450,"十连寻访凭证":4500,"至纯源石":135,"中坚寻访凭证":376.7442,"十连中坚寻访凭证":3767.4419,"招聘许可":28.3499,"采购凭证":1.3669,"芯片助剂":123.0171,"模组数据块":164.0229,"事相碎片":27.3371,"高级凭证":66.2791,"资质凭证":0.8,"无人机":0.038,"碳":0.8551,"碳素":1.3395,"碳素组":1.6682,"罗德岛补给箱":20.7,"黄金筹码":0.0157,"错版硬币":0.8153,"双日城大乐透":0.0395,"翡翠庭院至臻":100,"标志物 - 20代金券":15,"标志物 - 40代金券":30,"沙兹专业镀膜装置":45,"破碎的骨片":2,"源石虫的硬壳":3,"鬣犄兽的尖锐齿":5,"凶豕兽的厚实皮":10,"兽之泪":20,"罗德岛物资补给Ⅳ":11.28,"合成玉(搓玉)":1.4344,"应急理智加强剂":80,"中坚十连寻访凭证":3767.4419,"自助芯片组印刻仪":361.7,"自助芯片印刻仪":86.1,"高级材料提货券":37.225,"特级材料提货券":109.24,"高级资深干员特训邀请函":5164.8,"资深干员特训邀请函":3429.6,"专业干员特训邀请函":1893.1};
 const KR={"家具零件":"가구 부품","晶体电子单元":"결정 전자 장치","烧结核凝晶":"핵결정체 소결물","聚合剂":"중합제","D32钢":"D32강","双极纳米片":"바이폴라 나노플레이크 칩","重相位对映体":"중위상 엔안티오머","手性屈光体":"카이랄 굴광체","异铁块":"이철 팩","环烃预制体":"고리탄화수소 프리폼","酮阵列":"아케톤 팩","改量装置":"개량 장치","RMA70-24":"RMA70-24","五水研磨石":"고급연마석","固化纤维板":"경화 섬유판","糖聚块":"포도당 팩","晶体电路":"결정 회로","炽合金块":"열합금 팩","精炼溶剂":"정제된 용제","切削原液":"절삭유 원액","转质盐聚块":"합성 소금 팩","聚合凝胶":"중합젤","三水锰矿":"망간 중합체","聚酸酯块":"폴리에스테르 팩","提纯源岩":"정제 원암","白马醇":"화이트 호스 콜","环烃聚质":"고리탄화수소 응집질","类凝结核":"유사 응결핵","全新装置":"리뉴얼 장치","RMA70-12":"RMA70-12","褐素纤维":"퓨신 섬유","转质盐组":"합성 소금 번들","研磨石":"연마석","化合切削液":"중합 절삭유","凝胶":"젤","半自然溶剂":"반합성 용제","轻锰矿":"망간 광석","酮凝集组":"아케톤 응집체 번들","异铁组":"이철 번들","扭转醇":"로식 콜","炽合金":"열합금","聚酸酯组":"폴리에스테르 번들","糖组":"포도당 번들","晶体元件":"결정 부품","固源岩组":"원암 큐브 번들","装置":"장치","酮凝集":"아케톤 응집체","异铁":"이철","聚酸酯":"폴리에스테르","糖":"포도당","固源岩":"원암 큐브","破损装置":"파손된 장치","双酮":"디케톤","异铁碎片":"이철 조각","酯原料":"에스테르 원료","代糖":"대체당","源岩":"원암","高级作战记录":"고급작전기록","中级作战记录":"중급작전기록","初级作战记录":"초급작전기록","基础作战记录":"기초작전기록","龙门币":"용문폐","技巧概要·卷1":"스킬개론 제1권","技巧概要·卷2":"스킬개론 제2권","技巧概要·卷3":"스킬개론 제3권","赤金":"순금","医疗芯片":"메딕 칩","辅助芯片":"서포터 칩","先锋芯片":"뱅가드 칩","特种芯片":"스페셜리스트 칩","近卫芯片":"가드 칩","重装芯片":"디펜더 칩","狙击芯片":"스나이퍼 칩","术师芯片":"캐스터 칩","医疗芯片组":"메딕 칩셋","辅助芯片组":"서포터 칩셋","先锋芯片组":"뱅가드 칩셋","特种芯片组":"스페셜리스트 칩셋","近卫芯片组":"가드 칩셋","重装芯片组":"디펜더 칩셋","狙击芯片组":"스나이퍼 칩셋","术师芯片组":"캐스터 칩셋","医疗双芯片":"메딕 듀얼 칩","辅助双芯片":"서포터 듀얼 칩","先锋双芯片":"뱅가드 듀얼 칩","特种双芯片":"스페셜리스트 듀얼 칩","近卫双芯片":"가드 듀얼 칩","重装双芯片":"디펜더 듀얼 칩","狙击双芯片":"스나이퍼 듀얼 칩","术师双芯片":"캐스터 듀얼 칩","合成玉":"합성옥","寻访凭证":"헤드헌팅 허가증","十连寻访凭证":"헤드헌팅 10회 허가증","至纯源石":"순오리지늄","中坚寻访凭证":"커널 헤드헌팅 허가증","十连中坚寻访凭证":"커널 헤드헌팅 10회 허가증","招聘许可":"모집 허가증","采购凭证":"구매증명서","芯片助剂":"칩 첨가제","模组数据块":"모듈 데이터 칩","事相碎片":"기록 조각","高级凭证":"고급증명서","资质凭证":"자격증명서","无人机":"드론","碳":"카본","碳素":"카본 번들","碳素组":"카본 팩","罗德岛补给箱":"로도스 아일랜드 보급 상자","破碎的骨片":"부서진 뼛조각","源石虫的硬壳":"원석충 껍데기","鬣犄兽的尖锐齿":"케라토비스트 송곳니","凶豕兽的厚实皮":"트리케라비스트 가죽","应急理智加强剂":"응급 이성 강화 회복제","自助芯片组印刻仪":"선택형 칩셋 각인기","自助芯片印刻仪":"선택형 칩 각인기","高级材料提货券":"고급 재료 수령권","特级材料提货券":"특급 재료 수령권","高级资深干员特训邀请函":"고급 특별 채용 특훈 초대장","资深干员特训邀请函":"특별 채용 특훈 초대장","专业干员特训邀请函":"전문 채용 특훈 초대장"};
 const ICO={"家具零件":"COIN_FURN","晶体电子单元":"MTL_SL_OEU","烧结核凝晶":"MTL_SL_SHJ","聚合剂":"MTL_SL_PP","D32钢":"MTL_SL_DS","双极纳米片":"MTL_SL_BN","重相位对映体":"MTL_SL_DYT","手性屈光体":"MTL_SL_QGT","液化醚吸聚体":"MTL_SL_YHT4","聚能动力单元":"MTL_SL_DJ4","异铁块":"MTL_SL_IRON4","环烃预制体":"MTL_SL_HTT","酮阵列":"MTL_SL_KETONE4","改量装置":"MTL_SL_BOSS4","RMA70-24":"MTL_SL_RMA7024","五水研磨石":"MTL_SL_PG2","固化纤维板":"MTL_SL_XWB","糖聚块":"MTL_SL_STRG4","晶体电路":"MTL_SL_OC4","炽合金块":"MTL_SL_IAM4","精炼溶剂":"MTL_SL_RS","切削原液":"MTL_SL_PLCF","转质盐聚块":"MTL_SL_ZYK","聚合凝胶":"MTL_SL_PGEL4","三水锰矿":"MTL_SL_MANGANESE2","聚酸酯块":"MTL_SL_RUSH4","提纯源岩":"MTL_SL_G4","白马醇":"MTL_SL_ALCOHOL2","环烃聚质":"MTL_SL_HT","类凝结核":"MTL_SL_JH","液化高能气体":"MTL_SL_YHT","电极单元":"MTL_SL_DJ","全新装置":"MTL_SL_BOSS3","RMA70-12":"MTL_SL_RMA7012","褐素纤维":"MTL_SL_XW","转质盐组":"MTL_SL_ZY","研磨石":"MTL_SL_PG1","化合切削液":"MTL_SL_CCF","凝胶":"MTL_SL_PGEL3","半自然溶剂":"MTL_SL_SS","轻锰矿":"MTL_SL_MANGANESE1","酮凝集组":"MTL_SL_KETONE3","异铁组":"MTL_SL_IRON3","扭转醇":"MTL_SL_ALCOHOL1","炽合金":"MTL_SL_IAM3","聚酸酯组":"MTL_SL_RUSH3","糖组":"MTL_SL_STRG3","晶体元件":"MTL_SL_OC3","固源岩组":"MTL_SL_G3","装置":"MTL_SL_BOSS2","酮凝集":"MTL_SL_KETONE2","异铁":"MTL_SL_IRON2","聚酸酯":"MTL_SL_RUSH2","糖":"MTL_SL_STRG2","固源岩":"MTL_SL_G2","破损装置":"MTL_SL_BOSS1","双酮":"MTL_SL_KETONE1","异铁碎片":"MTL_SL_IRON1","酯原料":"MTL_SL_RUSH1","代糖":"MTL_SL_STRG1","源岩":"MTL_SL_G1","高级作战记录":"sprite_exp_card_t4","中级作战记录":"sprite_exp_card_t3","初级作战记录":"sprite_exp_card_t2","基础作战记录":"sprite_exp_card_t1","龙门币":"GOLD","技巧概要·卷1":"MTL_SKILL1","技巧概要·卷2":"MTL_SKILL2","技巧概要·卷3":"MTL_SKILL3","赤金":"MTL_GOLD3","医疗芯片":"MTL_ASC_MED1","辅助芯片":"MTL_ASC_SUP1","先锋芯片":"MTL_ASC_PIO1","特种芯片":"MTL_ASC_SPC1","近卫芯片":"MTL_ASC_GRD1","重装芯片":"MTL_ASC_TNK1","狙击芯片":"MTL_ASC_SNP1","术师芯片":"MTL_ASC_CST1","医疗芯片组":"MTL_ASC_MED2","辅助芯片组":"MTL_ASC_SUP2","先锋芯片组":"MTL_ASC_PIO2","特种芯片组":"MTL_ASC_SPC2","近卫芯片组":"MTL_ASC_GRD2","重装芯片组":"MTL_ASC_TNK2","狙击芯片组":"MTL_ASC_SNP2","术师芯片组":"MTL_ASC_CST2","医疗双芯片":"MTL_ASC_MED3","辅助双芯片":"MTL_ASC_SUP3","先锋双芯片":"MTL_ASC_PIO3","特种双芯片":"MTL_ASC_SPC3","近卫双芯片":"MTL_ASC_GRD3","重装双芯片":"MTL_ASC_TNK3","狙击双芯片":"MTL_ASC_SNP3","术师双芯片":"MTL_ASC_CST3","合成玉":"DIAMOND_SHD","寻访凭证":"TKT_GACHA","十连寻访凭证":"TKT_GACHA_10","至纯源石":"DIAMOND","中坚寻访凭证":"classic_gacha","十连中坚寻访凭证":"classic_gacha_10","招聘许可":"TKT_RECRUIT","采购凭证":"EXGG_SHD","芯片助剂":"MTL_ASC_DI","模组数据块":"mod_unlock_token","事相碎片":"STORY_REVIEW_COIN","高级凭证":"HGG_SHD","资质凭证":"LGG_SHD","无人机":"AP_BASE","碳":"MTL_BASE_SL1","碳素":"MTL_BASE_SL2","碳素组":"MTL_BASE_SL3","罗德岛补给箱":"itempack_main_1","破碎的骨片":"act24side_melding_1","源石虫的硬壳":"act24side_melding_2","鬣犄兽的尖锐齿":"act24side_melding_3","凶豕兽的厚实皮":"act24side_melding_4","应急理智加强剂":"ap_supply_lt_80","自助芯片组印刻仪":"voucher_chipPackage","自助芯片印刻仪":"voucher_5chipPackage","高级材料提货券":"advanced_material_issue_voucher","特级材料提货券":"premium_material_issue_voucher","高级资深干员特训邀请函":"voucher_elite_II_6","资深干员特训邀请函":"voucher_elite_II_5","专业干员特训邀请函":"voucher_elite_II_4"};
-const DB=[["月夜梦城资金箱",45,{"至纯源石":13,"龙门币":300000},1],["月卡",30,{"至纯源石":6,"合成玉":6000,"应急理智加强剂":30},1],["每月寻访组合包",168,{"至纯源石":42,"十连寻访凭证":1},1],["新人组合包",6,{"寻访凭证":1,"龙门币":10000,"基础作战记录":20},1],["新人寻访组合包",128,{"十连寻访凭证":2},1],["新人月卡组合包",45,{"合成玉":6000,"至纯源石":6,"寻访凭证":3,"应急理智加强剂":30},1],["每月资金组合包",18,{"龙门币":240000},1],["每月材料自选组合包",30,{"高级材料提货券":12,"特级材料提货券":8},1],["每月芯片自选组合包",12,{"自助芯片组印刻仪":1},1],["每月作战记录组合包",30,{"高级作战记录":80,"中级作战记录":100,"初级作战记录":160},1],["新人养成组合包",68,{"至纯源石":13,"龙门币":40000,"中级作战记录":20,"初级作战记录":30,"基础作战记录":40,"技巧概要·卷1":30,"技巧概要·卷2":10,"装置":4,"酮凝集":5,"异铁":5,"聚酸酯":7,"糖":7,"固源岩":10},0],["新人家具组合包",68,{"至纯源石":6,"家具零件":2400},0],["新人特训组合包",168,{"高级资深干员特训邀请函":1,"资深干员特训邀请函":1,"专业干员特训邀请函":2},0],["45元龙门币礼包",45,{"至纯源石":13,"龙门币":300000},0],["68元龙门币礼包",68,{"至纯源石":16,"龙门币":700000},0],["98元龙门币礼包",98,{"至纯源石":21,"龙门币":1000000},0],["医疗芯片礼包",30,{"医疗双芯片":4,"医疗芯片":5,"技巧概要·卷3":45,"技巧概要·卷2":25,"技巧概要·卷1":10},0],["辅助芯片礼包",30,{"辅助双芯片":4,"辅助芯片":5,"技巧概要·卷3":45,"技巧概要·卷2":25,"技巧概要·卷1":10},0],["先锋芯片礼包",30,{"先锋双芯片":4,"先锋芯片":5,"技巧概要·卷3":45,"技巧概要·卷2":25,"技巧概要·卷1":10},0],["特种芯片礼包",30,{"特种双芯片":4,"特种芯片":5,"技巧概要·卷3":45,"技巧概要·卷2":25,"技巧概要·卷1":10},0],["近卫芯片礼包",30,{"近卫双芯片":4,"近卫芯片":5,"技巧概要·卷3":45,"技巧概要·卷2":25,"技巧概要·卷1":10},0],["重装芯片礼包",30,{"重装双芯片":4,"重装芯片":5,"技巧概要·卷3":45,"技巧概要·卷2":25,"技巧概要·卷1":10},0],["狙击芯片礼包",30,{"狙击双芯片":4,"狙击芯片":5,"技巧概要·卷3":45,"技巧概要·卷2":25,"技巧概要·卷1":10},0],["术师芯片礼包",30,{"术师双芯片":4,"术师芯片":5,"技巧概要·卷3":45,"技巧概要·卷2":25,"技巧概要·卷1":10},0]];
-const PK={"月卡":"먼슬리 카드","每月寻访组合包":"월간 헤드헌팅 패키지","新人寻访组合包":"신입 헤드헌팅 패키지","新人组合包":"신입 패키지"};
+const SNAP=[[1615960758700100,"新人组合包2023",6,"newbie",4102329600000,{"寻访凭证":1,"龙门币":10000,"基础作战记录":20}],[1615960758730102,"新人寻访组合包",128,"newbie",4102329600000,{"十连寻访凭证":2}],[1615960758730107,"新人养成组合包",68,"newbie",4102329600000,{"至纯源石":13,"龙门币":40000,"中级作战记录":20,"初级作战记录":30,"基础作战记录":40,"技巧概要·卷1":30,"技巧概要·卷2":10,"装置":4,"酮凝集":5,"异铁":5,"聚酸酯":7,"糖":7,"固源岩":10}],[1615960758740112,"新人家具组合包",68,"newbie",4102329600000,{"至纯源石":6,"家具零件":2400}],[1615960758740123,"每月寻访组合包",168,"monthly",4102329600000,{"至纯源石":42,"十连寻访凭证":1}],[1615960758740125,"每月芯片自选组合包",12,"monthly",4102329600000,{"自助芯片组印刻仪":1}],[1615960758740127,"每月材料自选组合包",30,"monthly",4102329600000,{"高级材料提货券":12,"特级材料提货券":8}],[1615960758740129,"月卡",30,"monthly",4102329600000,{"至纯源石":6,"合成玉":6000,"应急理智加强剂":30}],[1615960758740132,"归航定制礼盒",98,"newbie",4102329600000,{"十连寻访凭证":1,"芯片助剂":4,"龙门币":300000,"高级作战记录":100}],[1615960758750102,"医疗芯片礼包",30,"chip",4102329600000,{"医疗双芯片":4,"医疗芯片":5,"技巧概要·卷3":45,"技巧概要·卷2":25,"技巧概要·卷1":10}],[1615960758750109,"特种芯片礼包",30,"chip",4102329600000,{"特种双芯片":4,"特种芯片":5,"技巧概要·卷3":45,"技巧概要·卷2":25,"技巧概要·卷1":10}],[1615960758750116,"重装芯片礼包",30,"chip",4102329600000,{"重装双芯片":4,"重装芯片":5,"技巧概要·卷3":45,"技巧概要·卷2":25,"技巧概要·卷1":10}],[1615960758750123,"近卫芯片礼包",30,"chip",4102329600000,{"近卫双芯片":4,"近卫芯片":5,"技巧概要·卷3":45,"技巧概要·卷2":25,"技巧概要·卷1":10}],[1615960758750130,"辅助芯片礼包",30,"chip",4102329600000,{"辅助双芯片":4,"辅助芯片":5,"技巧概要·卷3":45,"技巧概要·卷2":25,"技巧概要·卷1":10}],[1615960758750137,"狙击芯片礼包",30,"chip",4102329600000,{"狙击双芯片":4,"狙击芯片":5,"技巧概要·卷3":45,"技巧概要·卷2":25,"技巧概要·卷1":10}],[1615960758750144,"术师芯片礼包",30,"chip",4102329600000,{"术师双芯片":4,"术师芯片":5,"技巧概要·卷3":45,"技巧概要·卷2":25,"技巧概要·卷1":10}],[1617738736190100,"归航适应礼盒",6,"newbie",4085136000000,{"至纯源石":1,"合成玉":600,"初级作战记录":20,"中级作战记录":10,"技巧概要·卷2":10,"技巧概要·卷3":8,"龙门币":50000,"自助芯片印刻仪":1}],[1620419790340100,"45元龙门币礼包",45,"lmd",4102329600000,{"至纯源石":13,"龙门币":300000}],[1620420318750101,"68元龙门币礼包",68,"lmd",4102329600000,{"至纯源石":16,"龙门币":700000}],[1620420638180101,"98元龙门币礼包",98,"lmd",4102329600000,{"至纯源石":21,"龙门币":1000000}],[1654772550690100,"每月作战记录组合包",30,"monthly",4102329600000,{"高级作战记录":80,"中级作战记录":100,"初级作战记录":160}],[1654772825920101,"每月资金组合包",18,"monthly",4102329600000,{"龙门币":240000}],[1654786724220100,"新人月卡组合包",45,"newbie",4102329600000,{"至纯源石":6,"合成玉":6000,"寻访凭证":3,"应急理智加强剂":30}],[1654806482350100,"新人特训组合包",168,"newbie",4102329600000,{"高级资深干员特训邀请函":1,"资深干员特训邀请函":1,"专业干员特训邀请函":2}],[1732899458050101,"归航中坚寻访礼包",68,"return",4102354800000,{"十连中坚寻访凭证":1}],[1950684862241000,"先锋芯片礼包",30,"chip",4099564800000,{"先锋双芯片":4,"先锋芯片":5,"技巧概要·卷3":45,"技巧概要·卷2":25,"技巧概要·卷1":10}],[2209338556641000,"新人适应补给包",6,"newbie",8092540800000,{"至纯源石":1,"合成玉":800,"龙门币":100000,"中级作战记录":20,"高级材料提货券":5,"技巧概要·卷3":10,"自助芯片印刻仪":1}],[2319441418791000,"新人同调补给包",18,"newbie",8092540800000,{"寻访凭证":4,"龙门币":60000}],[2394948173241000,"月夜梦城资金箱",45,"activity",1797386919763,{"至纯源石":13,"龙门币":300000}]];
+const PK={"新人组合包2023":"신입 패키지","月卡":"먼슬리 카드","每月寻访组合包":"월간 헤드헌팅 패키지","新人寻访组合包":"신입 헤드헌팅 패키지","新人组合包":"신입 패키지"};
 const CN=Object.fromEntries(Object.entries(KR).map(([a,b])=>[b,a]));
 const kn=n=>KR[n]||n, pn=n=>PK[n]||n;
 const $=s=>document.querySelector(s), LS=localStorage;
@@ -101,8 +102,10 @@ const ld=(k,d)=>{try{const v=JSON.parse(LS.getItem(k));return v??d}catch{return 
 const fmt=n=>Math.round(n).toLocaleString('ko-KR');
 
 const TIERS=[[6,1,3],[30,7,12],[98,24,40],[198,50,80],[328,90,132],[648,185,260]];
-const DEF_PACKS=DB.filter(d=>d[3]).map((d,i)=>({id:'d'+i,name:d[0],price:d[1],items:{...d[2]}}));
-const dbFind=(n,p)=>DB.find(d=>d[0]===n&&(!p||d[1]===p))||DB.find(d=>d[0]===n);
+let BASEP=ld('yt',SNAP);
+const dbFind=(n,p)=>BASEP.find(d=>d[1]===n&&(!p||d[2]===p))||BASEP.find(d=>d[1]===n);
+const TAG={monthly:'월간',newbie:'신입',return:'복귀',activity:'한정'};
+const SORTS=[['e','효율순'],['p','가격순'],['d','기본순']];
 const ICON=n=>ICO[n]?`https://cdn.jsdelivr.net/gh/yuanyan3060/ArknightsGameResource@main/item/${ICO[n]}.png`:'';
 const cnt=c=>c>=10000&&c%1000===0?(c/10000).toLocaleString()+'만':c.toLocaleString();
 function chips(items){return Object.entries(items).map(([n,c])=>ICO[n]?`<i title="${kn(n)}"><img src="${ICON(n)}" loading="lazy" alt="">${cnt(c)}</i>`:`<i class="t">${kn(n)} ${cnt(c)}</i>`).join('')}
@@ -112,17 +115,21 @@ const BASE={g:648/(185*.3), a:648/185};
 
 let st={
   rate:ld('rate',null), cur:ld('cur','cny'), mode:ld('mode','g'),
-  dbl:ld('dbl',{6:1,30:1,98:1,198:1,328:1,648:1}),
-  packs:ld('packs2',DEF_PACKS), twd:ld('twd',{648:2988})
+  cat:ld('cat','all'), sort:ld('sort','e'),
+  custom:ld('custom',[]), ov:ld('ov',{}), hide:ld('hide',[])
 };
-const save=()=>{['cur','mode','dbl','twd'].forEach(k=>sv(k,st[k]));sv('packs2',st.packs)};
+const save=()=>{['cur','mode','cat','sort','custom','ov','hide'].forEach(k=>sv(k,st[k]))};
+function packs(){return BASEP.filter(d=>!st.hide.includes('y'+d[0])).map(d=>({id:'y'+d[0],name:d[1],price:d[2],items:{...d[5]},type:d[3],end:d[4],...(st.ov['y'+d[0]]||{})})).concat(st.custom)}
+const findP=id=>packs().find(x=>x.id===id);
+function setP(id,q){if(id[0]==='y')st.ov[id]={...st.ov[id],...q};else Object.assign(st.custom.find(x=>x.id===id)||{},q)}
 
 function value(items,m){let v=0;for(const[k,c]of Object.entries(items)){v+=m==='g'?(PULL[k]||0)*c:(IV[k]||0)*c/135}return v}
 const FX={twd:[p=>Math.ceil(p*4.61-1e-9),'NT$','TWD',0],hkd:[p=>Math.round(p*115)/100,'HK$','HKD',2],usd:[p=>Math.round(p*15)/100,'US$','USD',2]};
 function amt(p){return FX[st.cur]?FX[st.cur][0](p):p}
 function krw(p){if(!st.rate)return NaN;const f=FX[st.cur];return f?amt(p)*st.rate.KRW/st.rate[f[2]]:p*st.rate.KRW}
 function sub(p){const f=FX[st.cur];return f?f[1]+amt(p).toLocaleString(undefined,{minimumFractionDigits:f[3],maximumFractionDigits:f[3]})+' · ¥'+p:'¥'+p}
-function eff(items,p,m){const v=value(items,m);if(!v)return'';return Math.round(v/p/(1/BASE[m])*100)+'%'}
+function effN(items,p,m){return value(items,m)/p*BASE[m]*100}
+function eff(items,p,m){const v=effN(items,p,m);return v?Math.round(v)+'%':''}
 
 function row(n,s,p,e,extra='',ch=''){return`<div class="row" ${extra}><div class="n"><div>${n}</div><small>${s}</small>${ch?`<div class="ic">${ch}</div>`:''}</div><div class="v">${isNaN(krw(p))?'—':fmt(krw(p))+'원'}<small class="${parseInt(e)>100?'hi':''}">${e}</small></div></div>`}
 
@@ -135,9 +142,18 @@ function render(){
   if(fx){const d=(ef/r.KRW-1)*100;$('#cmp').innerHTML=`위안 결제 ${r.KRW.toFixed(2)} <b class="${d<0?'dn':'up'}">${d<0?'−':'+'}${Math.abs(d).toFixed(1)}%</b>`}
   document.querySelectorAll('#cur button').forEach(b=>b.classList.toggle('on',b.dataset.c===st.cur));
   document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===st.mode));
-  $('#stones').innerHTML=TIERS.map(([p,n,f])=>{const d=st.dbl[p],s=d?f:n;
-    return row(`<img class="si" src="${ICON('至纯源石')}" alt="">순오리지늄 ${s}${d?'<span class="tag">2배</span>':''}`,sub(p),p,eff({'至纯源石':s},p,st.mode),`data-t="${p}"`)}).join('');
-  $('#packs').innerHTML=st.packs.map(k=>row(pn(k.name),sub(k.price),k.price,eff(k.items,k.price,st.mode),`data-p="${k.id}"`,chips(k.items))).join('');
+  document.querySelectorAll('#cat button').forEach(b=>b.classList.toggle('on',b.dataset.k===st.cat));
+  $('#sort').innerHTML=SORTS.find(x=>x[0]===st.sort)[1]+'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-2px;margin-left:4px"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>';
+  const L=[];const si=`<img class="si" src="${ICON('至纯源石')}" alt="">`;
+  TIERS.forEach(([p,n,f],i)=>{L.push({k:'o',o:i,p,items:{'至纯源石':n},h:row(`${si}순오리지늄 ${n}`,sub(p),p,eff({'至纯源石':n},p,st.mode))});
+    L.push({k:'f',o:10+i,p,items:{'至纯源石':f},h:row(`${si}순오리지늄 ${f}<span class="tag">2배</span>`,sub(p),p,eff({'至纯源石':f},p,st.mode))})});
+  const ord={monthly:0,activity:1,lmd:2,chip:3,newbie:4,return:5};
+  packs().forEach((k,i)=>{const t=TAG[k.type],e=k.end&&k.end<4e12?' · ~'+new Date(k.end).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}).replace(/\s/g,'').replace(/\.$/,''):'';
+    L.push({k:'p',o:100+(ord[k.type]??6)*100+i,p:k.price,items:k.items,h:row(pn(k.name)+(t?`<span class="tag">${t}</span>`:''),sub(k.price)+e,k.price,eff(k.items,k.price,st.mode),`data-p="${k.id}"`,chips(k.items))})});
+  const V=L.filter(x=>st.cat==='all'||x.k===st.cat);
+  V.forEach(x=>x.e=effN(x.items,x.p,st.mode)||0);
+  V.sort(st.sort==='e'?(a,b)=>b.e-a.e||a.p-b.p:st.sort==='p'?(a,b)=>a.p-b.p||b.e-a.e:(a,b)=>a.o-b.o);
+  $('#list').innerHTML=V.map(x=>x.h).join('');
 }
 const SH={'至纯源石':'源石','合成玉':'合成玉','十连寻访凭证':'十连','寻访凭证':'寻访','应急理智加强剂':'加强剂','龙门币':'龙门币'};
 const short=kn;
@@ -191,11 +207,11 @@ async function scan(files){
     const w=await loadTess();const fresh=[];let learned=0;
     for(const f of files){
       const {data}=await w.recognize(f);const r=parse(data.text);
-      if(r.twd){st.twd[r.twd[0]]=r.twd[1];learned++}
+      
       for(const p of r.packs){
-        let ex=st.packs.find(x=>x.name===p.name&&x.price===p.price);
-        if(ex){if(p.items)ex.items=p.items;else if(!Object.keys(ex.items).length){const d=dbFind(p.name,p.price);if(d)ex.items={...d[2]}}fresh.push(ex.id)}
-        else{const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);const d=!p.items&&dbFind(p.name,p.price);st.packs.push({id,name:p.name,price:p.price,items:p.items||(d?{...d[2]}:{})});fresh.push(id)}
+        let ex=packs().find(x=>x.name===p.name&&x.price===p.price);
+        if(ex){if(p.items)setP(ex.id,{items:p.items});fresh.push(ex.id)}
+        else{const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);const d=!p.items&&dbFind(p.name,p.price);st.custom.push({id,name:p.name,price:p.price,items:p.items||(d?{...d[5]}:{})});fresh.push(id)}
       }
     }
     save();render();
@@ -209,7 +225,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 
 /* ---------- edit sheet ---------- */
 function openSheet(id){
-  const p=st.packs.find(x=>x.id===id);if(!p)return;
+  const p=findP(id);if(!p)return;
   const lines=Object.entries(p.items);
   const ln=([a,b]=['',''])=>`<div class="ln"><input list="ivl" value="${kn(a)}" placeholder="순오리지늄"><input inputmode="numeric" value="${b}" placeholder="0"><button>×</button></div>`;
   $('#sheet').innerHTML=`<input class="nm" value="${pn(p.name)}"><div class="ln"><input inputmode="numeric" id="pp" value="${p.price}" style="width:100%;text-align:left"></div>
@@ -220,10 +236,10 @@ function openSheet(id){
   $('#al').onclick=()=>{$('#lns').insertAdjacentHTML('beforeend',ln());};
   $('#lns').onclick=e=>{if(e.target.tagName==='BUTTON')e.target.parentNode.remove()};
   $('#cx').onclick=closeSheet;
-  $('#del').onclick=()=>{st.packs=st.packs.filter(x=>x.id!==id);save();closeSheet();render()};
+  $('#del').onclick=()=>{if(id[0]==='y')st.hide.push(id);else st.custom=st.custom.filter(x=>x.id!==id);save();closeSheet();render()};
   $('#ok').onclick=()=>{
-    {const v=$('.sheet .nm').value.trim();if(v&&v!==pn(p.name))p.name=v;}p.price=+$('#pp').value||p.price;p.items={};
-    document.querySelectorAll('#lns .ln').forEach(l=>{const[a,b]=l.querySelectorAll('input');const n=CN[a.value.trim()]||a.value.trim(),c=+b.value.replace(/,/g,'');if(n&&c)p.items[n]=(p.items[n]||0)+c});
+    const q={};{const v=$('.sheet .nm').value.trim();if(v&&v!==pn(p.name))q.name=v;}q.price=+$('#pp').value||p.price;q.items={};
+    document.querySelectorAll('#lns .ln').forEach(l=>{const[a,b]=l.querySelectorAll('input');const n=CN[a.value.trim()]||a.value.trim(),c=+b.value.replace(/,/g,'');if(n&&c)q.items[n]=(q.items[n]||0)+c});setP(id,q);
     save();closeSheet();render();
   };
 }
@@ -237,8 +253,9 @@ setTheme(ld('dark',matchMedia('(prefers-color-scheme: dark)').matches));
 $('#th').onclick=()=>{const d=!document.documentElement.classList.contains('dark');setTheme(d);sv('dark',d)};
 $('#cur').onclick=e=>{const c=e.target.dataset.c;if(c){st.cur=c;save();render()}};
 $('#mode').onclick=e=>{const m=e.target.dataset.m;if(m){st.mode=m;save();render()}};
-$('#stones').onclick=e=>{const r=e.target.closest('[data-t]');if(r){const t=r.dataset.t;st.dbl[t]=st.dbl[t]?0:1;save();render()}};
-$('#packs').onclick=e=>{const r=e.target.closest('[data-p]');if(r)openSheet(r.dataset.p)};
+$('#cat').onclick=e=>{const k=e.target.dataset.k;if(k){st.cat=k;save();render()}};
+$('#sort').onclick=()=>{const i=SORTS.findIndex(x=>x[0]===st.sort);st.sort=SORTS[(i+1)%SORTS.length][0];save();render()};
+$('#list').onclick=e=>{const r=e.target.closest('[data-p]');if(r)openSheet(r.dataset.p)};
 $('#fab').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{if(e.target.files.length)scan([...e.target.files]);e.target.value=''};
 addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].filter(x=>x.type.startsWith('image/'));if(f.length){e.preventDefault();scan(f)}});
@@ -248,7 +265,12 @@ addEventListener('dragleave',()=>{if(--dc<=0){dc=0;$('#drop').hidden=true}});
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();dc=0;$('#drop').hidden=true;const f=[...e.dataTransfer.files].filter(x=>x.type.startsWith('image/'));if(f.length)scan(f)});
 
-render();fetchRate();
+async function fetchPacks(){try{const j=await(await fetch('https://backend.yituliu.cn/item/v5/store/pack')).json();const n=Date.now();
+  const L=(j.data||[]).filter(p=>p.start<=n&&n<=p.end&&!['originium','originium2'].includes(p.saleType)&&!/不计/.test(p.officialName)).map(p=>{const it={};
+    [['至纯源石',p.originium],['合成玉',p.orundum],['寻访凭证',p.gachaTicket],['十连寻访凭证',p.tenGachaTicket]].forEach(([k,v])=>{if(v)it[k]=v});
+    (p.packContent||[]).forEach(i=>{const k=i.itemName.trim();it[k]=(it[k]||0)+i.quantity});return[p.id,p.officialName,Math.round(p.price),p.saleType,p.end,it]});
+  if(L.length){BASEP=L;sv('yt',L);render()}}catch{}}
+render();fetchRate();fetchPacks();
 </script>
 </body>
 </html>
