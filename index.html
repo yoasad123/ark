@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>源石</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+:root{--t:#191f28;--s:#8b95a1;--l:#f2f4f6;--a:#3182f6;--g:#e5e8eb}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;color:var(--t);background:#fff;letter-spacing:-.01em;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:48px 24px 120px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.rate{display:flex;align-items:baseline;gap:10px}
+.rate b{font-size:44px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.rate span{font-size:17px;color:var(--s)}
+.rf{margin-left:auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--s);align-self:center}
+.rf:hover{background:var(--l)}
+.rf.spin svg{animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.seg{display:inline-flex;background:var(--l);border-radius:10px;padding:3px;margin-top:20px}
+.seg button{padding:7px 14px;border-radius:8px;font-size:14px;font-weight:600;color:var(--s)}
+.seg button.on{background:#fff;color:var(--t);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+h2{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:600;color:var(--s);margin:56px 0 8px}
+h2 .seg{margin:0}
+h2 .seg button{padding:5px 10px;font-size:13px}
+.row{display:flex;align-items:center;padding:16px 0;gap:12px;cursor:pointer;border-radius:12px;transition:background .15s}
+.row:active{background:var(--l)}
+.row .n{flex:1;min-width:0}
+.row .n div{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .n small,.row .v small{display:block;font-size:13px;color:var(--s);margin-top:3px;font-weight:400}
+.row .v{text-align:right;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.row .v small.hi{color:var(--a);font-weight:600}
+.tag{display:inline-block;font-size:11px;font-weight:700;color:var(--a);background:#e8f3ff;border-radius:5px;padding:2px 5px;margin-left:6px;vertical-align:2px}
+.row.new{animation:fl 1.6s}
+@keyframes fl{0%,40%{background:#e8f3ff}}
+.fab{position:fixed;right:24px;bottom:calc(24px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--t);color:#fff;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.fab.busy svg{animation:sp 1s linear infinite}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--t);color:#fff;font-size:14px;padding:10px 16px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+.drop{position:fixed;inset:0;background:rgba(49,130,246,.08);border:2px dashed var(--a);pointer-events:none}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:28px 24px calc(24px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto}
+@media(min-width:600px){.sheetbg{align-items:center}.sheet{border-radius:20px}}
+.sheet input{font:inherit;border:0;border-bottom:1px solid var(--g);padding:10px 0;width:100%;outline:none;font-size:17px;background:none;color:var(--t)}
+.sheet input:focus{border-color:var(--a)}
+.sheet .nm{font-size:20px;font-weight:700}
+.ln{display:flex;gap:12px;align-items:center}
+.ln input:last-of-type{width:90px;text-align:right}
+.ln button{color:var(--s);font-size:20px;width:28px}
+.sb{display:flex;gap:8px;margin-top:24px}
+.sb button{flex:1;padding:14px;border-radius:12px;font-weight:600;background:var(--l)}
+.sb button.p{background:var(--a);color:#fff}
+.sb button.d{flex:0 0 auto;padding:14px 18px;color:#f04452}
+.add{color:var(--a);font-weight:600;padding:14px 0;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+  <div class="rate"><b id="rv">—</b><span id="ru">원</span>
+    <button class="rf" id="rf" aria-label="새로고침"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg></button>
+  </div>
+  <div class="seg" id="cur"><button data-c="cny">CNY</button><button data-c="twd">TWD</button></div>
+
+  <h2>源石交易所</h2>
+  <div id="stones"></div>
+
+  <h2>组合包<span class="seg" id="mode"><button data-m="g">뽑기</button><button data-m="a">전체</button></span></h2>
+  <div id="packs"></div>
+</main>
+
+<button class="fab" id="fab" aria-label="이미지"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-4.5-4.5L5 21"/></svg></button>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<div class="toast" id="toast"></div>
+<div class="drop" id="drop" hidden></div>
+<div class="sheetbg" id="sbg" hidden><div class="sheet" id="sheet"></div></div>
+
+<script>
+const IV={"晶体电子单元":325.9625,"烧结核凝晶":308.2495,"聚合剂":236.045,"D32钢":197.5738,"双极纳米片":200.2359,"重相位对映体":354.8105,"手性屈光体":87.8577,"液化醚吸聚体":87.8577,"聚能动力单元":87.8577,"异铁块":109.7107,"环烃预制体":101.5878,"酮阵列":75.8752,"改量装置":99.3426,"RMA70-24":95.6238,"五水研磨石":91.9593,"固化纤维板":92.0926,"糖聚块":70.0867,"晶体电路":91.2666,"炽合金块":90.402,"精炼溶剂":81.7195,"切削原液":76.7903,"转质盐聚块":82.6056,"聚合凝胶":79.4396,"三水锰矿":24.576,"聚酸酯块":70.1427,"提纯源岩":65.0445,"白马醇":57.7393,"环烃聚质":38.277,"类凝结核":31.0614,"液化高能气体":34.1677,"电极单元":31.054,"全新装置":37.144,"RMA70-12":37.42,"褐素纤维":34.1286,"转质盐组":33.015,"研磨石":31.5927,"化合切削液":23.7619,"凝胶":30.7191,"半自然溶剂":31.0713,"轻锰矿":2.16,"酮凝集组":27.598,"异铁组":27.0553,"扭转醇":1.8,"炽合金":25.498,"聚酸酯组":22.2888,"糖组":22.3521,"晶体元件":19.4411,"固源岩组":17.2193,"装置":9.3987,"酮凝集":7.0121,"异铁":6.8765,"聚酸酯":5.6848,"糖":5.7007,"固源岩":3.534,"破损装置":3.1437,"双酮":2.3482,"异铁碎片":2.303,"酯原料":1.9057,"代糖":1.911,"源岩":1.1888,"高级作战记录":4.559,"中级作战记录":2.2795,"初级作战记录":0.9118,"基础作战记录":0.4559,"龙门币":0.0036,"技巧概要·卷1":1.5736,"技巧概要·卷2":4.0007,"技巧概要·卷3":10.1713,"赤金":0.9118,"医疗芯片":17.2224,"辅助芯片":17.2224,"先锋芯片":17.2224,"特种芯片":17.2224,"近卫芯片":17.2224,"重装芯片":17.2224,"狙击芯片":17.2224,"术师芯片":17.2224,"医疗芯片组":34.4448,"辅助芯片组":34.4448,"先锋芯片组":34.4448,"特种芯片组":34.4448,"近卫芯片组":34.4448,"重装芯片组":34.4448,"狙击芯片组":34.4448,"术师芯片组":34.4448,"医疗双芯片":191.907,"辅助双芯片":191.907,"先锋双芯片":191.907,"特种双芯片":191.907,"近卫双芯片":191.907,"重装双芯片":191.907,"狙击双芯片":191.907,"术师双芯片":191.907,"合成玉":0.75,"寻访凭证":450,"十连寻访凭证":4500,"至纯源石":135,"中坚寻访凭证":376.7442,"十连中坚寻访凭证":3767.4419,"招聘许可":28.3499,"采购凭证":1.3669,"芯片助剂":123.0171,"模组数据块":164.0229,"事相碎片":27.3371,"高级凭证":66.2791,"资质凭证":0.8,"无人机":0.038,"碳":0.8551,"碳素":1.3395,"碳素组":1.6682,"罗德岛补给箱":20.7,"黄金筹码":0.0157,"错版硬币":0.8153,"双日城大乐透":0.0395,"翡翠庭院至臻":100,"标志物 - 20代金券":15,"标志物 - 40代金券":30,"沙兹专业镀膜装置":45,"破碎的骨片":2,"源石虫的硬壳":3,"鬣犄兽的尖锐齿":5,"凶豕兽的厚实皮":10,"兽之泪":20,"罗德岛物资补给Ⅳ":11.28,"合成玉(搓玉)":1.4344,"应急理智加强剂":80,"中坚十连寻访凭证":3767.4419};
+const $=s=>document.querySelector(s), LS=localStorage;
+const ld=(k,d)=>{try{const v=JSON.parse(LS.getItem(k));return v??d}catch{return d}}, sv=(k,v)=>LS.setItem(k,JSON.stringify(v));
+const fmt=n=>Math.round(n).toLocaleString('ko-KR');
+
+const TIERS=[[6,1,3],[30,7,12],[98,24,40],[198,50,80],[328,90,132],[648,185,260]];
+const DEF_PACKS=[
+  {id:'mc',name:'月卡',price:30,items:{'至纯源石':6,'合成玉':6000,'应急理智加强剂':30}},
+  {id:'mh',name:'每月寻访组合包',price:168,items:{'至纯源石':42,'十连寻访凭证':1}}
+];
+const PULL={'至纯源石':.3,'合成玉':1/600,'寻访凭证':1,'十连寻访凭证':10};
+const BASE={g:648/(185*.3), a:648/185};
+
+let st={
+  rate:ld('rate',null), cur:ld('cur','cny'), mode:ld('mode','g'),
+  dbl:ld('dbl',{6:1,30:1,98:1,198:1,328:1,648:1}),
+  packs:ld('packs',DEF_PACKS), twd:ld('twd',{648:2988})
+};
+const save=()=>{['cur','mode','dbl','packs','twd'].forEach(k=>sv(k,st[k]))};
+
+function value(items,m){let v=0;for(const[k,c]of Object.entries(items)){v+=m==='g'?(PULL[k]||0)*c:(IV[k]||0)*c/135}return v}
+function twdOf(p){if(st.twd[p])return st.twd[p];const ks=Object.keys(st.twd).map(Number);const r=ks.reduce((a,k)=>a+st.twd[k]/k,0)/ks.length;return Math.round(p*r)}
+function krw(p){if(!st.rate)return NaN;return st.cur==='twd'?twdOf(p)*st.rate.KRW/st.rate.TWD:p*st.rate.KRW}
+function sub(p){return st.cur==='twd'?'NT$'+twdOf(p).toLocaleString():'¥'+p}
+function eff(items,p,m){const v=value(items,m);if(!v)return'';return Math.round(v/p/(1/BASE[m])*100)+'%'}
+
+function row(n,s,p,e,extra=''){return`<div class="row" ${extra}><div class="n"><div>${n}</div><small>${s}</small></div><div class="v">${isNaN(krw(p))?'—':fmt(krw(p))+'원'}<small class="${parseInt(e)>100?'hi':''}">${e}</small></div></div>`}
+
+function render(){
+  const r=st.rate;
+  $('#rv').textContent=r?(st.cur==='twd'?(r.KRW/r.TWD).toFixed(2):r.KRW.toFixed(2)):'—';
+  $('#ru').textContent=st.cur==='twd'?'원 / NT$':'원 / ¥';
+  document.querySelectorAll('#cur button').forEach(b=>b.classList.toggle('on',b.dataset.c===st.cur));
+  document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===st.mode));
+  $('#stones').innerHTML=TIERS.map(([p,n,f])=>{const d=st.dbl[p],s=d?f:n;
+    return row(`源石 ${s}${d?'<span class="tag">双倍</span>':''}`,sub(p),p,eff({'至纯源石':s},p,st.mode),`data-t="${p}"`)}).join('');
+  $('#packs').innerHTML=st.packs.map(k=>row(k.name,sub(k.price)+(Object.keys(k.items).length?' · '+Object.entries(k.items).map(([a,b])=>short(a)+' '+b.toLocaleString()).join(' · '):''),k.price,eff(k.items,k.price,st.mode),`data-p="${k.id}"`)).join('');
+}
+const SH={'至纯源石':'源石','合成玉':'合成玉','十连寻访凭证':'十连','寻访凭证':'寻访','应急理智加强剂':'加强剂','龙门币':'龙门币'};
+const short=n=>SH[n]||n;
+
+async function fetchRate(){
+  $('#rf').classList.add('spin');
+  const srcs=[
+    async()=>{const j=await(await fetch('https://open.er-api.com/v6/latest/CNY')).json();return{KRW:j.rates.KRW,TWD:j.rates.TWD}},
+    async()=>{const j=await(await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/cny.min.json')).json();return{KRW:j.cny.krw,TWD:j.cny.twd}}
+  ];
+  for(const f of srcs){try{const r=await f();if(r.KRW){st.rate={...r,t:Date.now()};sv('rate',st.rate);break}}catch{}}
+  $('#rf').classList.remove('spin');render();
+}
+
+/* ---------- OCR ---------- */
+let tess;
+function loadTess(){return tess||(tess=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=()=>ok(Tesseract.createWorker('chi_sim+eng'));s.onerror=no;document.head.appendChild(s)}))}
+const NAMES=Object.keys(IV).sort((a,b)=>b.length-a.length);
+function matchItem(raw){
+  if(IV[raw])return raw;
+  for(const n of NAMES)if(raw.includes(n))return n;
+  let best=null,bs=0;for(const n of NAMES){let c=0;for(const ch of n)if(raw.includes(ch))c++;const s=c/Math.max(n.length,raw.length);if(s>bs){bs=s;best=n}}
+  return bs>=.6?best:null;
+}
+function parse(text){
+  const lines=text.split('\n').map(l=>l.replace(/(?<=[一-鿿])\s+(?=[一-鿿])/g,'').trim()).filter(Boolean);
+  const all=lines.join('\n'), out={packs:[],twd:null};
+  const nt=all.match(/NT\$\s?([\d,]+)/), cny=all.match(/[¥￥]\s?(\d+)\.00/);
+  if(nt&&cny)out.twd=[+cny[1],+nt[1].replace(/,/g,'')];
+  const items={};let name=null,price=null;
+  for(const l of lines){
+    const m=l.match(/^[·.。•\-\s]*(.+?)\s*[x×X]\s?([\d,]+)\s*$/);
+    if(m){const it=matchItem(m[1].replace(/[^一-鿿A-Za-z0-9·\-]/g,''));if(it)items[it]=(items[it]||0)+ +m[2].replace(/,/g,'');continue}
+    if(!price&&/售价/.test(l)){const p=l.match(/[¥￥]\s?(\d+)/);if(p)price=+p[1]}
+    if(!name){const n=l.match(/[一-鿿]{2,}?(组合包|礼包|资金箱|月卡)/);if(n&&!/售价|商品内容|购买/.test(l))name=n[0]}
+  }
+  if(Object.keys(items).length&&price)out.packs.push({name:name||'?',price,items});
+  else{
+    const names=[],prices=[];
+    for(const l of lines){
+      (l.match(/[一-鿿]{2,}?(组合包|礼包|资金箱|月卡)/g)||[]).forEach(x=>{if(!/商店|全部/.test(x))names.push(x)});
+      const ps=l.match(/[¥￥]\s?\d+(?!\.\d)/g);if(ps&&ps.length>1)ps.forEach(x=>prices.push(+x.replace(/\D/g,'')));
+    }
+    if(names.length&&names.length===prices.length)names.forEach((n,i)=>out.packs.push({name:n,price:prices[i],items:null}));
+  }
+  return out;
+}
+async function scan(files){
+  const fab=$('#fab');fab.classList.add('busy');
+  try{
+    const w=await loadTess();const fresh=[];let learned=0;
+    for(const f of files){
+      const {data}=await w.recognize(f);const r=parse(data.text);
+      if(r.twd){st.twd[r.twd[0]]=r.twd[1];learned++}
+      for(const p of r.packs){
+        let ex=st.packs.find(x=>x.name===p.name&&x.price===p.price);
+        if(ex){if(p.items)ex.items=p.items;fresh.push(ex.id)}
+        else{const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);st.packs.push({id,name:p.name,price:p.price,items:p.items||{}});fresh.push(id)}
+      }
+    }
+    save();render();
+    fresh.forEach(id=>{const e=document.querySelector(`[data-p="${id}"]`);if(e)e.classList.add('new')});
+    if(fresh[0])document.querySelector(`[data-p="${fresh[0]}"]`)?.scrollIntoView({behavior:'smooth',block:'center'});
+    toast(learned?'NT$ 가격 저장':fresh.length?fresh.length+'개':'못 읽음');
+  }catch(e){toast('인식 실패')}
+  fab.classList.remove('busy');
+}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
+
+/* ---------- edit sheet ---------- */
+function openSheet(id){
+  const p=st.packs.find(x=>x.id===id);if(!p)return;
+  const lines=Object.entries(p.items);
+  const ln=([a,b]=['',''])=>`<div class="ln"><input list="ivl" value="${a}" placeholder="至纯源石"><input inputmode="numeric" value="${b}" placeholder="0"><button>×</button></div>`;
+  $('#sheet').innerHTML=`<input class="nm" value="${p.name}"><div class="ln"><input inputmode="numeric" id="pp" value="${p.price}" style="width:100%;text-align:left"></div>
+  <div id="lns" style="margin-top:16px">${lines.map(ln).join('')}</div><button class="add" id="al">+</button>
+  <datalist id="ivl">${NAMES.map(n=>`<option value="${n}">`).join('')}</datalist>
+  <div class="sb"><button class="d" id="del">삭제</button><button id="cx">취소</button><button class="p" id="ok">저장</button></div>`;
+  $('#sbg').hidden=false;
+  $('#al').onclick=()=>{$('#lns').insertAdjacentHTML('beforeend',ln());};
+  $('#lns').onclick=e=>{if(e.target.tagName==='BUTTON')e.target.parentNode.remove()};
+  $('#cx').onclick=closeSheet;
+  $('#del').onclick=()=>{st.packs=st.packs.filter(x=>x.id!==id);save();closeSheet();render()};
+  $('#ok').onclick=()=>{
+    p.name=$('.sheet .nm').value.trim()||p.name;p.price=+$('#pp').value||p.price;p.items={};
+    document.querySelectorAll('#lns .ln').forEach(l=>{const[a,b]=l.querySelectorAll('input');const n=a.value.trim(),c=+b.value.replace(/,/g,'');if(n&&c)p.items[n]=(p.items[n]||0)+c});
+    save();closeSheet();render();
+  };
+}
+function closeSheet(){$('#sbg').hidden=true}
+$('#sbg').onclick=e=>{if(e.target.id==='sbg')closeSheet()};
+
+/* ---------- events ---------- */
+$('#rf').onclick=fetchRate;
+$('#cur').onclick=e=>{const c=e.target.dataset.c;if(c){st.cur=c;save();render()}};
+$('#mode').onclick=e=>{const m=e.target.dataset.m;if(m){st.mode=m;save();render()}};
+$('#stones').onclick=e=>{const r=e.target.closest('[data-t]');if(r){const t=r.dataset.t;st.dbl[t]=st.dbl[t]?0:1;save();render()}};
+$('#packs').onclick=e=>{const r=e.target.closest('[data-p]');if(r)openSheet(r.dataset.p)};
+$('#fab').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{if(e.target.files.length)scan([...e.target.files]);e.target.value=''};
+addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].filter(x=>x.type.startsWith('image/'));if(f.length){e.preventDefault();scan(f)}});
+let dc=0;
+addEventListener('dragenter',e=>{e.preventDefault();dc++;$('#drop').hidden=false});
+addEventListener('dragleave',()=>{if(--dc<=0){dc=0;$('#drop').hidden=true}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dc=0;$('#drop').hidden=true;const f=[...e.dataTransfer.files].filter(x=>x.type.startsWith('image/'));if(f.length)scan(f)});
+
+render();fetchRate();
+</script>
+</body>
+</html>
