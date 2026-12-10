@@ -156,7 +156,7 @@ function pnK(n){let t=n.replace(/^测试-/,'').replace(/]/g,''),x=[];
 
 KR['资质凭证']=KR['资质凭证']||'자격 증서';KR['桃金娘的信物']=KR['桃金娘的信物']||'머틀의 증표';
 const kn=n=>KR[n]||n, pn=n=>PK[n]||pnK(n);
-const NOTE={'新人组合包2023':'구 신입 패키지와 별도','新人适应补给包':'가입 14일 안에만','每月芯片自选组合包':'칩 선택','每月材料自选组合包':'재료 선택','每月作战记录组合包':'매달 3회까지','每月资金组合包':'매달 3회까지','新人月卡组合包':'먼슬리 카드 포함','新人特训组合包':'','归航中坚寻访礼包':'중견 헤드헌팅 전용 · 2회까지'};
+const NOTE={'新人组合包2023':'구 신입 패키지와 별도','新人适应补给包':'가입 14일 안에만','每月芯片自选组合包':'매달 2회','每月材料自选组合包':'매달 3회','每月作战记录组合包':'매달 3회','每月资金组合包':'매달 3회','每月寻访组合包':'매달 1회','新人月卡组合包':'먼슬리 카드 포함','新人特训组合包':'','归航中坚寻访礼包':'중견 헤드헌팅 · 2회'};
 const CHIP8=/^(先锋|近卫|重装|狙击|术师|医疗|辅助|特种)芯片礼包$/;
 const $=s=>document.querySelector(s), LS=localStorage;
 const ld=(k,d)=>{try{const v=JSON.parse(LS.getItem(k));return v??d}catch{return d}}, sv=(k,v)=>LS.setItem(k,JSON.stringify(v));
@@ -182,7 +182,7 @@ let st={
 };
 const save=()=>{sv('pay4',st.pay);['cur','mode','custom','ov','hide'].forEach(k=>sv(k,st[k]));sv('sec3',st.sec);sv('tab',st.tab);sv('ot',st.ot)};
 const ADD={'新人组合包2023':{'资质凭证':30,'桃金娘的信物':1}};
-function packs(){return BASEP.filter(d=>!st.hide.includes('y'+d[0])&&!(['lmd','chip'].includes(d[3])&&d[4]>4e12)).map(d=>({id:'y'+d[0],name:d[1],price:d[2],items:{...d[5],...(ADD[d[1]]||{})},type:d[3],end:d[4],...(st.ov['y'+d[0]]||{})})).concat(st.custom)}
+function packs(){return BASEP.filter(d=>!st.hide.includes('y'+d[0])&&!(d[3]==='lmd'&&d[4]>4e12)).map(d=>({id:'y'+d[0],name:d[1],price:d[2],items:{...d[5],...(ADD[d[1]]||{})},type:d[3],end:d[4],...(st.ov['y'+d[0]]||{})})).concat(st.custom)}
 const findP=id=>packs().find(x=>x.id===id);
 function setP(id,q){if(id[0]==='y')st.ov[id]={...st.ov[id],...q};else Object.assign(st.custom.find(x=>x.id===id)||{},q)}
 
@@ -232,8 +232,8 @@ function render(){
   const m=st.mode,L=[];const si=`<img class="si" src="${ICON('至纯源石')}" alt="">`;
   TIERS.forEach(([p,n,f])=>L.push({x:'f'+p,g:'n',p,items:{'至纯源石':f},nm:`${si}순오리지늄 ${f}<span class="tag">첫 구매</span>`,s:sub(p)}));
   let c8=0;packs().forEach(k=>{const m8=CHIP8.test(k.name);if(m8&&c8++)return;const t=TAG[k.type],e=k.end&&k.end<4e12?(d=>` · ${d.getMonth()+1}/${d.getDate()}까지`)(new Date(k.end)):'';
-    const g=k.type==='return'||/^归航/.test(k.name)?'r':k.type==='newbie'?'n':k.type==='activity'?'a':k.type==='monthly'?'mo':k.type==='weekly'?'w':'p';
-    L.push({x:k.id,id:k.id,name:k.name,g,p:k.price,items:k.items,cn:m8?'芯片礼包':k.name,nm:(m8?'직군 칩 패키지':pn(k.name)),s:sub(k.price)+e,ch:chips(k.items,m8),d:m8?'8개 직군 각각 판매':NOTE[k.name],gen:m8})});
+    const g=k.type==='return'||/^归航/.test(k.name)?'r':k.type==='newbie'?'n':k.type==='activity'||k.type==='chip'?'a':k.type==='monthly'?'mo':k.type==='weekly'?'w':'p';
+    L.push({x:k.id,id:k.id,name:k.name,g,p:k.price,items:k.items,cn:m8?'芯片礼包':k.name,nm:(m8?'직군 칩 패키지':pn(k.name)),s:sub(k.price)+e,ch:chips(k.items,m8),d:m8?'':NOTE[k.name],gen:m8})});
   const V=L.filter(x=>value(x.items,'a')>0||value(x.items,'g')>0);V.forEach(x=>{const pu=value(x.items,'g'),c=cost(x.p);x.mk=matK(x.items);x.net=pu>0?(c-x.mk)/pu:NaN;x.ef=effN(x.items,x.p,'a');x.u=m==='a'?-x.ef:pu>0?c/pu:1e11});V.sort((a,b)=>a.u-b.u||a.p-b.p);
   const ed=x=>x.id&&x.id[0]!=='y';
   let LO=null;const sbx=x=>'';const one=x=>row(x.nm,(x.cn?x.cn+' · ':'')+x.s+sbx(x)+(x.d?` · <span class="nt">${x.d}</span>`:''),vcell(x,m),ed(x)?`data-x="${x.x}"`:'',x.ch||'')+(OPEN.has(x.x)?detail(x):'');
@@ -350,16 +350,14 @@ const CALC={c:'twd',a:'',k:'',d:TODAY(),r:''};
 const num=v=>+String(v).replace(/[,\s]/g,'');
 function cfx(){const ca=num(CALC.a),f=ca&&CALC.c!=='cny'?FX[CALC.c]:null;return f?'= '+f[1]+f[0](ca).toLocaleString(undefined,{maximumFractionDigits:2}):''}
 function feeOrder(){const P=st.pay,up=Date.now()<UP_END,fp=feeP(),fk=fixK();
-  const cd=`카드 ${fp}%${fk?' + $0.5':''}`;return`CNY: ${isU()&&up?'':'¥200 넘으면 3% → '}${cd}<br>TWD·HKD·USD: ${P.pp==='p'?'페이팔 1% → ':''}${cd}`}
+  const cd=`카드 ${fp}%${fk?' + $0.5':''}`;return FX[st.cur]?`${P.pp==='p'?'페이팔 1% → ':''}${cd}`:`${isU()&&up?'':'¥200 넘으면 알리페이 3% → '}${cd}`}
 function openPay(){const P=st.pay,up=Date.now()<UP_END,sg=(k,o,cur)=>`<div class="seg">${o.map(([v,t])=>`<button data-${k}="${v}" class="${cur==v?'on':''}">${t}</button>`).join('')}</div>`;
   $('#sheet').innerHTML=`<div class="nm">결제 설정</div>
   <div class="lb" style="margin-top:14px">결제 카드</div>${sg('kind',[['t','트래블 0%'],['c','신용·체크'],['m','직접 입력']],P.kind)}
   ${P.kind==='c'?`<div class="lb">브랜드</div>${sg('br',Object.keys(BRF).map(k=>[k,BRN[k]]),P.br)}
   <div class="lb">카드사</div>${sg('sv',SVO,String(P.sv).replace(/^0/,''))}`:''}
   ${P.kind==='m'?`<div class="dl r1"><span>수수료</span><span class="fi"><input id="pfee" inputmode="decimal" autocomplete="off" placeholder="0" value="${P.fee||''}">%</span></div><div class="ds" id="ferr"></div>`:''}
-  ${P.kind!=='t'?'':`<div class="lb">카드 브랜드 <small>(알리페이 3%)</small></div>${sg('u',[['1','유니온페이'],['0','비자·마스터']],P.u?'1':'0')}`}
-  ${P.kind==='m'?'':`<div class="lb">페이팔 결제 통화</div>${sg('pp',[['c','외화 그대로'],['p','원화로 +1%']],P.pp)}
-  <div class="fo" id="ford">${feeOrder()}</div>`}
+  ${P.kind==='m'?'':FX[st.cur]?`<div class="lb">페이팔 결제 통화 <small>(${st.cur.toUpperCase()})</small></div>${sg('pp',[['c','외화 그대로'],['p','원화로 +1%']],P.pp)}`:`${P.kind==='t'?`<div class="lb">알리페이 카드 <small>(CNY)</small></div>${sg('u',[['1','유니온페이 3% 면제'],['0','비자·마스터 ¥200↑ +3%']],P.u?'1':'0')}`:''}`}
   ${P.kind==='m'?`<div class="lb">결제 내역으로 계산</div>${sg('cc',[['cny','CNY'],['twd','TWD'],['hkd','HKD'],['usd','USD']],CALC.c)}
   <div class="dl"><span>게임 속 가격</span><span class="fi">¥<input id="ca" inputmode="decimal" autocomplete="off" value="${CALC.a}"></span></div><div class="ds" id="cfx" style="text-align:right;margin:-4px 0 0;min-height:18px">${cfx()}</div>
   <div class="dl"><span>청구된 원화</span><span class="fi"><input id="ck" inputmode="numeric" autocomplete="off" value="${CALC.k}">원</span></div>
