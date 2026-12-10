@@ -210,10 +210,10 @@ const CHEV='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="
 
 function render(){
   const r=st.rate;
-  const CU=[['cny','위안'],['twd','대만달러'],['hkd','홍콩달러'],['usd','미국달러']].map(c=>[...c,r?krw(648,c[0])/648:0]);
+  const CU=[['cny','위안'],['twd','대만달러'],['hkd','홍콩달러'],['usd','미국달러']].map(c=>[...c,r?(c[0]==='cny'?krw(100,'cny')/100:krw(648,c[0])/648):0]);
   const lo=Math.min(...CU.map(c=>c[2])),best=CU.find(c=>c[2]<=lo+1e-9),me=CU.find(c=>c[0]===st.cur);
   $('#cur').innerHTML=CU.map(([c,n])=>`<button class="${c===st.cur?'on':''}" data-c="${c}"><b>${c.toUpperCase()}</b><small>${n}</small></button>`).join('');
-  $('#crl').innerHTML=r?`${st.cur.toUpperCase()}로 결제하면 ¥1 = <b>${me[2].toFixed(2)}원</b> · ${me===best?'<span class="lo">4개 중 가장 쌈</span>':`<span class="up">${best[0].toUpperCase()}보다 ${((me[2]/lo-1)*100).toFixed(1)}% 비쌈</span>`}${st.cur==='cny'&&ali3(648,'cny')?`<br><small>알리페이는 ¥200 넘게 결제하면 3%를 더 받아요 (¥200 이하는 ${(krw(100,'cny')/100).toFixed(2)}원)</small>`:''}`:'';
+  $('#crl').innerHTML=r?`${st.cur.toUpperCase()}로 결제하면 ¥1 = <b>${me[2].toFixed(2)}원</b> · ${me===best?'<span class="lo">4개 중 가장 쌈</span>':`<span class="up">${best[0].toUpperCase()}보다 ${((me[2]/lo-1)*100).toFixed(1)}% 비쌈</span>`}${st.cur==='cny'&&ali3(648,'cny')?'<br><small>알리페이는 ¥200 넘게 결제하면 3% 추가 (아래 가격에 반영됨)</small>':''}`:'';
   {const fp=feeP(),t=r&&r.t?new Date(r.t):null;$('#pay').innerHTML=(t?`환율 ${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')} · `:'')+'카드 수수료 '+fp+'%'+(st.pay.pp==='p'&&FX[st.cur]?' · 페이팔 환전':'')+' · <u>결제 설정</u>'}
   document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===st.mode));
   const m=st.mode,L=[];const si=`<img class="si" src="${ICON('至纯源石')}" alt="">`;
@@ -329,12 +329,12 @@ function openPay(){const P=st.pay,up=Date.now()<UP_END,sg=(k,o,cur)=>`<div class
   const ca=+String(CALC.a).replace(/,/g,''),fa=ca&&CALC.c!=='cny'?FX[CALC.c]:null;
   $('#sheet').innerHTML=`<div class="nm">결제</div>
   <div class="lb">카드 수수료</div>
-  <div class="fi" style="margin:4px 0"><input id="pfee" inputmode="decimal" value="${P.fee||0}">%</div>
+  <div class="fi" style="margin:4px 0"><input id="pfee" inputmode="decimal" autocomplete="off" value="${P.fee||0}">%</div>
   <div class="ds">트래블 카드 0% · 일반 카드 약 2%</div>
   <div class="lb">결제 내역으로 수수료 알아내기</div>${sg('cc',[['cny','CNY'],['twd','TWD'],['hkd','HKD'],['usd','USD']],CALC.c)}
-  <div class="dl"><span>게임 속 가격</span><span class="fi">¥<input id="ca" inputmode="decimal" value="${CALC.a}"></span></div>
+  <div class="dl"><span>게임 속 가격</span><span class="fi">¥<input id="ca" inputmode="decimal" autocomplete="off" value="${CALC.a}"></span></div>
   ${fa?`<div class="ds" style="text-align:right;margin:0">= ${fa[1]}${fa[0](ca).toLocaleString(undefined,{maximumFractionDigits:2})}</div>`:''}
-  <div class="dl"><span>청구된 원화</span><span class="fi"><input id="ck" inputmode="numeric" value="${CALC.k}">원</span></div>
+  <div class="dl"><span>청구된 원화</span><span class="fi"><input id="ck" inputmode="numeric" autocomplete="off" value="${CALC.k}">원</span></div>
   <div class="dl"><span>결제한 날</span><span class="fi"><input id="cd" type="date" value="${CALC.d}" style="width:140px!important"></span></div>
   <div class="ds" id="cr">${CALC.r}</div>
   <button class="cb" id="calc">계산</button>
