@@ -232,7 +232,7 @@ function render(){
   const m=st.mode,L=[];const si=`<img class="si" src="${ICON('至纯源石')}" alt="">`;
   TIERS.forEach(([p,n,f])=>L.push({x:'f'+p,g:'n',p,items:{'至纯源石':f},nm:`${si}순오리지늄 ${f}<span class="tag">첫 구매</span>`,s:sub(p)}));
   let c8=0;packs().forEach(k=>{const m8=CHIP8.test(k.name);if(m8&&c8++)return;const t=TAG[k.type],e=k.end&&k.end<4e12?(d=>` · ${d.getMonth()+1}/${d.getDate()}까지`)(new Date(k.end)):'';
-    const g=k.type==='return'||/^归航/.test(k.name)?'r':k.type==='newbie'?'n':k.type==='activity'||k.type==='chip'?'a':k.type==='monthly'?'mo':k.type==='weekly'?'w':'p';
+    const g=k.name==='月卡'?'mc':k.type==='return'||/^归航/.test(k.name)?'r':k.type==='newbie'?'n':k.type==='activity'||k.type==='chip'?'a':k.type==='monthly'?'mo':k.type==='weekly'?'w':'p';
     L.push({x:k.id,id:k.id,name:k.name,g,p:k.price,items:k.items,cn:m8?'芯片礼包':k.name,nm:(m8?'직군 칩 패키지':pn(k.name)),s:sub(k.price)+e,ch:chips(k.items,m8),d:m8?'':NOTE[k.name],gen:m8})});
   const V=L.filter(x=>value(x.items,'a')>0||value(x.items,'g')>0);V.forEach(x=>{const pu=value(x.items,'g'),c=cost(x.p);x.mk=matK(x.items);x.net=pu>0?(c-x.mk)/pu:NaN;x.ef=effN(x.items,x.p,'a');x.u=m==='a'?-x.ef:pu>0?c/pu:1e11});V.sort((a,b)=>a.u-b.u||a.p-b.p);
   const ed=x=>x.id&&x.id[0]!=='y';
@@ -241,9 +241,9 @@ function render(){
   const HID={};let hid=0;if(r){const keep=x=>x.g==='n'&&x.x[0]==='f'?false:(m==='g'?value(x.items,'g')>0:true);const n0=V.length;for(let i=V.length-1;i>=0;i--)if(!keep(V[i])){if(V[i].x[0]!=='f')HID[V[i].g]=(HID[V[i].g]||0)+1;V.splice(i,1)}hid=n0-V.length-TIERS.length}
   const og=r?`<div class="seg ots">${[['b','일반'],['f','첫 구매']].map(([k,t])=>`<button data-ot="${k}" class="${st.ot===k?'on':''}">${t}</button>`).join('')}</div><table class="og"><tr><th>상품</th><th>가격</th><th>뽑</th><th>1뽑</th></tr>${TIERS.map(([p,n,f])=>{const c=st.ot==='f'?f:n;return`<tr${p===648&&st.ot!=='f'?' class="tk"':''}><td>${p===648&&st.ot!=='f'?'1트럭 ':''}¥${p} · ${c}개</td><td>${fmt(krw(p))}원</td><td>${fP(c*.3)}</td><td class="${st.ot==='f'?'f':''}">${fmt(cost(p)/(c*.3))}원</td></tr>`}).join('')}</table>`:'';
   uT=r?cost(648)/(185*.3):0;let h=r?'':'<div class="bx">환율을 불러오는 중이에요</div>';
-  const SEC={o:['오리지늄',null]};{const A=V.filter(x=>'a mo w p'.split(' ').includes(x.g));if(A.length)SEC.all=['전체',A]}[['a','기간 한정'],['mo','월간'],['w','주간'],['p','상시'],['n','계정당 1회'],['r','복귀 유저']].forEach(([g,t])=>{const A=V.filter(x=>x.g===g);if(A.length||HID[g])SEC[g]=[t,A]});
+  const SEC={o:['오리지늄',null]};{const A=V.filter(x=>'a mc mo w p'.split(' ').includes(x.g));if(A.length)SEC.all=['전체',A]}[['a','기간 한정'],['mc','월정액'],['mo','월간'],['w','주간'],['p','상시'],['n','계정당 1회'],['r','복귀 유저']].forEach(([g,t])=>{const A=V.filter(x=>x.g===g);if(A.length||HID[g])SEC[g]=[t,A]});
   if(!SEC[st.tab])st.tab='o';$('#mode').style.display=st.tab==='o'?'none':'';if(location.hash!=='#'+st.tab)history.replaceState(history.state,'','#'+st.tab);
-  const hn=st.tab==='all'?Object.entries(HID).filter(([g])=>'a mo w p'.includes(g)).reduce((a,[,n])=>a+n,0):HID[st.tab]||0;
+  const hn=st.tab==='all'?Object.entries(HID).filter(([g])=>'a mc mo w p'.split(' ').includes(g)).reduce((a,[,n])=>a+n,0):HID[st.tab]||0;
   if(st.tab!=='o'){const f=SEC[st.tab][1][0];LO=f&&f.u<1e11?f:null}h+=st.tab==='o'?og:(r?`<div class="bx">1트럭 기준 ${m==='a'?'100%':`1뽑 ${fmt(uT)}원`}</div><div class="row th${m}"><div class="n">상품</div><div class="v">${m==='a'?'<i>가격</i><i>효율</i>':'<i>가격</i><i class="p">뽑</i><i>1뽑</i>'}</div></div>`:'')+SEC[st.tab][1].map(one).join('');
   $('#jn').innerHTML=r?Object.entries(SEC).map(([g,[t]])=>`<button data-j="${g}" class="${g===st.tab?'on':''}">${({a:'한정',n:'1회',r:'복귀'})[g]||t}</button>`).join(''):'';
   $('#list').innerHTML=h;
