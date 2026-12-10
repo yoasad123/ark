@@ -36,7 +36,7 @@ h2 .seg button{padding:5px 10px;font-size:13px}
 .row .n small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .n small,.row .v small{display:block;font-size:13px;color:var(--s);margin-top:3px;font-weight:400}
 .row .v{text-align:right;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
-.row .v small.hi{color:var(--a);font-weight:600}
+.row .v span.hi{color:var(--a)}.bx b{font-weight:600;color:var(--t)}
 .tag{display:inline-block;font-size:11px;font-weight:700;color:var(--a);background:var(--ab);border-radius:5px;padding:2px 5px;margin-left:6px;vertical-align:2px}
 .row.new{animation:fl 1.6s}
 @keyframes fl{0%,40%{background:var(--ab)}}
@@ -190,17 +190,11 @@ function sub(p){const f=FX[st.cur];return f?f[1]+amt(p).toLocaleString(undefined
 function effN(items,p,m){return value(items,m)/cost(p)/(value(TRUCK[1],m)/cost(TRUCK[0]))*100}
 
 const OPEN=new Set();
-function detail(x){const m=st.mode,k=cost(648)/cost(x.p)*100,tv=value(TRUCK[1],m);let h=x.d?`<div class="ds" style="margin:0 0 8px">${x.d}</div>`:'';
-  const mh=BASEP.find(d=>d[1]==='每月寻访组合包'),E=effN(x.items,x.p,m),B=[['이 패키지',E,1],['깡트럭',100]];
-  if(mh&&x.name!=='每月寻访组合包')B.splice(1,0,['월간 헤드헌팅',effN(mh[5],mh[2],m)]);
-  const mx=Math.max(...B.map(b=>b[1]));
-  h+=B.map(([t,v,me])=>`<div class="br${me?' me':''}"><span>${t}</span><i><b style="width:${v/mx*100}%"></b></i><em>${Math.round(v)}%</em></div>`).join('');
-  h+='<div class="dl hd"><span>내용물</span><span>가격 대비</span></div>';
-  for(const[n,c]of Object.entries(x.items)){const g=PULL[n]!=null,v=m==='g'?(PULL[n]||0)*c/55.5:ivOf(n)*c/135/185,pc=v*k;
-    h+=`<div class="dl"><span>${ICO[n]?`<img src="${ICON(n)}" alt="">`:''}${kn(n)} <b>${cnt(c)}</b></span><span>${pc?Math.round(pc)+'%':'—'}</span></div>`}
+function detail(x){let h=x.d?`<div class="ds" style="margin:0 0 6px">${x.d}</div>`:'';
+  for(const[n,c]of Object.entries(x.items))h+=`<div class="dl"><span>${ICO[n]?`<img src="${ICON(n)}" alt="">`:''}${kn(n)}</span><span>${cnt(c)}</span></div>`;
   return`<div class="det">${h}${x.id&&x.id[0]!=='y'?`<button class="ed" data-e="${x.id}">수정</button>`:''}</div>`}
-function row(n,s,p,e,extra='',ch=''){return`<div class="row" ${extra}><div class="n"><div>${n}</div><small>${s}</small>${ch?`<div class="ic">${ch}</div>`:''}</div><div class="v">${isNaN(krw(p))?'—':fmt(krw(p))+'원'}<small class="${e>=100.5?'hi':'lo'}">효율 ${Math.round(e)}%</small></div></div>`}
-const unit=(x,m)=>{const v=value(x.items,m);return v?(m==='g'?'1뽑 ':'오리지늄 1개 ')+fmt(cost(x.p)/(m==='g'?v:value(x.items,'a')))+'원':''};
+function row(n,s,p,e,extra='',ch='',u=0){return`<div class="row" ${extra}><div class="n"><div>${n}</div><small>${s}</small>${ch?`<div class="ic">${ch}</div>`:''}</div><div class="v"><span class="${e>=100.5?'hi':''}">${isNaN(krw(p))?'—':fmt(u)+'원'}</span><small>${st.mode==='g'?'1뽑당':'오리지늄 1개당'}</small></div></div>`}
+const uP=(items,p,m)=>cost(p)/value(items,m);
 const CHEV='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>';
 
 function render(){
@@ -219,9 +213,9 @@ function render(){
     const g=k.type==='return'||/^归航/.test(k.name)?'r':k.type==='newbie'?'n':k.type==='activity'?'a':k.type==='monthly'?'mo':k.type==='weekly'?'w':'p';
     L.push({x:k.id,id:k.id,name:k.name,g,p:k.price,items:k.items,cn:m8?'芯片礼包':k.name,nm:(m8?'직군 칩 패키지':pn(k.name)),s:sub(k.price)+e,ch:chips(k.items),d:m8?'8개 직군 각각 판매':NOTE[k.name]})});
   const V=L.filter(x=>value(x.items,m)>0);V.forEach(x=>x.e=effN(x.items,x.p,m));V.sort((a,b)=>b.e-a.e||a.p-b.p);
-  const one=x=>row(x.nm,(x.cn?x.cn+' · ':'')+x.s+(unit(x,m)?' · '+unit(x,m):''),x.p,x.e,`data-x="${x.x}"`,x.ch||'')+(OPEN.has(x.x)?detail(x):'');
-  const tu=unit({p:TRUCK[0],items:TRUCK[1]},m);
-  let h=`<div class="bx">효율 기준: 깡트럭(¥648) = 100%</div>`;
+  const one=x=>row(x.nm,(x.cn?x.cn+' · ':'')+(isNaN(krw(x.p))?'':fmt(krw(x.p))+'원 · ')+x.s,x.p,x.e,`data-x="${x.x}"`,x.ch||'',uP(x.items,x.p,m))+(OPEN.has(x.x)?detail(x):'');
+  const mh=BASEP.find(d=>d[1]==='每月寻访组合包');
+  let h=`<div class="bx">${m==='g'?'1뽑당':'오리지늄 1개당'} · 깡트럭 <b>${fmt(uP(TRUCK[1],648,m))}원</b>${mh?` · 월간 헤드헌팅 <b>${fmt(uP(mh[5],mh[2],m))}원</b>`:''}</div>`;
   [['a','기간 한정'],['mo','월간'],['w','주간'],['p','상시']].forEach(([g,t])=>{const A=V.filter(x=>x.g===g);if(A.length)h+=`<div class="gh">${t}</div>`+A.map(one).join('')});
   [['n','1회 한정'],['r','복귀 유저']].forEach(([g,t])=>{const A=V.filter(x=>x.g===g);if(!A.length)return;const o=st.sec.includes(g);
     h+=`<button class="sec${o?' o':''}" data-s="${g}">${t} ${A.length}${CHEV}</button>`+(o?A.map(one).join(''):'')});
