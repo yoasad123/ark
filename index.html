@@ -104,7 +104,6 @@ h2>span:first-child{display:flex;flex-wrap:wrap;gap:0 14px}h2 .so+.so{margin-lef
 .dl small.rt{font-size:12px;color:var(--s);margin-left:2px;white-space:nowrap}.dl.hd{font-size:12px;color:var(--s);margin-top:12px;padding-bottom:2px}
 .fi{display:flex;align-items:center;gap:6px;color:var(--s)}.fi input{width:64px!important;text-align:right;padding:4px 0!important;font-size:16px!important}
 .hd{display:flex;align-items:center;margin-bottom:28px}.hd h1{font-size:20px;font-weight:700}
-#cur{display:flex;flex-direction:column;margin-top:4px}
 .cr{display:flex;align-items:center;gap:12px;padding:12px 0;text-align:left;width:100%}
 .cr i{width:20px;height:20px;border-radius:50%;border:2px solid var(--g);flex:none}.cr.on i{border:6px solid var(--a)}
 .cr span{flex:1;font-size:17px;font-weight:600}.cr span small,.cr b small{display:block;font-size:12px;font-weight:400;color:var(--s);margin-top:2px}
@@ -113,15 +112,21 @@ h2>span:first-child{display:flex;flex-wrap:wrap;gap:0 14px}h2 .so+.so{margin-lef
 #pay{margin-top:4px;font-size:13px;font-weight:500}
 .ph{display:flex;align-items:center;justify-content:space-between;margin-top:48px}.ph h2{margin:0;font-size:20px;font-weight:700;color:var(--t)}.ph .seg{margin:0}
 .row .v small.hi{color:var(--a);font-weight:600}
+.cs{display:flex;width:100%;margin-top:6px}.cs button{flex:1;padding:8px 4px;line-height:1.2}.cs button b{display:block;font-size:15px}.cs button small{display:block;font-size:11px;font-weight:500;margin-top:1px}
+.crl{font-size:15px;color:var(--s);margin-top:12px;font-variant-numeric:tabular-nums}.crl b{color:var(--t);font-size:17px;font-weight:700}.crl .lo{color:var(--a);font-weight:600}.crl .up{color:#f04452;font-weight:600}.crl small{font-size:13px}
+#pay u{color:var(--a);text-decoration:none;font-weight:600}
+.bx .hi{color:var(--a);font-weight:600}
+.cb{margin-top:8px;padding:8px 16px;border-radius:10px;background:var(--l);font-weight:600;font-size:14px}
 </style>
 </head>
 <body>
 <main>
-  <header class="hd"><h1>명방 중섭 결제 계산기</h1><span class="top"><button class="rf" id="fab" aria-label="스크린샷 인식" title="스크린샷 인식 (붙여넣기·끌어놓기 가능)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-4.5-4.5L5 21"/></svg></button><button class="rf" id="th" aria-label="테마"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button class="rf" id="rf" aria-label="새로고침"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg></button></span></header>
-  <div class="cap">¥1 결제하면</div>
-  <div id="cur"></div>
+  <header class="hd"><h1>명일방주 중국 서버<br>패키지 원화 가격</h1><span class="top"><button class="rf" id="fab" aria-label="스크린샷 인식" title="스크린샷 인식 (붙여넣기·끌어놓기 가능)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-4.5-4.5L5 21"/></svg></button><button class="rf" id="th" aria-label="테마"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button class="rf" id="rf" aria-label="새로고침"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg></button></span></header>
+  <div class="cap">결제 통화 · 고르면 아래 가격이 바뀌어요</div>
+  <div class="seg cs" id="cur"></div>
+  <div class="crl" id="crl"></div>
   <button class="pb" id="pay"></button>
-  <div class="ph"><h2>패키지</h2><div class="seg" id="mode"><button data-m="g">뽑기만</button><button data-m="a">재료까지</button></div></div>
+  <div class="ph"><h2>패키지</h2><div class="seg" id="mode"><button data-m="g">뽑기만</button><button data-m="a">재료 포함</button></div></div>
   <div id="list"></div>
 </main>
 
@@ -166,7 +171,7 @@ const TRUCK=[648,{'至纯源石':185}];
 const GRP=n=>PULL[n]!=null?'가챠':n==='龙门币'?'용문폐':/作战记录/.test(n)?'경험치':/技巧概要/.test(n)?'스킬 개론':/芯片|印刻仪/.test(n)?'칩':/特训|技巧集|邀请函|模组|数据增补/.test(n)?'육성권':n==='应急理智加强剂'?'이성':/时装|主题|名片/.test(n)?'꾸미기':'재료';
 
 let st={
-  rate:ld('rate',null), cur:ld('cur','cny'), mode:ld('mode','g'),
+  rate:ld('rate',null), cur:ld('cur','twd'), mode:ld('mode','g'),
   acc:'d', sec:ld('sec',[]),
   custom:ld('custom',[]), ov:ld('ov',{}), hide:ld('hide',[]), pay:ld('pay4',null)
 };
@@ -198,29 +203,30 @@ const OPEN=new Set();
 function detail(x){let h=x.d?`<div class="ds" style="margin:0 0 6px">${x.d}</div>`:'';
   for(const[n,c]of Object.entries(x.items))h+=`<div class="dl"><span>${ICO[n]?`<img src="${ICON(n)}" alt="">`:''}${kn(n)}</span><span>${cnt(c)}</span></div>`;
   return`<div class="det">${h}${x.id&&x.id[0]!=='y'?`<button class="ed" data-e="${x.id}">수정</button>`:''}</div>`}
-function row(n,s,p,e,extra='',ch='',u=0){return`<div class="row" ${extra}><div class="n"><div>${n}</div><small>${s}</small>${ch?`<div class="ic">${ch}</div>`:''}</div><div class="v">${isNaN(krw(p))?'—':fmt(krw(p))+'원'}<small class="${e>=100.5?'hi':''}">${u?(st.mode==='g'?'1뽑 ':'오리지늄 1개 ')+fmt(u)+'원':''}</small></div></div>`}
+function row(n,s,p,e,extra='',ch='',u=0){return`<div class="row" ${extra}><div class="n"><div>${n}</div><small>${s}</small>${ch?`<div class="ic">${ch}</div>`:''}</div><div class="v">${isNaN(krw(p))?'—':fmt(krw(p))+'원'}<small class="${e>=100.5?'hi':''}">${u&&isFinite(u)?(st.mode==='g'?'1뽑 ':'오리지늄 1개 ')+fmt(u)+'원':st.mode==='g'?'뽑기 재화 없음':''}</small></div></div>`}
 const uP=(items,p,m)=>cost(p)/value(items,m);
 const CHEV='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>';
 
 function render(){
   const r=st.rate;
-  const CU=[['twd','대만달러','페이팔'],['hkd','홍콩달러','페이팔'],['usd','미국달러','페이팔'],['cny','위안','알리페이']].map(c=>[...c,r?krw(648,c[0])/648:0]);
-  const lo=Math.min(...CU.map(c=>c[3]));
-  $('#cur').innerHTML=CU.map(([c,n,w,v])=>`<button class="cr${c===st.cur?' on':''}" data-c="${c}"><i></i><span>${n}<small>${w}</small></span><b>${r?v.toFixed(2)+'원':'—'}${c==='cny'&&ali3(648,'cny')&&r?`<small>¥200 이하 ${(krw(100,'cny')/100).toFixed(2)}원</small>`:''}</b><em class="${v<=lo+1e-9?'lo':''}">${!r?'':v<=lo+1e-9?'최저':'+'+((v/lo-1)*100).toFixed(1)+'%'}</em></button>`).join('');
-  {const fp=feeP();$('#pay').innerHTML=(r?`은행 환율 ${r.KRW.toFixed(2)}원 · `:'')+(fp?'카드 수수료 '+fp+'%':'카드 수수료 0%')+(st.pay.pp==='p'?' · 페이팔 환전':'')+'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>'}
+  const CU=[['cny','위안'],['twd','대만달러'],['hkd','홍콩달러'],['usd','미국달러']].map(c=>[...c,r?krw(648,c[0])/648:0]);
+  const lo=Math.min(...CU.map(c=>c[2])),best=CU.find(c=>c[2]<=lo+1e-9),me=CU.find(c=>c[0]===st.cur);
+  $('#cur').innerHTML=CU.map(([c,n])=>`<button class="${c===st.cur?'on':''}" data-c="${c}"><b>${c.toUpperCase()}</b><small>${n}</small></button>`).join('');
+  $('#crl').innerHTML=r?`¥1 = <b>${me[2].toFixed(2)}원</b> · ${me===best?'<span class="lo">4개 중 가장 쌈</span>':`<span class="up">${best[0].toUpperCase()}보다 ${((me[2]/lo-1)*100).toFixed(1)}% 비쌈</span>`}${st.cur==='cny'&&ali3(648,'cny')?`<br><small>¥200 이하 결제는 ${(krw(100,'cny')/100).toFixed(2)}원 (알리 3% 없음)</small>`:''}`:'';
+  {const fp=feeP(),t=r&&r.t?new Date(r.t):null;$('#pay').innerHTML=(t?`환율 ${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')} · `:'')+'카드 수수료 '+fp+'%'+(st.pay.pp==='p'&&FX[st.cur]?' · 페이팔 환전':'')+' · <u>결제 설정</u>'}
   document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===st.mode));
   const m=st.mode,L=[];const si=`<img class="si" src="${ICON('至纯源石')}" alt="">`;
   TIERS.forEach(([p,n,f])=>L.push({x:'f'+p,g:'n',p,items:{'至纯源石':f},nm:`${si}순오리지늄 ${f}<span class="tag">첫 구매</span>`,s:sub(p)}));
   let c8=0;packs().forEach(k=>{const m8=CHIP8.test(k.name);if(m8&&c8++)return;const t=TAG[k.type],e=k.end&&k.end<4e12?' · ~'+new Date(k.end).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}).replace(/\s/g,'').replace(/\.$/,''):'';
     const g=k.type==='return'||/^归航/.test(k.name)?'r':k.type==='newbie'?'n':k.type==='activity'?'a':k.type==='monthly'?'mo':k.type==='weekly'?'w':'p';
     L.push({x:k.id,id:k.id,name:k.name,g,p:k.price,items:k.items,cn:m8?'芯片礼包':k.name,nm:(m8?'직군 칩 패키지':pn(k.name)),s:sub(k.price)+e,ch:chips(k.items),d:m8?'8개 직군 각각 판매':NOTE[k.name]})});
-  const V=L.filter(x=>value(x.items,m)>0);V.forEach(x=>x.e=effN(x.items,x.p,m));V.sort((a,b)=>b.e-a.e||a.p-b.p);
+  const V=L.filter(x=>value(x.items,'a')>0||value(x.items,'g')>0);V.forEach(x=>x.e=effN(x.items,x.p,m)||0);V.sort((a,b)=>b.e-a.e||a.p-b.p);
   const one=x=>row(x.nm,(x.cn?x.cn+' · ':'')+x.s,x.p,x.e,`data-x="${x.x}"`,x.ch||'',uP(x.items,x.p,m))+(OPEN.has(x.x)?detail(x):'');
   const mh=BASEP.find(d=>d[1]==='每月寻访组合包');
-  const U=m==='g'?'1뽑':'오리지늄 1개';let h=`<div class="bx">비교 기준 · 깡트럭 ${U} <b>${fmt(uP(TRUCK[1],648,m))}원</b>${mh?` · 월간 헤드헌팅 ${U} <b>${fmt(uP(mh[5],mh[2],m))}원</b>`:''}</div>`;
+  const U=m==='g'?'1뽑':'오리지늄 1개';let h=`<div class="bx"><span class="hi">파란 숫자</span> = ¥648 오리지늄(${U} ${fmt(uP(TRUCK[1],648,m))}원)보다 싼 것</div>`;
   [['a','기간 한정'],['mo','월간'],['w','주간'],['p','상시']].forEach(([g,t])=>{const A=V.filter(x=>x.g===g);if(A.length)h+=`<div class="gh">${t}</div>`+A.map(one).join('')});
-  [['n','1회 한정'],['r','복귀 유저']].forEach(([g,t])=>{const A=V.filter(x=>x.g===g);if(!A.length)return;const o=st.sec.includes(g);
-    h+=`<button class="sec${o?' o':''}" data-s="${g}">${t} ${A.length}${CHEV}</button>`+(o?A.map(one).join(''):'')});
+  [['n','계정당 1회 패키지'],['r','복귀 유저 패키지']].forEach(([g,t])=>{const A=V.filter(x=>x.g===g);if(!A.length)return;const o=st.sec.includes(g);
+    h+=`<button class="sec${o?' o':''}" data-s="${g}">${t} ${A.length}개${CHEV}</button>`+(o?A.map(one).join(''):'')});
   $('#list').innerHTML=h;
 }
 const SH={'至纯源石':'源石','合成玉':'合成玉','十连寻访凭证':'十连','寻访凭证':'寻访','应急理智加强剂':'加强剂','龙门币':'龙门币'};
@@ -324,16 +330,16 @@ function openPay(){const P=st.pay,up=Date.now()<UP_END,sg=(k,o,cur)=>`<div class
   <div class="lb">카드 수수료</div>
   <div class="fi" style="margin:4px 0"><input id="pfee" inputmode="decimal" value="${P.fee||0}">%</div>
   <div class="ds">트래블 카드 0% · 일반 카드 약 2%</div>
-  <div class="lb">내 결제로 계산</div>${sg('cc',[['cny','CNY'],['twd','TWD'],['hkd','HKD'],['usd','USD']],CALC.c)}
+  <div class="lb">결제 내역으로 수수료 알아내기</div>${sg('cc',[['cny','CNY'],['twd','TWD'],['hkd','HKD'],['usd','USD']],CALC.c)}
   <div class="dl"><span>상품 가격</span><span class="fi">¥<input id="ca" inputmode="decimal" value="${CALC.a}" placeholder="6"></span></div>
   ${fa?`<div class="ds" style="text-align:right;margin:0">= ${fa[1]}${fa[0](ca).toLocaleString(undefined,{maximumFractionDigits:2})}</div>`:''}
   <div class="dl"><span>청구된 원화</span><span class="fi"><input id="ck" inputmode="numeric" value="${CALC.k}" placeholder="1118">원</span></div>
   <div class="dl"><span>결제한 날</span><span class="fi"><input id="cd" type="date" value="${CALC.d}" style="width:140px!important"></span></div>
   <div class="ds" id="cr">${CALC.r}</div>
-  <button class="ed" id="calc" style="margin-top:4px">계산</button>
-  <div class="lb">카드</div>${sg('u',[[0,'비자·마스터'],[1,'유니온페이']],P.u?1:0)}
-  <div class="ds">알리 ¥200 초과 +3%${up?' · 유니온페이 면제 ~12/31':''}</div>
-  <div class="lb">페이팔 환전</div>${sg('pp',[['c','카드사'],['p','페이팔 +1.3%']],P.pp)}
+  <button class="cb" id="calc">계산</button>
+  <div class="lb">카드 브랜드</div>${sg('u',[[0,'비자·마스터 등'],[1,'유니온페이']],P.u?1:0)}
+  <div class="ds">알리페이로 ¥200 넘게 결제하면 +3%${up?' · 한국 유니온페이 카드는 12/31까지 면제':''}</div>
+  <div class="lb">페이팔 결제 때 환전은</div>${sg('pp',[['c','카드사가'],['p','페이팔이 (+1.3%)']],P.pp)}
   <div class="sb"><button class="p" id="pok">확인</button></div>`;
   $('#sbg').hidden=false;
   $('#sheet').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='pok')return closeSheet();
