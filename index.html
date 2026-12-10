@@ -197,8 +197,7 @@ function detail(x){const m=st.mode,k=cost(648)/cost(x.p)*100,tv=value(TRUCK[1],m
   h+=B.map(([t,v,me])=>`<div class="br${me?' me':''}"><span>${t}</span><i><b style="width:${v/mx*100}%"></b></i><em>${Math.round(v)}%</em></div>`).join('');
   h+='<div class="dl hd"><span>내용물</span><span>가격 대비</span></div>';
   for(const[n,c]of Object.entries(x.items)){const g=PULL[n]!=null,v=m==='g'?(PULL[n]||0)*c/55.5:ivOf(n)*c/135/185,pc=v*k;
-    const rt=n==='龙门币'?`CE-6 ${+(c/1e4).toFixed(1)}회`:EXPN[n]&&/作战记录/.test(n)?`LS-6 ${+(EXPN[n]*c/1e4).toFixed(1)}회`:'';
-    h+=`<div class="dl"><span>${ICO[n]?`<img src="${ICON(n)}" alt="">`:''}${kn(n)} <b>${cnt(c)}</b>${rt?`<small class="rt">${rt}</small>`:''}</span><span>${pc?Math.round(pc)+'%':'—'}</span></div>`}
+    h+=`<div class="dl"><span>${ICO[n]?`<img src="${ICON(n)}" alt="">`:''}${kn(n)} <b>${cnt(c)}</b></span><span>${pc?Math.round(pc)+'%':'—'}</span></div>`}
   return`<div class="det">${h}${x.id&&x.id[0]!=='y'?`<button class="ed" data-e="${x.id}">수정</button>`:''}</div>`}
 function row(n,s,p,e,extra='',ch=''){return`<div class="row" ${extra}><div class="n"><div>${n}</div><small>${s}</small>${ch?`<div class="ic">${ch}</div>`:''}</div><div class="v">${isNaN(krw(p))?'—':fmt(krw(p))+'원'}<small class="${e>=100.5?'hi':'lo'}">효율 ${Math.round(e)}%</small></div></div>`}
 const unit=(x,m)=>{const v=value(x.items,m);return v?(m==='g'?'1뽑 ':'오리지늄 1개 ')+fmt(cost(x.p)/(m==='g'?v:value(x.items,'a')))+'원':''};
@@ -210,7 +209,7 @@ function render(){
   $('#rv').textContent=r?ef.toFixed(2):'—';
   $('#ru').textContent='원';
   $('#cmp').hidden=!r;
-  if(r){const d=(ef/r.KRW-1)*100,a=Math.abs(d).toFixed(1);$('#cmp').innerHTML=`은행 환율 ${r.KRW.toFixed(2)}원보다 <b class="${d<-.05?'dn':d>.05?'up':''}">${Math.abs(d)<.05?'차이 없음':a+'% '+(d<0?'싸요':'비싸요')}</b>${ali3(648)?'<br><small>¥200 넘으면 알리 수수료 3%</small>':''}`}
+  if(r){const d=(ef/r.KRW-1)*100,a=Math.abs(d).toFixed(1);$('#cmp').innerHTML=`은행 환율 ${r.KRW.toFixed(2)}원보다 <b class="${d<-.05?'dn':d>.05?'up':''}">${Math.abs(d)<.05?'차이 없음':a+'% '+(d<0?'싸요':'비싸요')}</b>${ali3(648)?'<br><small>알리 수수료 3% 포함</small>':''}`}
   {const c=st.pay,fp=feeP();$('#pay').innerHTML=(fp?'카드 수수료 '+fp+'%':'카드 수수료 없음')+(c.u?' · 유니온페이':'')+(FX[st.cur]&&c.pp==='p'?' · 페이팔 환전':'')+'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>'}
   document.querySelectorAll('#cur button').forEach(b=>b.classList.toggle('on',b.dataset.c===st.cur));
   document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===st.mode));
@@ -222,7 +221,7 @@ function render(){
   const V=L.filter(x=>value(x.items,m)>0);V.forEach(x=>x.e=effN(x.items,x.p,m));V.sort((a,b)=>b.e-a.e||a.p-b.p);
   const one=x=>row(x.nm,(x.cn?x.cn+' · ':'')+x.s+(unit(x,m)?' · '+unit(x,m):''),x.p,x.e,`data-x="${x.x}"`,x.ch||'')+(OPEN.has(x.x)?detail(x):'');
   const tu=unit({p:TRUCK[0],items:TRUCK[1]},m);
-  let h=`<div class="bx">효율 100% = 깡트럭 (¥648 → 오리지늄 185개, ${tu})</div>`;
+  let h=`<div class="bx">효율 기준: 깡트럭(¥648) = 100%</div>`;
   [['a','기간 한정'],['mo','월간'],['w','주간'],['p','상시']].forEach(([g,t])=>{const A=V.filter(x=>x.g===g);if(A.length)h+=`<div class="gh">${t}</div>`+A.map(one).join('')});
   [['n','1회 한정'],['r','복귀 유저']].forEach(([g,t])=>{const A=V.filter(x=>x.g===g);if(!A.length)return;const o=st.sec.includes(g);
     h+=`<button class="sec${o?' o':''}" data-s="${g}">${t} ${A.length}${CHEV}</button>`+(o?A.map(one).join(''):'')});
