@@ -64,7 +64,8 @@ h2 .seg button{padding:5px 10px;font-size:13px}
 .ic i.t{font-size:12px}
 .si{width:22px;height:22px;object-fit:contain;vertical-align:-4px;margin-right:6px}
 .top{display:flex;gap:4px;margin-left:auto;align-self:center}
-.cat{display:flex;margin-top:48px}.cat button{flex:1}
+.cat{display:flex;margin-top:48px}.cat button{flex:1;padding:7px 4px;white-space:nowrap}
+h2 .so+.so{margin-left:14px}
 h2 .so{font-size:15px;font-weight:600;color:var(--s);padding:6px 0}
 h2{margin-top:20px}
 .det{padding:4px 0 20px 0;border-bottom:1px solid var(--g);margin-bottom:4px}
@@ -86,8 +87,8 @@ h2{margin-top:20px}
   <div class="cmp" id="cmp" hidden></div>
   <div class="seg" id="cur"><button data-c="cny">CNY</button><button data-c="twd">TWD</button><button data-c="hkd">HKD</button><button data-c="usd">USD</button></div>
 
-  <div class="seg cat" id="cat"><button data-k="all">전체</button><button data-k="o">오리지늄</button><button data-k="f">첫 구매</button><button data-k="p">패키지</button></div>
-  <h2><button class="so" id="sort"></button><span class="seg" id="mode"><button data-m="g">뽑기</button><button data-m="a">가치</button></span></h2>
+  <div class="seg cat" id="cat"><button data-k="all">전체</button><button data-k="o">오리지늄</button><button data-k="f">첫 구매</button><button data-k="p">패키지</button><button data-k="h">지난</button></div>
+  <h2><span><button class="so" id="sort"></button><button class="so" id="ref"></button></span><span class="seg" id="mode"><button data-m="g">뽑기</button><button data-m="a">가치</button></span></h2>
   <div id="list"></div>
 </main>
 
@@ -110,7 +111,7 @@ const ld=(k,d)=>{try{const v=JSON.parse(LS.getItem(k));return v??d}catch{return 
 const fmt=n=>Math.round(n).toLocaleString('ko-KR');
 
 const TIERS=[[6,1,3],[30,7,12],[98,24,40],[198,50,80],[328,90,132],[648,185,260]];
-let BASEP=ld('yt',SNAP);
+let BASEP=ld('yt',SNAP),PAST=ld('ytp',[]);
 const dbFind=(n,p)=>BASEP.find(d=>d[1]===n&&(!p||d[2]===p))||BASEP.find(d=>d[1]===n);
 const TAG={monthly:'월간',newbie:'신입',return:'복귀',activity:'한정'};
 const SORTS=[['e','효율순'],['p','가격순'],['d','기본순']];
@@ -119,14 +120,16 @@ const cnt=c=>c>=10000&&c%1000===0?(c/10000).toLocaleString()+'만':c.toLocaleStr
 function chips(items){return Object.entries(items).map(([n,c])=>ICO[n]?`<i title="${kn(n)}"><img src="${ICON(n)}" loading="lazy" alt="">${cnt(c)}</i>`:`<i class="t">${kn(n)} ${cnt(c)}</i>`).join('')}
 
 const PULL={'至纯源石':.3,'合成玉':1/600,'寻访凭证':1,'十连寻访凭证':10};
-const BASE={g:648/(185*.3), a:648/185};
+const REFS=[['t','트럭',648,{'至纯源石':185}],['m','월간 헤드헌팅',168,{'至纯源石':42,'十连寻访凭证':1}],['f','첫 구매 트럭',648,{'至纯源石':260}]];
+const refOf=()=>REFS.find(r=>r[0]===st.ref)||REFS[0];
+const GRP=n=>PULL[n]!=null?'가챠':n==='龙门币'?'용문폐':/作战记录/.test(n)?'경험치':/技巧概要/.test(n)?'스킬 개론':/芯片|印刻仪/.test(n)?'칩':/特训|技巧集|邀请函|模组|数据增补/.test(n)?'육성권':n==='应急理智加强剂'?'이성':/时装|主题|名片/.test(n)?'꾸미기':'재료';
 
 let st={
   rate:ld('rate',null), cur:ld('cur','cny'), mode:ld('mode','g'),
-  cat:ld('cat','all'), sort:ld('sort','e'),
+  cat:ld('cat','all'), sort:ld('sort','e'), ref:ld('ref','t'),
   custom:ld('custom',[]), ov:ld('ov',{}), hide:ld('hide',[])
 };
-const save=()=>{['cur','mode','cat','sort','custom','ov','hide'].forEach(k=>sv(k,st[k]))};
+const save=()=>{['cur','mode','cat','sort','ref','custom','ov','hide'].forEach(k=>sv(k,st[k]))};
 function packs(){return BASEP.filter(d=>!st.hide.includes('y'+d[0])).map(d=>({id:'y'+d[0],name:d[1],price:d[2],items:{...d[5]},type:d[3],end:d[4],...(st.ov['y'+d[0]]||{})})).concat(st.custom)}
 const findP=id=>packs().find(x=>x.id===id);
 function setP(id,q){if(id[0]==='y')st.ov[id]={...st.ov[id],...q};else Object.assign(st.custom.find(x=>x.id===id)||{},q)}
@@ -136,14 +139,16 @@ const FX={twd:[p=>Math.ceil(p*4.61-1e-9),'NT$','TWD',0],hkd:[p=>Math.round(p*115
 function amt(p){return FX[st.cur]?FX[st.cur][0](p):p}
 function krw(p){if(!st.rate)return NaN;const f=FX[st.cur];return f?amt(p)*st.rate.KRW/st.rate[f[2]]:p*st.rate.KRW}
 function sub(p){const f=FX[st.cur];return f?f[1]+amt(p).toLocaleString(undefined,{minimumFractionDigits:f[3],maximumFractionDigits:f[3]})+' · ¥'+p:'¥'+p}
-function effN(items,p,m){return value(items,m)/p*BASE[m]*100}
+function effN(items,p,m){const r=refOf();return value(items,m)/p/(value(r[3],m)/r[2])*100}
 function eff(items,p,m){const v=effN(items,p,m);return v?Math.round(v)+'%':''}
 
 const OPEN=new Set();
 function detail(x){const tot=x.p/648*185*135;let h='';
   for(const[n,c]of Object.entries(x.items)){const v=(IV[n]||0)*c;h+=`<div class="dl"><span>${ICO[n]?`<img src="${ICON(n)}" alt="">`:''}${kn(n)} <b>${cnt(c)}</b></span><span>${v?fmt(v)+' 이성':'—'}<small>${v?Math.round(v/tot*100)+'%':''}</small></span></div>`}
+  const G={};let T=0;for(const[n,c]of Object.entries(x.items)){const v=(IV[n]||0)*c;if(v){G[GRP(n)]=(G[GRP(n)]||0)+v;T+=v}}
+  const gs=Object.entries(G).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+Math.round(v/T*100)+'%').join(' · ');
   const a=value(x.items,'a'),g=value(x.items,'g');
-  h+=`<div class="ds">${a?'오리지늄 '+a.toFixed(1)+'개 · 개당 '+fmt(krw(x.p)/a)+'원':''}${g?'<br>뽑기 '+(+g.toFixed(1))+'회 · 1뽑 '+fmt(krw(x.p)/g)+'원':''}</div>`;
+  h+=`<div class="ds">${gs&&Object.keys(G).length>1?gs+'<br>':''}${a?'오리지늄 '+a.toFixed(1)+'개 · 개당 '+fmt(krw(x.p)/a)+'원':''}${g?'<br>뽑기 '+(+g.toFixed(1))+'회 · 1뽑 '+fmt(krw(x.p)/g)+'원':''}</div>`;
   return`<div class="det">${h}${x.id?`<button class="ed" data-e="${x.id}">수정</button>`:''}</div>`}
 function row(n,s,p,e,extra='',ch=''){return`<div class="row" ${extra}><div class="n"><div>${n}</div><small>${s}</small>${ch?`<div class="ic">${ch}</div>`:''}</div><div class="v">${isNaN(krw(p))?'—':fmt(krw(p))+'원'}<small class="${parseInt(e)>100?'hi':''}">${e}</small></div></div>`}
 
@@ -157,6 +162,7 @@ function render(){
   document.querySelectorAll('#cur button').forEach(b=>b.classList.toggle('on',b.dataset.c===st.cur));
   document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===st.mode));
   document.querySelectorAll('#cat button').forEach(b=>b.classList.toggle('on',b.dataset.k===st.cat));
+  $('#ref').textContent=refOf()[1]+' 100%';
   $('#sort').innerHTML=SORTS.find(x=>x[0]===st.sort)[1]+'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-2px;margin-left:4px"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>';
   const L=[];const si=`<img class="si" src="${ICON('至纯源石')}" alt="">`;
   TIERS.forEach(([p,n,f],i)=>{L.push({x:'o'+p,k:'o',o:i,p,items:{'至纯源石':n},nm:`${si}순오리지늄 ${n}`,s:sub(p)});
@@ -164,6 +170,7 @@ function render(){
   const ord={monthly:0,activity:1,lmd:2,chip:3,newbie:4,return:5};
   packs().forEach((k,i)=>{const t=TAG[k.type],e=k.end&&k.end<4e12?' · ~'+new Date(k.end).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}).replace(/\s/g,'').replace(/\.$/,''):'';
     L.push({x:k.id,id:k.id,k:'p',o:100+(ord[k.type]??6)*100+i,p:k.price,items:k.items,nm:pn(k.name)+(t?`<span class="tag">${t}</span>`:''),s:sub(k.price)+e,ch:chips(k.items)})});
+  if(st.cat==='h')PAST.forEach((d,i)=>{const dt=new Date(d[6]);L.push({x:'h'+d[0],k:'h',o:i,p:d[2],items:d[5],nm:pn(d[1]),s:sub(d[2])+' · '+dt.getFullYear()+'.'+(dt.getMonth()+1),ch:chips(d[5])})});
   const V=L.filter(x=>st.cat==='all'||x.k===st.cat);
   V.forEach(x=>x.e=effN(x.items,x.p,st.mode)||0);
   V.sort(st.sort==='e'?(a,b)=>b.e-a.e||a.p-b.p:st.sort==='p'?(a,b)=>a.p-b.p||b.e-a.e:(a,b)=>a.o-b.o);
@@ -269,6 +276,7 @@ $('#th').onclick=()=>{const d=!document.documentElement.classList.contains('dark
 $('#cur').onclick=e=>{const c=e.target.dataset.c;if(c){st.cur=c;save();render()}};
 $('#mode').onclick=e=>{const m=e.target.dataset.m;if(m){st.mode=m;save();render()}};
 $('#cat').onclick=e=>{const k=e.target.dataset.k;if(k){st.cat=k;save();render()}};
+$('#ref').onclick=()=>{const i=REFS.findIndex(x=>x[0]===st.ref);st.ref=REFS[(i+1)%REFS.length][0];save();render()};
 $('#sort').onclick=()=>{const i=SORTS.findIndex(x=>x[0]===st.sort);st.sort=SORTS[(i+1)%SORTS.length][0];save();render()};
 $('#list').onclick=e=>{const b=e.target.closest('[data-e]');if(b)return openSheet(b.dataset.e);const r=e.target.closest('[data-x]');if(r){const x=r.dataset.x;OPEN.has(x)?OPEN.delete(x):OPEN.add(x);render()}};
 $('#fab').onclick=()=>$('#file').click();
@@ -281,10 +289,10 @@ addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();dc=0;$('#drop').hidden=true;const f=[...e.dataTransfer.files].filter(x=>x.type.startsWith('image/'));if(f.length)scan(f)});
 
 async function fetchPacks(){try{const j=await(await fetch('https://backend.yituliu.cn/item/v5/store/pack')).json();const n=Date.now();
-  const L=(j.data||[]).filter(p=>p.start<=n&&n<=p.end&&!['originium','originium2'].includes(p.saleType)&&!/不计/.test(p.officialName)).map(p=>{const it={};
+  const A=(j.data||[]).filter(p=>p.start<=n&&p.price>0&&!['originium','originium2'].includes(p.saleType)&&!/不计/.test(p.officialName)).map(p=>{const it={};
     [['至纯源石',p.originium],['合成玉',p.orundum],['寻访凭证',p.gachaTicket],['十连寻访凭证',p.tenGachaTicket]].forEach(([k,v])=>{if(v)it[k]=v});
-    (p.packContent||[]).forEach(i=>{const k=i.itemName.trim();it[k]=(it[k]||0)+i.quantity});return[p.id,p.officialName,Math.round(p.price),p.saleType,p.end,it]});
-  if(L.length){BASEP=L;sv('yt',L);render()}}catch{}}
+    (p.packContent||[]).forEach(i=>{const k=i.itemName.trim();it[k]=(it[k]||0)+i.quantity});return[p.id,p.officialName,Math.round(p.price),p.saleType,p.end,it,p.start]});
+  const L=A.filter(p=>n<=p[4]);if(L.length){BASEP=L;sv('yt',L);PAST=A.filter(p=>p[4]<n).sort((a,b)=>b[6]-a[6]);try{sv('ytp',PAST)}catch{}render()}}catch{}}
 render();fetchRate();fetchPacks();
 </script>
 </body>
