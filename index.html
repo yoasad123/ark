@@ -195,7 +195,7 @@ function amt(p,c=st.cur){return FX[c]?FX[c][0](p):p}
 const UP_END=Date.parse('2027-01-01T00:00:00+08:00');
 if(!st.pay){const o=ld('pay3',null);st.pay={u:o?o.b==='u':false,fee:o&&o.f==='c'?Math.max(0,+o.fee||0):o&&o.f==='g'?2.25:0,pp:o?o.pp:'c'}}
 const BRF={v:1.1,m:1,u:.8,a:1.4},BRN={v:'비자 1.1',m:'마스터 1',u:'유니온 0.8',a:'아멕스 1.4'};
-{const P=st.pay;if(P&&!P.kind){P.kind=(+P.fee>0)?'m':'c';P.br=P.u?'u':'v';P.sv=.25}}
+{const P=st.pay;if(P&&!P.kind){P.kind=(+P.fee>0)?'m':'t';P.br=P.u?'u':'v';P.sv=.25}}
 const feeP=()=>{const P=st.pay;return P.kind==='t'?0:P.kind==='c'?+((BRF[P.br]||0)+(+P.sv||0)).toFixed(2):Math.min(20,Math.max(0,+P.fee||0))};
 const isU=()=>st.pay.kind==='c'?st.pay.br==='u':!!st.pay.u;
 const ali3=(p,c=st.cur)=>!FX[c]&&p>200&&!(isU()&&Date.now()<UP_END);
