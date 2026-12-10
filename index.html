@@ -132,7 +132,7 @@ function pnK(n){let t=n.replace(/^测试-/,'').replace(/]/g,''),x=[];
  const k=PN[t];return k?k+(x.length?' '+x.join(' '):''):n}
 
 const kn=n=>KR[n]||n, pn=n=>PK[n]||pnK(n);
-const NOTE={'新人组合包2023':'예전 신입 패키지를 샀어도 한 번 더 살 수 있어요','每月芯片自选组合包':'칩은 직접 골라요 · 가드 칩 기준 계산','每月材料自选组合包':'재료는 직접 골라요 · 가장 비싼 재료 기준 계산','每月作战记录组合包':'매달 3회까지','每月资金组合包':'매달 3회까지','新人月卡组合包':'먼슬리 카드 포함','新人特训组合包':'진급해도 이미 쓴 재료는 돌려받지 못해요','归航中坚寻访礼包':'2회까지'};
+const NOTE={'新人组合包2023':'구 신입 패키지와 별도','每月芯片自选组合包':'칩 선택','每月材料自选组合包':'재료 선택','每月作战记录组合包':'매달 3회까지','每月资金组合包':'매달 3회까지','新人月卡组合包':'먼슬리 카드 포함','新人特训组合包':'','归航中坚寻访礼包':'2회까지'};
 const CHIP8=/^(先锋|近卫|重装|狙击|术师|医疗|辅助|特种)芯片礼包$/;
 const $=s=>document.querySelector(s), LS=localStorage;
 const ld=(k,d)=>{try{const v=JSON.parse(LS.getItem(k));return v??d}catch{return d}}, sv=(k,v)=>LS.setItem(k,JSON.stringify(v));
@@ -206,12 +206,12 @@ function render(){
   TIERS.forEach(([p,n,f])=>L.push({x:'f'+p,g:'n',p,items:{'至纯源石':f},nm:`${si}순오리지늄 ${f}<span class="tag">첫 구매</span>`,s:sub(p)}));
   let c8=0;packs().forEach(k=>{const m8=CHIP8.test(k.name);if(m8&&c8++)return;const t=TAG[k.type],e=k.end&&k.end<4e12?' · ~'+new Date(k.end).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}).replace(/\s/g,'').replace(/\.$/,''):'';
     const g=k.type==='return'||/^归航/.test(k.name)?'r':k.type==='newbie'?'n':'m';
-    L.push({x:k.id,id:k.id,g,p:k.price,items:k.items,nm:(m8?'직군 칩 패키지':pn(k.name))+(t&&g==='m'?`<span class="tag">${t}</span>`:''),s:sub(k.price)+e,ch:chips(k.items),d:m8?'8개 직군 각각 따로 살 수 있어요':NOTE[k.name]})});
+    L.push({x:k.id,id:k.id,g,p:k.price,items:k.items,cn:m8?'芯片礼包':k.name,nm:(m8?'직군 칩 패키지':pn(k.name))+(t&&g==='m'?`<span class="tag">${t}</span>`:''),s:sub(k.price)+e,ch:chips(k.items),d:m8?'8개 직군 각각 판매':NOTE[k.name]})});
   const V=L.filter(x=>value(x.items,m)>0);V.forEach(x=>x.e=effN(x.items,x.p,m));V.sort((a,b)=>b.e-a.e||a.p-b.p);
-  const one=x=>row(x.nm,x.s+(unit(x,m)?' · '+unit(x,m):''),x.p,x.e,`data-x="${x.x}"`,x.ch||'')+(OPEN.has(x.x)?detail(x):'');
+  const one=x=>row(x.nm,(x.cn?x.cn+' · ':'')+x.s+(unit(x,m)?' · '+unit(x,m):''),x.p,x.e,`data-x="${x.x}"`,x.ch||'')+(OPEN.has(x.x)?detail(x):'');
   const tc=cost(TRUCK[0]),tu=unit({p:TRUCK[0],items:TRUCK[1]},m);
   let h=`<div class="base"><div class="n"><div>${si}깡트럭 · 순오리지늄 185</div><small>${sub(648)}</small></div><div class="v">${isNaN(krw(648))?'—':fmt(tc)+'원'}<small>${tu}</small></div></div>
-  <div class="bx">효율: 같은 돈으로 깡트럭의 몇 %를 받는지${m==='a'?' · 재료·경험치까지 이성으로 환산':' · 가챠 재화만 계산'}</div>`;
+  <div class="bx">효율 = 깡트럭 대비</div>`;
   h+=V.filter(x=>x.g==='m').map(one).join('');
   [['n','계정당 1회 · 신입·첫 구매'],['r','복귀 유저 전용']].forEach(([g,t])=>{const A=V.filter(x=>x.g===g);if(!A.length)return;const o=st.sec.includes(g);
     h+=`<button class="sec${o?' o':''}" data-s="${g}">${t} ${A.length}${CHEV}</button>`+(o?A.map(one).join(''):'')});
@@ -312,18 +312,18 @@ function openPay(){const P=st.pay,up=Date.now()<UP_END,sg=(k,o,cur)=>`<div class
   $('#sheet').innerHTML=`<div class="nm">결제</div>
   <div class="lb">카드 수수료</div>
   <div class="fi" style="margin:4px 0"><input id="pfee" inputmode="decimal" value="${P.fee||0}">%</div>
-  <div class="ds">카드사가 환전할 때 붙이는 수수료예요. 트래블로그·트래블월렛 같은 외화 충전 카드는 0%, 일반 신용·체크카드는 보통 2% 안팎이에요. 모르겠으면 아래에 결제 내역을 넣어서 계산하세요.</div>
+  <div class="ds">트래블 카드 0% · 일반 카드 약 2%</div>
   <div class="lb">결제 내역으로 계산</div>${sg('cc',[['cny','CNY'],['twd','TWD'],['hkd','HKD'],['usd','USD']],CALC.c)}
   <div class="dl"><span>상품 가격</span><span class="fi">¥<input id="ca" inputmode="decimal" value="${CALC.a}" placeholder="6"></span></div>
   ${fa?`<div class="ds" style="text-align:right;margin:0">실제 결제 ${fa[1]}${fa[0](ca).toLocaleString(undefined,{maximumFractionDigits:2})}</div>`:''}
   <div class="dl"><span>청구된 원화</span><span class="fi"><input id="ck" inputmode="numeric" value="${CALC.k}" placeholder="1118">원</span></div>
   <div class="dl"><span>결제한 날</span><span class="fi"><input id="cd" type="date" value="${CALC.d}" style="width:140px!important"></span></div>
   <div class="ds" id="cr">${CALC.r}</div>
-  <button class="ed" id="calc" style="margin-top:4px">계산해서 적용</button>
+  <button class="ed" id="calc" style="margin-top:4px">계산</button>
   <div class="lb">유니온페이 카드인가요?</div>${sg('u',[[1,'유니온페이'],[0,'비자·마스터 등']],P.u?1:0)}
-  <div class="ds">알리페이(CNY)는 해외 카드로 한 번에 ¥200 넘게 결제하면 3%를 더 받아요. ${up?'한국에서 만든 유니온페이 카드는 12월 31일까지 이 3%가 면제예요.':'유니온페이 면제 행사는 끝났어요.'}</div>
+  <div class="ds">알리 ¥200 초과 시 +3%${up?' · 유니온페이는 12/31까지 면제':''}</div>
   <div class="lb">페이팔 환전</div>${sg('pp',[['c','카드사'],['p','페이팔']],P.pp)}
-  <div class="ds">TWD·HKD·USD를 페이팔로 낼 때 '통화 옵션'에서 고르는 거예요. 페이팔이 환전하면 약 1.3% 더 비싸요.</div>
+  <div class="ds">페이팔이 환전하면 +1.3%</div>
   <div class="sb"><button class="p" id="pok">확인</button></div>`;
   $('#sbg').hidden=false;
   $('#sheet').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='pok')return closeSheet();
@@ -332,7 +332,7 @@ function openPay(){const P=st.pay,up=Date.now()<UP_END,sg=(k,o,cur)=>`<div class
   const fi=$('#pfee');fi.oninput=()=>{P.fee=Math.max(0,+fi.value.replace(',','.')||0);save();render()};
   $('#ca').onchange=e=>{CALC.a=e.target.value;openPay()};$('#ca').oninput=e=>CALC.a=e.target.value;$('#ck').oninput=e=>CALC.k=e.target.value;$('#cd').oninput=e=>CALC.d=e.target.value;
 }
-async function calcFee(){const y=+String(CALC.a).replace(/,/g,''),k=+String(CALC.k).replace(/,/g,''),c=CALC.c;if(!y||!k){CALC.r='상품 가격과 청구된 원화를 넣어주세요';return openPay()}
+async function calcFee(){const y=+String(CALC.a).replace(/,/g,''),k=+String(CALC.k).replace(/,/g,''),c=CALC.c;if(!y||!k){CALC.r='가격·원화를 넣어주세요';return openPay()}
   const a=c==='cny'?y:FX[c][0](y);
   $('#cr').textContent='계산 중…';let m;
   try{const j=await(await fetch(`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${CALC.d}/v1/currencies/${c}.min.json`)).json();m=j[c].krw}catch{}
@@ -341,7 +341,7 @@ async function calcFee(){const y=+String(CALC.a).replace(/,/g,''),k=+String(CALC
   let x=k/a/m;const a3=c==='cny'&&y>200&&!(st.pay.u&&Date.now()<UP_END);if(a3)x/=1.03;
   const raw=(x-1)*100,p=raw<=0.3?0:+raw.toFixed(2);
   st.pay.fee=p;save();render();
-  CALC.r=`그날 ${c.toUpperCase()} 환율 ${m.toFixed(2)}원 · 실제 ${(k/a).toFixed(2)}원${a3?' · 알리 3% 빼고':''}<br><b style="color:var(--t)">카드 수수료 ${p}%로 적용했어요</b>${raw<-0.3?'<br>시장 환율보다 '+(-raw).toFixed(2)+'% 싸게 나왔어요. 날짜·통화·금액을 확인해 주세요':raw<=0.3?'<br>시장 환율과 차이가 0.3% 이내라 수수료 없음으로 봐요 (비교하는 환율이 하루 평균값이라 이 정도 오차는 나요)':''}`;openPay()}
+  CALC.r=`시장 ${m.toFixed(2)}원 → 실제 ${(k/a).toFixed(2)}원${a3?' (알리 3% 제외)':''} · <b style="color:var(--t)">수수료 ${p}%</b>${raw<-0.3?' · 금액·날짜 확인':raw<=0.3?' (±0.3%는 오차)':''}`;openPay()}
 $('#rf').onclick=fetchRate;
 $('#pay').onclick=openPay;
 const setTheme=d=>{document.documentElement.classList.toggle('dark',d)};
