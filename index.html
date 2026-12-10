@@ -205,7 +205,7 @@ const OPEN=new Set();
 function detail(x){let h=x.d?`<div class="ds" style="margin:0 0 6px">${x.d}</div>`:'';
   for(const[n,c]of Object.entries(x.items))h+=`<div class="dl"><span>${ICO[n]&&!(x.gen&&/芯片$/.test(n))?`<img src="${ICON(n)}" alt="">`:''}${x.gen&&/双芯片$/.test(n)?'직군 듀얼 칩':x.gen&&/芯片$/.test(n)?'직군 칩':kn(n)}</span><span>${cnt(c)}</span></div>`;
   return`<div class="det">${h}${x.id&&x.id[0]!=='y'?`<button class="ed" data-e="${x.id}">수정</button>`:''}</div>`}
-function row(n,s,p,e,extra='',ch='',u=0){const d=e?100/e*100-100:0;return`<div class="row" ${extra}><div class="n"><div>${n}${extra?`<svg class="cv" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>`:''}</div><small>${s}</small>${ch?`<div class="ic">${ch}</div>`:''}</div><div class="v">${isNaN(krw(p))?'—':fmt(krw(p))+'원'}<small>${!st.rate?'':u&&isFinite(u)?`${st.mode==='a'?'1뽑 환산':'1뽑'} ${fmt(u)}원 <b class="${d<-.5?'hi':''}">${Math.round(Math.abs(d))?Math.round(Math.abs(d))+'% '+(d<0?'쌈':'비쌈'):'같음'}</b>`:'뽑기 재화 없음'}</small></div></div>`}
+function row(n,s,p,e,extra='',ch='',u=0){const d=e?100/e*100-100:0;return`<div class="row" ${extra}><div class="n"><div>${n}${extra?`<svg class="cv" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>`:''}</div><small>${s}</small>${ch?`<div class="ic">${ch}</div>`:''}</div><div class="v">${isNaN(krw(p))?'—':fmt(krw(p))+'원'}<small>${!st.rate||!e?'':(st.mode==='g'&&u&&isFinite(u)?`1뽑 ${fmt(u)}원 · `:'')+`<b class="${e>=150?'hi':''}">깡돌 ${(e/100).toFixed(1)}배</b>`}</small></div></div>`}
 const uP=(items,p,m)=>cost(p)/(m==='g'?value(items,'g'):value(items,'a')*.3);
 const CHEV='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>';
 
@@ -227,13 +227,13 @@ function render(){
   const ed=x=>x.id&&x.id[0]!=='y';
   const one=x=>row(x.nm,(x.cn?x.cn+' · ':'')+x.s+(x.d?`<br><span class="nt">${x.d}</span>`:''),x.p,x.e,ed(x)?`data-x="${x.x}"`:'',x.ch||'',uP(x.items,x.p,m))+(OPEN.has(x.x)?detail(x):'');
   const mh=BASEP.find(d=>d[1]==='每月寻访组合包');
-  let hid=0;if(r){const keep=x=>x.g==='n'&&x.x[0]==='f'?false:(m==='g'?value(x.items,'g')>0:true)&&x.e>=99.5;const n0=V.length;for(let i=V.length-1;i>=0;i--)if(!keep(V[i]))V.splice(i,1);hid=n0-V.length-TIERS.length}
+  let hid=0;if(r){const keep=x=>x.g==='n'&&x.x[0]==='f'?false:(m==='g'?value(x.items,'g')>0:true)&&x.e>=105;const n0=V.length;for(let i=V.length-1;i>=0;i--)if(!keep(V[i]))V.splice(i,1);hid=n0-V.length-TIERS.length}
   const og=r?`<div class="gh">오리지늄</div><table class="og"><tr><th>상품</th><th>가격</th><th>1뽑</th><th>첫 구매 1뽑</th></tr>${TIERS.map(([p,n,f])=>`<tr><td>¥${p} · ${n}개</td><td>${fmt(krw(p))}원</td><td>${fmt(cost(p)/(n*.3))}원</td><td class="f">${fmt(cost(p)/(f*.3))}원</td></tr>`).join('')}</table>`:'';
-  let h=r?`<div class="bx">% 기준: ¥648 오리지늄 (1뽑 ${fmt(uP(TRUCK[1],648,m))}원)${m==='a'?' · 재료는 이성으로 환산':''}</div>`:'<div class="bx">환율을 불러오는 중이에요</div>';
+  let h=r?`<div class="bx">N배 = ¥648 깡돌보다 몇 배 이득인지 · 가성비 순${m==='a'?'<br>재료는 이성 가치로 계산':''}</div>`:'<div class="bx">환율을 불러오는 중이에요</div>';
   h+=og;
   [['a','기간 한정'],['mo','월간'],['w','주간'],['p','상시']].forEach(([g,t])=>{const A=V.filter(x=>x.g===g);if(A.length)h+=`<div class="gh">${t}</div>`+A.map(one).join('')});
   [['n','계정당 1회'],['r','복귀 유저']].forEach(([g,t])=>{const A=V.filter(x=>x.g===g);if(A.length)h+=`<div class="gh">${t}</div>`+A.map(one).join('')});
-  if(hid&&r)h+=`<div class="bx" style="margin-top:24px">${m==='g'?'뽑기 재화 없거나 ':''}깡돌보다 비싼 ${hid}개는 숨김</div>`;
+  if(hid&&r)h+=`<div class="bx" style="margin-top:24px">${m==='g'?'뽑기 재화 없거나 ':''}깡돌보다 이득 없는 ${hid}개는 숨김</div>`;
   $('#list').innerHTML=h;
 }
 const SH={'至纯源石':'源石','合成玉':'合成玉','十连寻访凭证':'十连','寻访凭证':'寻访','应急理智加强剂':'加强剂','龙门币':'龙门币'};
