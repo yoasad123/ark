@@ -149,6 +149,7 @@ function detail(x){const tot=x.p/648*185*135;let h='';
   const gs=Object.entries(G).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+Math.round(v/T*100)+'%').join(' · ');
   const a=value(x.items,'a'),g=value(x.items,'g');
   h+=`<div class="ds">${gs&&Object.keys(G).length>1?gs+'<br>':''}${a?'오리지늄 '+a.toFixed(1)+'개 · 개당 '+fmt(krw(x.p)/a)+'원':''}${g?'<br>뽑기 '+(+g.toFixed(1))+'회 · 1뽑 '+fmt(krw(x.p)/g)+'원':''}</div>`;
+  {const v=st.mode==='g'?g*krw(648)/55.5:a*krw(648)/185,d=v-krw(x.p);if(v&&!isNaN(d))h+=`<div class="ds">트럭으로 사면 ${fmt(v)}원 · <b style="color:${d>=0?'var(--a)':'#f04452'};font-weight:600">${d>=0?fmt(d)+'원 이득':fmt(-d)+'원 손해'}</b></div>`}
   return`<div class="det">${h}${x.id?`<button class="ed" data-e="${x.id}">수정</button>`:''}</div>`}
 function row(n,s,p,e,extra='',ch=''){return`<div class="row" ${extra}><div class="n"><div>${n}</div><small>${s}</small>${ch?`<div class="ic">${ch}</div>`:''}</div><div class="v">${isNaN(krw(p))?'—':fmt(krw(p))+'원'}<small class="${parseInt(e)>100?'hi':''}">${e}</small></div></div>`}
 
