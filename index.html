@@ -166,7 +166,7 @@ function setP(id,q){if(id[0]==='y')st.ov[id]={...st.ov[id],...q};else Object.ass
 const EXPN={'基础作战记录':200,'初级作战记录':400,'中级作战记录':1000,'高级作战记录':2000,'专业干员特训装置':333800,'资深干员特训装置':495000,'高级资深干员特训装置':750000,'专业干员特训邀请函':150200,'资深干员特训邀请函':239400,'高级资深干员特训邀请函':361400};
 const ACC=[['d','일반 계정',1,145/229],['n','신규 계정',1,598/625],['r','돈·경험치 넉넉',0,0]];
 const accOf=()=>ACC.find(a=>a[0]===st.acc)||ACC[0];
-function ivOf(n){const a=accOf(),v=IV[n]||0;if(n==='龙门币')return .0036*a[2];const e=EXPN[n];return e?v-e*.0036*145/229+e*.0036*a[3]:v}
+function ivOf(n){const a=accOf(),v=IV[n]||0;if(n==='龙门币')return .0036*a[2];if(/作战记录/.test(n))return EXPN[n]*.0036;const e=EXPN[n];return e?v-e*.0036*145/229+e*.0036*a[3]:v}
 function value(items,m){let v=0;for(const[k,c]of Object.entries(items)){v+=m==='g'?(PULL[k]||0)*c:ivOf(k)*c/135}return v}
 const FX={twd:[p=>Math.ceil(p*4.61-1e-9),'NT$','TWD',0],hkd:[p=>Math.round(p*115)/100,'HK$','HKD',2],usd:[p=>Math.round(p*15)/100,'US$','USD',2]};
 function amt(p){return FX[st.cur]?FX[st.cur][0](p):p}
@@ -183,11 +183,15 @@ function sub(p){const f=FX[st.cur];return f?f[1]+amt(p).toLocaleString(undefined
 function effN(items,p,m){return value(items,m)/cost(p)/(value(TRUCK[1],m)/cost(TRUCK[0]))*100}
 
 const OPEN=new Set();
-function detail(x){let h=x.d?`<div class="ds" style="margin:0 0 6px">${x.d}</div>`:'';
-  for(const[n,c]of Object.entries(x.items)){const v=ivOf(n)*c;h+=`<div class="dl"><span>${ICO[n]?`<img src="${ICON(n)}" alt="">`:''}${kn(n)} <b>${cnt(c)}</b></span><span>${v?fmt(v)+' 이성':''}</span></div>`}
-  const v=value(x.items,st.mode)/value(TRUCK[1],st.mode)*cost(648),d=v-cost(x.p);
-  if(v)h+=`<div class="ds">깡트럭 대비 <b style="color:${d>=0?'var(--a)':'#f04452'};font-weight:600">${fmt(Math.abs(d))}원 ${d>=0?'이득':'손해'}</b></div>`;
-  return`<div class="det">${h}${x.id?`<button class="ed" data-e="${x.id}">수정</button>`:''}</div>`}
+function detail(x){const c0=cost(x.p),pu=cost(648)/55.5,ou=cost(648)/185;let h=x.d?`<div class="ds" style="margin:0 0 6px">${x.d}</div>`:'',G=0,S=0,O=[];
+  for(const[n,c]of Object.entries(x.items)){let r='';
+    if(PULL[n]!=null){const w=PULL[n]*c*pu;G+=w;r=`${fmt(w)}원`}
+    else{const v=ivOf(n)*c;if(v){S+=v;O.push(kn(n));const t=n==='龙门币'?`CE-6 ${+(c/1e4).toFixed(1)}회 · `:EXPN[n]&&/作战记录/.test(n)?`LS-6 ${+(EXPN[n]*c/1e4).toFixed(1)}회 · `:'';r=`${t}이성 ${fmt(v)}`}}
+    h+=`<div class="dl"><span>${ICO[n]?`<img src="${ICON(n)}" alt="">`:''}${kn(n)} <b>${cnt(c)}</b></span><span>${r}</span></div>`}
+  const B=(a,t)=>`<b style="color:${a>=0?'var(--a)':'#f04452'};font-weight:600">${t}</b>`,W=S/135*ou;
+  if(st.mode==='g'&&G){const d=G-c0;h+=`<div class="ds">${S?`가챠 재화만 쳐도 ${d>=0?B(d,'나머지 공짜 + '+fmt(d)+'원 이득'):'나머지를 '+B(-1,fmt(-d)+'원에 사는 셈')}${d<0?` (이성 ${fmt(S)}어치)`:''}`:'깡트럭 대비 '+B(d,fmt(Math.abs(d))+'원 '+(d>=0?'이득':'손해'))}</div>`}
+  else if(G+W){const d=G+W-c0;h+=`<div class="ds">${S?`이성 ${fmt(S)} = 오리지늄 ${+(S/135).toFixed(1)}개 → `:''}깡트럭 대비 ${B(d,fmt(Math.abs(d))+'원 '+(d>=0?'이득':'손해'))}</div>`}
+  return`<div class="det">${h}${x.id&&x.id[0]!=='y'?`<button class="ed" data-e="${x.id}">수정</button>`:''}</div>`}
 function row(n,s,p,e,extra='',ch=''){return`<div class="row" ${extra}><div class="n"><div>${n}</div><small>${s}</small>${ch?`<div class="ic">${ch}</div>`:''}</div><div class="v">${isNaN(krw(p))?'—':fmt(krw(p))+'원'}<small class="${e>=100.5?'hi':'lo'}">효율 ${Math.round(e)}%</small></div></div>`}
 const unit=(x,m)=>{const v=value(x.items,m);return v?(m==='g'?'1뽑 ':'오리지늄 1개 ')+fmt(cost(x.p)/(m==='g'?v:value(x.items,'a')))+'원':''};
 const CHEV='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>';
