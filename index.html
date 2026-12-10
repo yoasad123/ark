@@ -164,21 +164,25 @@ h2>span:first-child{display:flex;flex-wrap:wrap;gap:0 14px}h2 .so+.so{margin-lef
 .vgs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.vgs button{padding:6px 11px;border-radius:16px;background:var(--l);font-size:13px;font-weight:600;color:var(--s)}.vgs button.on{background:var(--t);color:var(--b)}
 .vr .zh{font-size:12px;font-weight:400;color:var(--s);margin-left:2px}
 .crw{display:flex;align-items:center;gap:8px;margin-top:12px}.crw .crl{margin-top:0}.rfs{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:600;color:var(--a);padding:6px 4px}.rfs.spin svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
-#pay{display:flex;flex-direction:column;gap:2px;padding:6px 10px}#pay .pl{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;width:100%;text-align:left;padding:6px 4px;font-size:13px;color:var(--s);opacity:.6}#pay .pl.on{opacity:1}#pay .pl b{font-size:14px;color:var(--t);font-weight:700}#pay .pl small{font-size:12px}#pay .pl span{flex:1;min-width:150px}#pay .pl u{margin-left:auto}
 .nms{font-size:13px;font-weight:500;color:var(--s);margin-left:4px}
 .intro #rdr2{font-size:13px}
-@media(max-width:420px){#pay .pl span{order:3;flex-basis:100%;min-width:0}}
+.cap{display:flex;align-items:center;justify-content:space-between}.cap .crl{font-size:13px!important;margin:0}.rfs{width:40px;height:36px;display:grid;place-items:center;color:var(--s);margin:-6px -8px -6px 0}.rfs:hover{color:var(--t)}
+.at{height:32px;padding:0 10px;border-radius:16px;font-size:12px;font-weight:600;color:var(--s);background:var(--l);align-self:center}.at.on{color:#fff;background:var(--a)}
+.cres{margin-top:8px;border-radius:12px;background:var(--l);padding:8px 12px}.cres div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:13px;color:var(--s)}.cres b{color:var(--t);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.cres .cfx{border-top:1px solid var(--g);margin-top:4px;padding-top:8px}.cres .cfx span,.cres .cfx b{font-size:15px;color:var(--t);font-weight:700}
+#pay{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;width:100%;margin-top:10px;padding:10px 14px;min-height:44px;border-radius:10px;background:var(--l);font-size:13px;font-weight:400;color:var(--s);text-align:left}#pay .pi{opacity:.55}#pay .pi.on{opacity:1}#pay .pi b{color:var(--t);font-weight:600;margin-right:3px}#pay u{margin-left:auto;color:var(--a);font-weight:600;text-decoration:none}
+.ptab{margin:12px 0 6px;width:100%}.ptab button{flex:1}
+.bx small{font-size:12px;color:var(--s)}
 </style>
 </head>
 <body>
 <main>
-  <header class="hd"><h1>명일방주 빌리빌리 서버<br>패키지 환율 계산</h1><span class="top"><button class="rf" id="fab" aria-label="패키지 분석" title="캡처로 패키지 분석 — 구성품을 읽어 효율 계산"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-4.5-4.5L5 21"/></svg><span class="ft2">패키지 분석</span></button><button class="rf" id="th" aria-label="다크 모드 전환"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></span></header>
-  <p class="intro">패키지 <b>1뽑(합성옥 600)당 원화 가격</b> 비교 · <button id="hlp">용어 설명</button><br><b>패키지 분석</b>: 상점·공지 캡처를 넣으면(붙여넣기·끌어놓기도 돼요) 구성품을 읽어 효율을 계산해요 · <button id="rdr2"></button></p>
-  <div class="cap">¥1 가격 <small>(¥648 결제 기준)</small></div>
+  <header class="hd"><h1>명일방주 빌리빌리 서버<br>패키지 환율 계산</h1><span class="top"><button class="rf" id="fab" aria-label="패키지 분석" title="캡처로 패키지 분석 — 구성품을 읽어 효율 계산"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-4.5-4.5L5 21"/></svg><span class="ft2">패키지 분석</span></button><button class="at" id="rdr2" title="자동 인식: 켜두면 캡처하고 돌아오기만 해도 바로 분석">자동</button><button class="rf" id="th" aria-label="다크 모드 전환"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></span></header>
+  <p class="intro">패키지 <b>1뽑(합성옥 600)당 원화 가격</b> 비교 · <button id="hlp">용어 설명</button></p>
+  <div class="cap"><span>¥1 가격 · <span class="crl" id="crl"></span></span><button class="rfs" id="rf" aria-label="환율 새로고침"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg></button></div>
   <div class="cml"><span>알리페이</span><span>페이팔</span></div>
   <div class="seg cs" id="cur"></div>
-  <div class="crw"><div class="crl" id="crl"></div><button class="rfs" id="rf" aria-label="환율 새로고침" title="환율 새로고침"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg>새로고침</button></div>
-  <div class="pb" id="pay"></div>
+  
+  <button class="pb" id="pay" aria-label="결제 수수료 변경"></button>
   <div class="ph"><h2>패키지</h2><div class="seg" id="mode"><button data-m="g">뽑기만</button><button data-m="a">재료 환산</button></div></div>
   <nav class="jn" id="jn"></nav>
   <div id="list"></div>
@@ -283,9 +287,9 @@ const TABN={o:'오리지늄',all:'전체',a:'한정',mc:'월정액',mo:'월간',
 const TABT={a:'기간 한정',n:'신입 패키지 (계정당 1회)',r:'복귀 유저',v:'아이템 가치표'};
 const ALLG='a mc mo w p'.split(' ');
 let PKREADY=false,PKSRC='';
-function payLine(){const up=Date.now()<UP_END,cn=!FX[st.cur],kd=rt=>{const P=st.pay[rt];return(P.kind==='t'?'트래블':P.kind==='c'?BRN[P.br].replace(/ [\d.]+%.*$/,''):'직접 입력')+' '+feeP(rt)+'%'+(fixK(rt)?' + $0.5':'')};
-  const A=st.pay.a,P=st.pay.p,al=A.kind==='m'?'':isU()&&up?' · 3% 면제 ~'+md(new Date(UP_END-864e5)):' · ¥200 초과 +3%',pp=P.kind==='m'?'':P.pp==='p'?' · 원화 결제 +1%':' · 외화 결제';
-  return`<button data-rt="a" class="pl${cn?' on':''}"><b>알리페이</b><small>CNY</small><span>카드 ${kd('a')}${al}</span><u>변경</u></button><button data-rt="p" class="pl${cn?'':' on'}"><b>페이팔</b><small>TWD·HKD·USD</small><span>카드 ${kd('p')}${pp}</span><u>변경</u></button>`}
+function payLine(){const up=Date.now()<UP_END,kd=rt=>{const P=st.pay[rt];return(P.kind==='t'?'트래블':P.kind==='c'?BRN[P.br].replace(/ [\d.]+%.*$/,''):'직접')+' '+feeP(rt)+'%'+(fixK(rt)?'+$0.5':'')},A=st.pay.a,P=st.pay.p,cn=!FX[st.cur];
+  const al=A.kind==='m'?'':isU()&&up?' · 3% 면제':' · ¥200↑ +3%',pp=P.kind==='m'||P.pp!=='p'?'':' · 원화 +1%';
+  return`<span class="pi${cn?' on':''}"><b>알리페이</b> ${kd('a')}${al}</span><span class="pi${cn?'':' on'}"><b>페이팔</b> ${kd('p')}${pp}</span><u>변경</u>`}
 const VGRP=['가챠','육성권','칩','재료','경험치','스킬 개론','용문폐','이성','꾸미기'];
 const VGN={'가챠':'뽑기 재화','육성권':'육성권·특훈','칩':'칩','재료':'재료·기타','경험치':'작전기록 (경험치)','스킬 개론':'스킬 개론','용문폐':'용문폐','이성':'이성 회복','꾸미기':'꾸미기'};
 let VQ='';
@@ -300,8 +304,7 @@ function vlist(){const r=st.rate;if(!r)return'';const wps=cost(648)/(185*135),q=
       h+=`<div class="vr">${ICON(n)?`<img src="${ICON(n)}" loading="lazy" width="24" height="24" alt="" onerror="this.remove()">`:'<span style="width:24px"></span>'}<div class="n">${esc(e.kr)}${u>1?' 1만':''} <span class="zh">${esc(e.zh)}</span>${nt||ps.length?`<small>${[nt,ps.length?'판매 중: '+ps.slice(0,2).join(', ')+(ps.length>2?` 외 ${ps.length-2}개`:''):''].filter(Boolean).join(' · ')}</small>`:''}</div><span class="s">${gc?'—':sv<10?sv.toFixed(2):fP(sv)}</span><span class="w">${w<100?w.toFixed(1):fmt(w)}원</span></div>`}}
   return h||'<p class="hint">찾는 아이템이 없어요</p>'}
 function vtab(){const r=st.rate;if(!r)return'';const wps=cost(648)/(185*135),E=vEntries(),gs=VGRP.filter(g=>E.some(e=>GRP(e.rep)===g));
-  return`<div class="bx">이성 1 ≈ <span class="hi">${wps.toFixed(2)}원</span> · 1트럭 순오리지늄 1개 = 이성 135</div>
-  <p class="hint">아이템 파밍에 드는 평균 이성(一图流 가치)을 원화로 환산</p>
+  return`<div class="bx">이성 1 ≈ <span class="hi">${wps.toFixed(2)}원</span> <small>(一图流 평균 파밍 이성 기준)</small></div>
   <input class="vq" id="vq" type="search" placeholder="아이템 검색 (한글·중국어 둘 다 돼요)" aria-label="아이템 검색" value="${esc(VQ)}">
   <div class="vgs">${[['all','전체'],...gs.map(g=>[g,VGN[g].replace(/ \(.*\)$/,'')])].map(([g,t])=>`<button data-vg="${g}" class="${VG===g?'on':''}">${t}</button>`).join('')}</div>
   <div class="vth"><span>아이템</span><span>이성</span><span>원화</span></div><div id="vl">${vlist()}</div>`}
@@ -332,7 +335,7 @@ function render(){
   document.title=(tab==='o'?'':TABN[tab]+' · ')+'명일방주 빌리빌리 서버 패키지 환율 계산';
   if(tab==='o')h+=og;else if(tab==='v')h+=vtab();else if(r){
     const so=st.so||'e',SOT={e:m==='a'?'트럭 대비 높은 순':'1뽑 싼 순',p:'가격 낮은 순',n:'뽑 많은 순'};
-    h+=`<div class="bx">1트럭 기준 1뽑 <span class="hi">${fmt(uT)}원</span> · ${SOT[so]}${so==='e'&&m==='g'?' (뽑 없는 패키지는 아래)':''}</div>`;
+    h+=`<div class="bx">1트럭 기준 1뽑 <span class="hi">${fmt(uT)}원</span> · ${SOT[so]}</div>`;
     h+=`<div class="row thg"><div class="n">상품</div><div class="v"><i><button data-so="p" class="${so==='p'?'on':''}">가격</button></i><i class="p"><button data-so="n" class="${so==='n'?'on':''}">뽑</button></i><i><button data-so="e" class="${so==='e'?'on':''}">${m==='a'?'트럭 대비':'1뽑'}</button></i></div></div>`+SEC[tab][1].map(one).join('');
 }
   $('#jn').innerHTML=r?Object.entries(SEC).map(([g])=>`<button data-j="${g}" class="${g===tab?'on':''}">${TABN[g]}</button>`).join(''):'';
@@ -455,7 +458,7 @@ let RADAR=ld('radar',false),CLIP='';const PCI=matchMedia('(pointer:fine)').match
 async function clipSig(){if(!navigator.clipboard?.read)return null;const its=await navigator.clipboard.read();for(const it of its){const t=it.types.find(x=>x.startsWith('image/'));if(t){const b=await it.getType(t);const h=await crypto.subtle.digest('SHA-1',await b.arrayBuffer());return{b,s:[...new Uint8Array(h)].join(',')}}}return{b:null,s:''}}
 async function radar(){if(!RADAR||SCANNING||!document.hasFocus())return;try{const r=await clipSig();if(r&&r.b&&r.s!==CLIP){CLIP=r.s;scan([r.b])}}catch{}}
 addEventListener('focus',()=>setTimeout(radar,150));setInterval(radar,2000);
-async function setRadar(on){RADAR=on;sv('radar',on);if(on){try{const r=await clipSig();if(r===null){RADAR=false;sv('radar',false);toast('이 브라우저는 자동 인식을 지원하지 않아요')}else CLIP=r.s}catch{RADAR=false;sv('radar',false);toast('클립보드 권한을 허용해 주세요')}}$('#fab').classList.toggle('on',RADAR);$('#rdr2').textContent='자동 인식 '+(RADAR?'켜짐':'꺼짐');$('#rdr2').title='켜두면 캡처하고 이 페이지로 돌아오기만 해도 바로 인식'}
+async function setRadar(on){RADAR=on;sv('radar',on);if(on){try{const r=await clipSig();if(r===null){RADAR=false;sv('radar',false);toast('이 브라우저는 자동 인식을 지원하지 않아요')}else CLIP=r.s}catch{RADAR=false;sv('radar',false);toast('클립보드 권한을 허용해 주세요')}}$('#fab').classList.toggle('on',RADAR);$('#rdr2').classList.toggle('on',RADAR);$('#rdr2').setAttribute('aria-pressed',RADAR);if(RADAR)toast('자동 인식 켜짐')}
 function toast(t,ms=1800){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);if(ms)e._t=setTimeout(()=>e.classList.remove('on'),ms)}
 
 /* ---------- edit sheet ---------- */
@@ -495,27 +498,28 @@ const TODAY=()=>new Date(Date.now()+324e5).toISOString().slice(0,10);
 const CALC={c:'twd',a:'',k:'',d:TODAY(),r:''};
 const num=v=>+String(v).replace(/[,\s]/g,'');
 function cfx(){const ca=num(CALC.a),f=ca&&CALC.c!=='cny'?FX[CALC.c]:null;return f?'= '+f[1]+f[0](ca).toLocaleString(undefined,{maximumFractionDigits:2}):''}
-let PRT='a';function openPay(rt=PRT){PRT=rt;const P=st.pay[rt],up=Date.now()<UP_END,sg=(k,o,cur)=>`<div class="seg">${o.map(([v,t])=>`<button data-${k}="${v}" class="${cur==v?'on':''}">${t}</button>`).join('')}</div>`;
-  if(rt==='a')CALC.c='cny';else if(CALC.c==='cny')CALC.c='twd';
-  $('#sheet').innerHTML=`<div class="nm">${rt==='a'?'알리페이 결제 <small class="nms">CNY</small>':'페이팔 결제 <small class="nms">TWD·HKD·USD</small>'}</div>
-  <div class="lb" style="margin-top:14px">결제 카드</div>${sg('kind',[['t','트래블 0%'],['c','신용·체크'],['m','직접 입력']],P.kind)}
-  ${P.kind==='c'?`<div class="lb">브랜드</div>${sg('br',Object.keys(BRF).map(k=>[k,BRN[k]]),P.br)}
-  <div class="lb">카드사</div>${sg('sv',SVO,String(P.sv).replace(/^0/,''))}`:''}
+let PRT='a';function openPay(rt=PRT){PRT=rt;const up=Date.now()<UP_END,sg=(k,o,cur)=>`<div class="seg">${o.map(([v,t])=>`<button data-${k}="${v}" class="${cur==v?'on':''}">${t}</button>`).join('')}</div>`;
+  const P=rt==='c'?null:st.pay[rt];let h=`<div class="nm">결제 수수료</div><div class="seg ptab">${[['a','알리페이'],['p','페이팔'],['c','직접 입력']].map(([k,t])=>`<button data-pt="${k}" class="${rt===k?'on':''}">${t}</button>`).join('')}</div>`;
+  if(P){h+=`<div class="lb">카드</div>${sg('kind',[['t','트래블 0%'],['c','신용·체크'],['m','직접 %']],P.kind)}
+  ${P.kind==='c'?`<div class="lb">브랜드</div>${sg('br',Object.keys(BRF).map(k=>[k,BRN[k]]),P.br)}<div class="lb">카드사</div>${sg('sv',SVO,String(P.sv).replace(/^0/,''))}`:''}
   ${P.kind==='m'?`<div class="dl r1"><span>수수료</span><span class="fi"><input id="pfee" inputmode="decimal" autocomplete="off" placeholder="0" value="${P.fee||''}">%</span></div><div class="ds" id="ferr"></div>`:''}
-  ${P.kind==='m'?'':rt==='a'?(P.kind==='t'?`<div class="lb">카드 종류</div>${sg('u',[['1','유니온페이 3% 면제'],['0','비자·마스터 ¥200↑ +3%']],P.u?'1':'0')}`:''):`<div class="lb">페이팔 결제 통화</div>${sg('pp',[['c','외화 그대로'],['p','원화로 +1%']],P.pp)}`}
-  ${P.kind==='m'?`<div class="lb">결제 내역으로 계산</div>${rt==='a'?'':sg('cc',[['twd','TWD'],['hkd','HKD'],['usd','USD']],CALC.c)}
+  ${rt==='a'?(P.kind==='t'?`<div class="lb">카드 종류</div>${sg('u',[['1','유니온페이 3% 면제'],['0','비자·마스터 ¥200↑ +3%']],P.u?'1':'0')}`:''):P.kind==='m'?'':`<div class="lb">페이팔 결제 통화</div>${sg('pp',[['c','외화 그대로'],['p','원화로 +1%']],P.pp)}`}`}
+  else h+=`${sg('cc',[['cny','CNY'],['twd','TWD'],['hkd','HKD'],['usd','USD']],CALC.c)}
   <div class="dl"><span>게임 속 가격</span><span class="fi">¥<input id="ca" inputmode="decimal" autocomplete="off" value="${CALC.a}"></span></div><div class="ds" id="cfx" style="text-align:right;margin:-4px 0 0;min-height:18px">${cfx()}</div>
   <div class="dl"><span>청구된 원화</span><span class="fi"><input id="ck" inputmode="numeric" autocomplete="off" value="${CALC.k}">원</span></div>
   <div class="dl"><span>결제한 날</span><span class="fi"><input id="cd" type="date" max="${TODAY()}" value="${CALC.d}" style="width:140px!important"></span></div>
-  <div class="ds" id="cr">${CALC.r}</div>`:''}
-  <div class="sb"><button class="p" id="pok">확인</button></div>`;
+  <div id="cr">${CALC.r}</div>`;
+  $('#sheet').innerHTML=h+`<div class="sb"><button class="p" id="pok">확인</button></div>`;
   openS();
-  $('#sheet').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='pok')return closeSheet();
-    if(b.id==='calc')return calcFee();if(b.id==='capply'){P.kind='m';P.fee=CALC.p;CALC.r='';save();render();return openPay()}
-    const d=b.dataset;if(d.kind)P.kind=d.kind;else if(d.br)P.br=d.br;else if(d.sv)P.sv=d.sv==='f'?'f':+d.sv;else if(d.pp)P.pp=d.pp;else if(d.u)P.u=d.u==='1';else if(d.cc){CALC.c=d.cc;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));const e=$('#cfx');if(e)e.textContent=cfx();ac();return}else return;save();render();openPay()};
+  $('#sheet').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='pok')return closeSheet();const d=b.dataset;
+    if(d.pt)return openPay(d.pt);
+    if(b.id==='capply'){const T=st.pay[RT(CALC.c)];T.kind='m';T.fee=CALC.p;CALC.r='';save();render();return openPay(RT(CALC.c))}
+    if(d.cc){CALC.c=d.cc;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));const e=$('#cfx');if(e)e.textContent=cfx();ac();return}
+    if(!P)return;if(d.kind)P.kind=d.kind;else if(d.br)P.br=d.br;else if(d.sv)P.sv=d.sv==='f'?'f':+d.sv;else if(d.pp)P.pp=d.pp;else if(d.u)P.u=d.u==='1';else return;save();render();openPay()};
   const fi=$('#pfee');if(fi){fi.oninput=()=>{const v=parseFloat(fi.value.replace(',','.'))||0;P.fee=Math.min(20,Math.max(0,v));$('#ferr').textContent=v>20?'최대 20%까지':'';save();render();};
   fi.onfocus=()=>fi.select();fi.onblur=()=>{fi.value=P.fee||'';$('#ferr').textContent=''}}
-  if(!$('#ca'))return;let tm;const ac=()=>{clearTimeout(tm);CALC.r='';$('#cr').innerHTML='';if(num(CALC.a)>0&&num(CALC.k)>0&&CALC.d)tm=setTimeout(calcFee,500)};$('#ca').oninput=e=>{CALC.a=e.target.value;$('#cfx').textContent=cfx();ac()};$('#ck').oninput=e=>{CALC.k=e.target.value;ac()};$('#cd').oninput=e=>{CALC.d=e.target.value;ac()};
+  let tm;const ac=()=>{clearTimeout(tm);CALC.r='';const r=$('#cr');if(r)r.innerHTML='';if(num(CALC.a)>0&&num(CALC.k)>0&&CALC.d)tm=setTimeout(calcFee,500)};
+  if(!$('#ca'))return;$('#ca').oninput=e=>{CALC.a=e.target.value;$('#cfx').textContent=cfx();ac()};$('#ck').oninput=e=>{CALC.k=e.target.value;ac()};$('#cd').oninput=e=>{CALC.d=e.target.value;ac()};
 }
 async function calcFee(){const show=h=>{CALC.r=h;const e=$('#cr');if(e&&!$('#sbg').hidden)e.innerHTML=h};
   const y=num(CALC.a),k0=num(CALC.k),c=CALC.c;
@@ -531,10 +535,10 @@ async function calcFee(){const show=h=>{CALC.r=h;const e=$('#cr');if(e&&!$('#sbg
   const k=k0+.5,ar=k/a;let x=ar/m;const a3=c==='cny'&&y>200&&!(isU()&&Date.now()<UP_END);if(a3)x/=1.03;const pp=c!=='cny'&&st.pay.p.pp==='p'&&st.pay.p.kind!=='m';if(pp)x/=PPF;
   const raw=(x-1)*100,p=Math.abs(raw)<.15?0:+raw.toFixed(1);
   if(p<-3||p>20)return show(`시장 ${m.toFixed(2)} → 실제 ${ar.toFixed(2)} · 차이가 너무 커요, 금액·날짜·통화 확인`);
-  const sym=c==='cny'?'¥':FX[c][1];if(p<0){CALC.p=0;return show(`그날 환율 ${sym}1=${m.toFixed(2)}원 → 실제 ${ar.toFixed(2)}원<br>시장 환율보다 조금 싸게 청구됐어요. <b style="color:var(--t)">카드 수수료 0%</b>로 보면 돼요 <button class="cb" id="capply">0%로 설정</button>`)}
-  CALC.p=p;show(`그날 환율 ${sym}1=${m.toFixed(2)}원 → 실제 ${ar.toFixed(2)}원${a3?' (알리 3% 제외)':''}${pp?' (페이팔 1% 제외)':''}<br><b style="color:var(--t)">카드 수수료 ${p}%</b> <button class="cb" id="capply">이 값으로 설정</button>`)}
+  const sym=c==='cny'?'¥':FX[c][1],ex=a*m*(a3?1.03:1)*(pp?PPF:1),df=k0-ex;CALC.p=Math.max(0,p);
+  show(`<div class="cres"><div><span>그날 환율</span><b>${sym}1 = ${m.toFixed(2)}원</b></div><div><span>수수료 없이${a3?' (알리 3% 포함)':''}${pp?' (페이팔 1% 포함)':''}</span><b>${fmt(ex)}원</b></div><div><span>청구된 원화</span><b>${fmt(k0)}원</b></div><div><span>차이 (카드 수수료)</span><b>${df>=0?'+':'−'}${fmt(Math.abs(df))}원</b></div><div class="cfx"><span>카드 수수료</span><b>${Math.max(0,p)}%</b></div></div>${p<0?'<div class="ds">시장 환율보다 조금 싸게 청구돼서 0%로 봐요</div>':''}<button class="cb" id="capply">${RT(c)==='a'?'알리페이':'페이팔'} 수수료를 ${Math.max(0,p)}%로 설정</button>`)}
 $('#rf').onclick=()=>fetchRate(1);
-$('#pay').onclick=e=>{const b=e.target.closest('[data-rt]');if(b)openPay(b.dataset.rt)};
+$('#pay').onclick=()=>openPay(RT(st.cur));
 function goTab(g,push){if(push&&location.hash!=='#'+g)history.pushState(null,'','#'+g);st.tab=g;save();render()}
 function syncHash(){const h=decodeURIComponent(location.hash.slice(1));if(h&&h!==st.tab){st.tab=h;save();render()}}
 addEventListener('hashchange',syncHash);addEventListener('popstate',syncHash);
@@ -549,7 +553,7 @@ $('#mode').onclick=e=>{const m=e.target.dataset.m;if(m){st.mode=m;save();render(
 $('#list').addEventListener('input',e=>{if(e.target.id==='vq'){VQ=e.target.value;$('#vl').innerHTML=vlist()}});
 $('#list').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-x]')){e.preventDefault();e.target.click()}});
 $('#list').onclick=e=>{const vg=e.target.closest('[data-vg]');if(vg){VG=vg.dataset.vg;document.querySelectorAll('.vgs button').forEach(b=>b.classList.toggle('on',b===vg));$('#vl').innerHTML=vlist();return}const so=e.target.closest('[data-so]');if(so){st.so=so.dataset.so;save();return render()}const m2=e.target.closest('[data-m2]');if(m2){st.mode=m2.dataset.m2;save();return render()}const ot=e.target.closest('[data-ot]');if(ot){st.ot=ot.dataset.ot;save();return render()}const sc=e.target.closest('[data-s]');if(sc){const g=sc.dataset.s;st.sec=st.sec.includes(g)?st.sec.filter(x=>x!==g):[...st.sec,g];save();return render()}const b=e.target.closest('[data-e]');if(b)return openSheet(b.dataset.e);const r=e.target.closest('[data-x]');if(r)togPk(r)};
-$('#fab').onclick=()=>$('#file').click();$('#rdr2').onclick=()=>setRadar(!RADAR);$('#rdr2').textContent='자동 인식 '+(RADAR?'켜짐':'꺼짐');$('#fab').classList.toggle('on',RADAR);
+$('#fab').onclick=()=>$('#file').click();$('#rdr2').onclick=()=>setRadar(!RADAR);$('#rdr2').classList.toggle('on',RADAR);$('#rdr2').setAttribute('aria-pressed',RADAR);$('#fab').classList.toggle('on',RADAR);
 $('#file').onchange=e=>{if(e.target.files.length)scan([...e.target.files]);e.target.value=''};
 addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].filter(x=>x.type.startsWith('image/'));if(f.length){e.preventDefault();scan(f)}});
 let dc=0;
