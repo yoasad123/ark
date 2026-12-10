@@ -258,10 +258,11 @@ function detail(x){let h=x.d?`<div class="ds" style="margin:0 0 6px">${x.d}</div
 let uT=0;const fP=n=>(Math.round(n*10)/10).toLocaleString('ko-KR');
 const pullEq=(items,m)=>m==='g'?value(items,'g'):value(items,'a')*.3;
 const WPS=()=>cost(648)/(185*135),UT=()=>cost(648)/55.5;
-function evl(x,m){const c=cost(x.p),pu=value(x.items,'g'),mw=Math.max(0,value(x.items,'a')*135-pu*450)*WPS(),ma=m==='a'?mw:0,tot=pu*UT()+ma;return{c,pu,mw,u:pu>0?Math.max(0,c-ma)/pu:NaN,r:c>0&&tot>0?tot/c-1:NaN}}
+function evl(x,m){const c=cost(x.p),pu=value(x.items,'g'),mw=Math.max(0,value(x.items,'a')*135-pu*450)*WPS(),tot=pu*UT()+(m==='a'?mw:0);return{c,pu,mw,tot,u:pu>0?c/pu:NaN,r:c>0&&tot>0?tot/c-1:NaN}}
 const tpct=r=>isNaN(r)?'—':(r>=0?'+':'−')+Math.round(Math.abs(r)*100)+'%';
 function vcell(x,m){if(!st.rate)return'—';const E=evl(x,m);if(isNaN(E.c))return'—';
-  return`<i>${fmt(E.c)}원${m==='a'&&E.mw>=50?`<small>재료 ${fmt(E.mw)}원</small>`:''}</i><i class="p">${E.pu>0?fP(E.pu):'—'}</i><i class="${E.r>.005?'hi':''}">${isNaN(E.u)?'—':fmt(E.u)+'원'}${isNaN(E.r)?'':`<small class="${E.r>.005?'up':''}">트럭 ${tpct(E.r)}</small>`}</i>`}
+  if(m==='a')return`<i>${fmt(E.c)}원${E.tot>0?`<small>가치 ${fmt(E.tot)}원</small>`:''}</i><i class="p">${E.pu>0?fP(E.pu):'—'}</i><i class="${E.r>.005?'hi':''}">${tpct(E.r)}</i>`;
+  return`<i>${fmt(E.c)}원</i><i class="p">${E.pu>0?fP(E.pu):'—'}</i><i class="${E.r>.005?'hi':''}">${isNaN(E.u)?'—':fmt(E.u)+'원'}${isNaN(E.r)?'':`<small class="${E.r>.005?'up':''}">트럭 ${tpct(E.r)}</small>`}</i>`}
 function row(n,s,v,extra='',ch='',op=false){return`<div class="row${op?' open':''}" ${extra}><div class="n"><div>${n}<svg class="cv" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></div><small>${s}</small></div><div class="v">${v}</div>${ch?`<div class="ic">${ch}</div>`:''}</div>`}
 const segs=a=>{a=a.filter(Boolean);return a.map((t,i)=>`<span class="sg">${t}${i<a.length-1?' ·':''}</span>`).join(' ')};
 const a3m=p=>ali3(p)?'<span class="a3"> +3%</span>':'';
@@ -316,7 +317,7 @@ function render(){
   document.title=(tab==='o'?'':TABN[tab]+' · ')+'명일방주 중국 서버 패키지 원화 가격';
   if(tab==='o')h+=og;else if(tab==='v')h+=vtab();else if(r){
     h+=`<div class="bx">1트럭 기준 1뽑 <span class="hi">${fmt(uT)}원</span></div>`;
-    h+=`<div class="row thg"><div class="n">상품</div><div class="v"><i>가격</i><i class="p">뽑</i><i>${m==='a'?'실질 1뽑':'1뽑'}</i></div></div>`+SEC[tab][1].map(one).join('');
+    h+=`<div class="row thg"><div class="n">상품</div><div class="v"><i>가격</i><i class="p">뽑</i><i>${m==='a'?'트럭 대비':'1뽑'}</i></div></div>`+SEC[tab][1].map(one).join('');
 }
   $('#jn').innerHTML=r?Object.entries(SEC).map(([g])=>`<button data-j="${g}" class="${g===tab?'on':''}">${TABN[g]}</button>`).join(''):'';
   $('#list').innerHTML=h;
@@ -325,7 +326,7 @@ function render(){
 function openHelp(){$('#sheet').innerHTML=`<div class="nm">용어 설명<button class="shx" aria-label="닫기">×</button></div><div class="help">
   <h3>1뽑</h3><p>헤드헌팅(뽑기) 1회 = <b>합성옥 600</b>. 순오리지늄 1개는 합성옥 180이라 <b>0.3뽑</b>, 헤드헌팅 허가증 1장 = 1뽑. 커널 헤드헌팅 허가증은 오래된 캐릭터만 나와서 뽑에 넣지 않아요.</p>
   <h3>1트럭 · 트럭 대비</h3><p>가장 비싼 오리지늄 상품 <b>¥648 · 순오리지늄 185개</b>를 커뮤니티에서 1트럭이라고 불러요. <b>트럭 +20%</b>는 같은 돈으로 1트럭보다 20% 더 받는다는 뜻이고, 1트럭보다 나으면 파란색이에요.</p>
-  <h3>뽑기만 / 재료 환산</h3><p><b>뽑기만</b>은 합성옥·순오리지늄·허가증만 셉니다. <b>재료 환산</b>은 뽑 수는 그대로 두고, 재료·용문폐·경험치를 이성 가치로 원화로 바꿔 가격에서 뺀 <b>실질 1뽑</b>과 트럭 대비를 보여줘요.</p>
+  <h3>뽑기만 / 재료 환산</h3><p><b>뽑기만</b>은 합성옥·순오리지늄·허가증만 셉니다. <b>재료 환산</b>은 뽑 수는 그대로 두고, 재료·용문폐·경험치의 이성 가치를 원화로 바꿔 <b>패키지 가치에 더해요</b>. 가치 = 뽑 × 1트럭 1뽑 가격 + 재료 가치이고, 가치÷가격을 1트럭과 비교한 값이 트럭 대비예요.</p>
   <h3>신입 / 초회</h3><p><b>신입</b> 탭은 계정당 한 번만 살 수 있는 신입 패키지예요. 오리지늄의 <b>초회</b>는 단계마다 첫 구매 때 더 주는 양이에요.</p>
   <h3>이성 가치</h3><p>이성은 스테이지를 도는 데 쓰는 스태미나예요. 一图流(중국 통계 사이트)이 계산한 아이템별 평균 파밍 이성을 1트럭 가격으로 원화로 바꿨어요. 뽑기 재화는 이성으로 얻을 수 없어서 1트럭 가격으로만 환산해요.</p>
   <h3>결제 수단</h3><p><b>CNY</b>는 알리페이, <b>TWD·HKD·USD</b>는 페이팔로 결제해요(게임 결제창에서 PayPal 옆 통화 선택). 알리페이는 해외 카드로 ¥200 넘게 결제하면 3%가 붙고, 유니온페이 카드는 면제 기간이 있어요. 페이팔에서 원화 결제를 고르면 약 1% 더 비싸요. <b>트래블</b>은 해외 결제 수수료가 없는 체크카드예요.</p>
@@ -419,7 +420,7 @@ function resHTML(){const wps=st.rate?cost(648)/(185*135):0;
     return`<div class="rp"><div class="rh"><input class="rn" data-i="${i}" value="${esc(p.known?pnR(p.known):p.name?pnR(p.name):'')}" placeholder="패키지 이름"><span class="fi">¥<input class="rpr" data-i="${i}" inputmode="numeric" value="${p.price||''}" placeholder="가격"></span></div>
     ${p.known?`<div class="ds">${esc(p.known)} · 판매 데이터로 채움</div>`:(p.unsure||[]).length||p.notice?`<div class="ds a3">${p.notice?'공지 이미지는 글씨가 작아 수량이 틀릴 수 있어요. ':''}${(p.unsure||[]).length?'빨간 수량은 못 읽었어요.':''} 확인해 주세요</div>`:''}${rows}
     <div class="ln"><input class="ra" data-i="${i}" list="ivl" placeholder="+ 아이템 추가"></div>
-    ${p.price&&st.rate?(()=>{const A=evl({p:p.price,items:p.items},'a'),G=evl({p:p.price,items:p.items},'g');return`<div class="rs"><div><span>가격</span><b>${fmt(A.c)}원</b></div><div><span>뽑</span><b>${A.pu>0?fP(A.pu):'—'}</b><small>${A.pu>0?'1뽑 '+fmt(G.u)+'원':''}</small></div><div><span>재료 가치</span><b>${fmt(A.mw)}원</b></div><div><span>1트럭 대비</span><b class="${A.r>.005?'hi':''}">${tpct(A.r)}</b><small>재료 포함</small></div></div>${A.pu>0&&A.mw>0?`<div class="ds">재료 가치를 빼면 실질 1뽑 ${fmt(A.u)}원 · 1트럭 1뽑 ${fmt(UT())}원</div>`:''}`})():`<div class="ds">가격을 넣으면 효율이 나와요</div>`}</div>`}).join('')+
+    ${p.price&&st.rate?(()=>{const A=evl({p:p.price,items:p.items},'a'),G=evl({p:p.price,items:p.items},'g');return`<div class="rs"><div><span>가격</span><b>${fmt(A.c)}원</b></div><div><span>뽑</span><b>${A.pu>0?fP(A.pu):'—'}</b><small>${A.pu>0?'1뽑 '+fmt(G.u)+'원':''}</small></div><div><span>재료 가치</span><b>${fmt(A.mw)}원</b></div><div><span>1트럭 대비</span><b class="${A.r>.005?'hi':''}">${tpct(A.r)}</b><small>재료 포함</small></div></div><div class="ds">가치 ${fmt(A.tot)}원 = 뽑 ${fP(A.pu)} × 1트럭 1뽑 ${fmt(UT())}원 + 재료 ${fmt(A.mw)}원</div>`})():`<div class="ds">가격을 넣으면 효율이 나와요</div>`}</div>`}).join('')+
   `<datalist id="ivl">${NAMES.filter(n=>KR[n]).map(n=>`<option value="${kn(n)}">`).join('')}</datalist><div class="sb"><button id="rcx">닫기</button><button class="p" id="rok">목록에 추가</button></div>`}
 function openResult(R){RES=R.map(p=>({...p,items:{...p.items}}));$('#sheet').innerHTML=resHTML();openS();$('#sheet').onclick=resClick;$('#sheet').onchange=resChange}
 const reRes=()=>{$('#sheet').innerHTML=resHTML()};
@@ -471,7 +472,7 @@ function pkBody(x){const wps=WPS(),ut=UT(),E=evl(x,'a'),G=evl(x,'g'),gn=n=>x.gen
     return`<div class="rl">${ic?`<img src="${ICON(n)}" width="22" height="22" alt="" onerror="this.remove()">`:'<span class="ipx"></span>'}<span>${gn(n)}</span><b class="rc">${cnt(c)}</b><em>${k?'뽑 제외':`${g?fP(pu)+'뽑':fP(ivOf(n)*c)+' 이성'}<br>${fmt(w)}원`}</em></div>`}).join('');
   return`<div class="xb">${x.d?`<div class="ds" style="margin:0 0 4px">${x.d}</div>`:''}${rows}
   <div class="rs"><div><span>가격</span><b>${fmt(E.c)}원</b></div><div><span>뽑</span><b>${E.pu>0?fP(E.pu):'—'}</b><small>${E.pu>0?'1뽑 '+fmt(G.u)+'원':''}</small></div><div><span>재료 가치</span><b>${fmt(E.mw)}원</b><small>${E.mw>0?'이성 '+fmt(E.mw/wps):''}</small></div><div><span>1트럭 대비</span><b class="${E.r>.005?'hi':''}">${tpct(E.r)}</b><small>재료 포함 · 뽑만 ${tpct(G.r)}</small></div></div>
-  <div class="ds">${E.pu>0&&E.mw>0?`재료 가치를 빼면 실질 1뽑 <b>${fmt(E.u)}원</b> · `:''}1트럭 1뽑 ${fmt(ut)}원${x.id&&x.id[0]!=='y'?` <button class="ed" data-e="${x.id}">수정</button>`:''}</div></div>`}
+  <div class="ds">가치 ${fmt(E.tot)}원 = 뽑 ${fP(E.pu)} × 1트럭 1뽑 ${fmt(ut)}원 + 재료 ${fmt(E.mw)}원${x.id&&x.id[0]!=='y'?` <button class="ed" data-e="${x.id}">수정</button>`:''}</div></div>`}
 function togPk(row){const id=row.dataset.x,x=PKM[id];if(!x||!st.rate)return;const nx=row.nextElementSibling,op=nx&&nx.classList.contains('xd');
   if(op){OPEN.delete(id);row.classList.remove('open');row.setAttribute('aria-expanded','false');nx.classList.remove('on');setTimeout(()=>nx.remove(),260);return}
   OPEN.add(id);row.classList.add('open');row.setAttribute('aria-expanded','true');row.insertAdjacentHTML('afterend',`<div class="xd"><div class="xi">${pkBody(x)}</div></div>`);const d=row.nextElementSibling;d.offsetHeight;d.classList.add('on')}
