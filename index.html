@@ -22,7 +22,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .rf.spin svg{animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 .cmp{font-size:15px;color:var(--s);margin-top:4px;font-variant-numeric:tabular-nums}
-.cmp b{font-weight:600;margin-left:4px}.cmp .dn{color:var(--a)}.cmp .up{color:#f04452}
+.cmp b{font-weight:600}.cmp small{font-size:13px}.cmp .dn{color:var(--a)}.cmp .up{color:#f04452}
 .seg{display:inline-flex;background:var(--l);border-radius:10px;padding:3px;margin-top:20px}
 .seg button{padding:7px 14px;border-radius:8px;font-size:14px;font-weight:600;color:var(--s)}
 .seg button.on{background:var(--b);color:var(--t);box-shadow:0 1px 3px rgba(0,0,0,.08)}
@@ -81,7 +81,9 @@ h2>span:first-child{display:flex;flex-wrap:wrap;gap:0 14px}h2 .so+.so{margin-lef
 .ds{font-size:13px;color:var(--s);margin-top:10px;line-height:1.7;font-variant-numeric:tabular-nums}
 .ed{color:var(--a);font-weight:600;font-size:14px;margin-top:8px}
 .add{color:var(--a);font-weight:600;padding:14px 0;font-size:15px}
-.pr{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap}
+.pr{display:flex;flex-direction:column;align-items:flex-start}.pr #cur{display:flex;width:100%;margin-top:6px}.pr #cur button{flex:1;padding:7px 4px}.pr .pb{margin-top:10px}
+.cap{font-size:13px;color:var(--s);margin-bottom:2px}
+.gh{font-size:14px;font-weight:700;color:var(--t);margin:32px 0 0}
 .pb{margin-top:20px;font-size:14px;font-weight:600;color:var(--s);padding:6px 0;display:inline-flex;align-items:center;gap:4px}
 .lb{font-size:13px;color:var(--s);margin:22px 0 4px}
 .opt{display:flex;justify-content:space-between;width:100%;text-align:left;padding:12px 0;font-size:16px;font-weight:600}
@@ -93,8 +95,8 @@ h2>span:first-child{display:flex;flex-wrap:wrap;gap:0 14px}h2 .so+.so{margin-lef
 .base{display:flex;align-items:center;gap:12px;background:var(--l);border-radius:14px;padding:16px;margin-top:16px}
 .base .n{flex:1}.base .n div{font-size:16px;font-weight:600}.base small{display:block;font-size:13px;color:var(--s);margin-top:3px}
 .base .v{text-align:right;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
-.bx{font-size:12px;color:var(--s);margin:8px 2px 12px}
-.sec{display:flex;align-items:center;gap:4px;width:100%;font-size:15px;font-weight:600;color:var(--s);margin:36px 0 4px;padding:4px 0}
+.bx{font-size:13px;color:var(--s);margin:12px 0 0}
+.sec{display:flex;align-items:center;gap:4px;width:100%;font-size:14px;font-weight:700;color:var(--t);margin:32px 0 0;padding:4px 0}
 .sec svg{transition:transform .2s}.sec.o svg{transform:rotate(180deg)}
 .row .v small.lo{color:var(--s)}
 .fi{display:flex;align-items:center;gap:6px;color:var(--s)}.fi input{width:64px!important;text-align:right;padding:4px 0!important;font-size:16px!important}
@@ -102,11 +104,13 @@ h2>span:first-child{display:flex;flex-wrap:wrap;gap:0 14px}h2 .so+.so{margin-lef
 </head>
 <body>
 <main>
+  <div class="cap">¥1 결제하면 실제로</div>
   <div class="rate"><b id="rv">—</b><span id="ru">원</span>
     <span class="top"><button class="rf" id="th" aria-label="테마"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button class="rf" id="rf" aria-label="새로고침"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg></button></span>
   </div>
   <div class="cmp" id="cmp" hidden></div>
-  <div class="pr"><div class="seg" id="cur"><button data-c="cny">CNY</button><button data-c="twd">TWD</button><button data-c="hkd">HKD</button><button data-c="usd">USD</button></div><button class="pb" id="pay"></button></div>
+  <div class="cap" style="margin-top:32px">결제 통화</div>
+  <div class="pr"><div class="seg" id="cur"><button data-c="cny">위안</button><button data-c="twd">대만달러</button><button data-c="hkd">홍콩달러</button><button data-c="usd">미국달러</button></div><button class="pb" id="pay"></button></div>
 
   <div class="seg md" id="mode"><button data-m="g">가챠 재화만</button><button data-m="a">이성 가치 포함</button></div>
   <div id="list"></div>
@@ -179,7 +183,7 @@ function krw(p){const r=st.rate;if(!r)return NaN;const f=FX[st.cur],c=st.pay;let
   if(f&&c.pp==='p')v*=1.013;
   return v*(1+feeP()/100)}
 const cost=p=>{const v=krw(p);return isNaN(v)?p:v};
-function sub(p){const f=FX[st.cur];return f?f[1]+amt(p).toLocaleString(undefined,{minimumFractionDigits:f[3],maximumFractionDigits:f[3]})+' · ¥'+p:'¥'+p}
+function sub(p){const f=FX[st.cur];return f?f[1]+amt(p).toLocaleString(undefined,{minimumFractionDigits:f[3],maximumFractionDigits:f[3]}):'¥'+p}
 function effN(items,p,m){return value(items,m)/cost(p)/(value(TRUCK[1],m)/cost(TRUCK[0]))*100}
 
 const OPEN=new Set();
@@ -200,23 +204,22 @@ function render(){
   const r=st.rate;
   const ef=r?krw(648)/648:0;
   $('#rv').textContent=r?ef.toFixed(2):'—';
-  $('#ru').textContent='원 / ¥';
+  $('#ru').textContent='원';
   $('#cmp').hidden=!r;
-  if(r){const d=(ef/r.KRW-1)*100;$('#cmp').innerHTML=`시장 ${r.KRW.toFixed(2)} <b class="${d<-.05?'dn':d>.05?'up':''}">${d<0?'−':'+'}${Math.abs(d).toFixed(1)}%</b>`}
+  if(r){const d=(ef/r.KRW-1)*100,a=Math.abs(d).toFixed(1);$('#cmp').innerHTML=`은행 환율 ${r.KRW.toFixed(2)}원보다 <b class="${d<-.05?'dn':d>.05?'up':''}">${Math.abs(d)<.05?'차이 없음':a+'% '+(d<0?'싸요':'비싸요')}</b>${ali3(648)?'<br><small>¥200 넘으면 알리 수수료 3%</small>':''}`}
   {const c=st.pay,fp=feeP();$('#pay').innerHTML=(fp?'카드 수수료 '+fp+'%':'카드 수수료 없음')+(c.u?' · 유니온페이':'')+(FX[st.cur]&&c.pp==='p'?' · 페이팔 환전':'')+'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>'}
   document.querySelectorAll('#cur button').forEach(b=>b.classList.toggle('on',b.dataset.c===st.cur));
   document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===st.mode));
   const m=st.mode,L=[];const si=`<img class="si" src="${ICON('至纯源石')}" alt="">`;
   TIERS.forEach(([p,n,f])=>L.push({x:'f'+p,g:'n',p,items:{'至纯源石':f},nm:`${si}순오리지늄 ${f}<span class="tag">첫 구매</span>`,s:sub(p)}));
   let c8=0;packs().forEach(k=>{const m8=CHIP8.test(k.name);if(m8&&c8++)return;const t=TAG[k.type],e=k.end&&k.end<4e12?' · ~'+new Date(k.end).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}).replace(/\s/g,'').replace(/\.$/,''):'';
-    const g=k.type==='return'||/^归航/.test(k.name)?'r':k.type==='newbie'?'n':'m';
-    L.push({x:k.id,id:k.id,g,p:k.price,items:k.items,cn:m8?'芯片礼包':k.name,nm:(m8?'직군 칩 패키지':pn(k.name))+(t&&g==='m'?`<span class="tag">${t}</span>`:''),s:sub(k.price)+e,ch:chips(k.items),d:m8?'8개 직군 각각 판매':NOTE[k.name]})});
+    const g=k.type==='return'||/^归航/.test(k.name)?'r':k.type==='newbie'?'n':k.type==='activity'?'a':k.type==='monthly'?'mo':k.type==='weekly'?'w':'p';
+    L.push({x:k.id,id:k.id,g,p:k.price,items:k.items,cn:m8?'芯片礼包':k.name,nm:(m8?'직군 칩 패키지':pn(k.name)),s:sub(k.price)+e,ch:chips(k.items),d:m8?'8개 직군 각각 판매':NOTE[k.name]})});
   const V=L.filter(x=>value(x.items,m)>0);V.forEach(x=>x.e=effN(x.items,x.p,m));V.sort((a,b)=>b.e-a.e||a.p-b.p);
   const one=x=>row(x.nm,(x.cn?x.cn+' · ':'')+x.s+(unit(x,m)?' · '+unit(x,m):''),x.p,x.e,`data-x="${x.x}"`,x.ch||'')+(OPEN.has(x.x)?detail(x):'');
-  const tc=cost(TRUCK[0]),tu=unit({p:TRUCK[0],items:TRUCK[1]},m);
-  let h=`<div class="base"><div class="n"><div>${si}깡트럭 · 순오리지늄 185</div><small>${sub(648)}</small></div><div class="v">${isNaN(krw(648))?'—':fmt(tc)+'원'}<small>${tu}</small></div></div>
-  <div class="bx">효율 = 깡트럭 대비</div>`;
-  h+=V.filter(x=>x.g==='m').map(one).join('');
+  const tu=unit({p:TRUCK[0],items:TRUCK[1]},m);
+  let h=`<div class="bx">효율 100% = 깡트럭 (¥648 → 오리지늄 185개, ${tu})</div>`;
+  [['a','기간 한정'],['mo','월간'],['w','주간'],['p','상시']].forEach(([g,t])=>{const A=V.filter(x=>x.g===g);if(A.length)h+=`<div class="gh">${t}</div>`+A.map(one).join('')});
   [['n','1회 한정'],['r','복귀 유저']].forEach(([g,t])=>{const A=V.filter(x=>x.g===g);if(!A.length)return;const o=st.sec.includes(g);
     h+=`<button class="sec${o?' o':''}" data-s="${g}">${t} ${A.length}${CHEV}</button>`+(o?A.map(one).join(''):'')});
   $('#list').innerHTML=h;
