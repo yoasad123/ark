@@ -45,7 +45,7 @@ h2 .seg button{padding:5px 10px;font-size:13px}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--t);color:#fff;font-size:14px;padding:10px 16px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
 .drop{position:fixed;inset:0;background:rgba(49,130,246,.08);border:2px dashed var(--a);pointer-events:none}
-.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
+.sheetbg{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--b);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:28px 24px calc(24px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto}
 @media(min-width:600px){.sheetbg{align-items:center}.sheet{border-radius:20px}}
 .sheet input{font:inherit;border:0;border-bottom:1px solid var(--g);padding:10px 0;width:100%;outline:none;font-size:17px;background:none;color:var(--t)}
@@ -78,6 +78,13 @@ h2>span:first-child{display:flex;flex-wrap:wrap;gap:0 14px}h2 .so+.so{margin-lef
 .ds{font-size:13px;color:var(--s);margin-top:10px;line-height:1.7;font-variant-numeric:tabular-nums}
 .ed{color:var(--a);font-weight:600;font-size:14px;margin-top:8px}
 .add{color:var(--a);font-weight:600;padding:14px 0;font-size:15px}
+.pr{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap}
+.pb{margin-top:20px;font-size:14px;font-weight:600;color:var(--s);padding:6px 0;display:inline-flex;align-items:center;gap:4px}
+.lb{font-size:13px;color:var(--s);margin:22px 0 4px}
+.opt{display:flex;justify-content:space-between;width:100%;text-align:left;padding:12px 0;font-size:16px;font-weight:600}
+.opt.on{color:var(--a)}
+.sheet .seg{margin-top:4px}
+.fi{display:flex;align-items:center;gap:8px}.fi input{width:80px!important;text-align:right}
 </style>
 </head>
 <body>
@@ -86,7 +93,7 @@ h2>span:first-child{display:flex;flex-wrap:wrap;gap:0 14px}h2 .so+.so{margin-lef
     <span class="top"><button class="rf" id="th" aria-label="테마"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button class="rf" id="rf" aria-label="새로고침"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg></button></span>
   </div>
   <div class="cmp" id="cmp" hidden></div>
-  <div class="seg" id="cur"><button data-c="cny">CNY</button><button data-c="twd">TWD</button><button data-c="hkd">HKD</button><button data-c="usd">USD</button></div>
+  <div class="pr"><div class="seg" id="cur"><button data-c="cny">CNY</button><button data-c="twd">TWD</button><button data-c="hkd">HKD</button><button data-c="usd">USD</button></div><button class="pb" id="pay"></button></div>
 
   <div class="seg cat" id="cat"><button data-k="all">전체</button><button data-k="o">오리지늄</button><button data-k="f">첫 구매</button><button data-k="p">패키지</button><button data-k="h">지난</button></div>
   <h2><span><button class="so" id="sort"></button><button class="so" id="ref"></button><button class="so" id="acc"></button></span><span class="seg" id="mode"><button data-m="g">뽑기</button><button data-m="a">가치</button></span></h2>
@@ -128,9 +135,9 @@ const GRP=n=>PULL[n]!=null?'가챠':n==='龙门币'?'용문폐':/作战记录/.t
 let st={
   rate:ld('rate',null), cur:ld('cur','cny'), mode:ld('mode','g'),
   cat:ld('cat','all'), sort:ld('sort','e'), ref:ld('ref','t'), acc:ld('acc','d'),
-  custom:ld('custom',[]), ov:ld('ov',{}), hide:ld('hide',[])
+  custom:ld('custom',[]), ov:ld('ov',{}), hide:ld('hide',[]), pay:ld('pay',{card:'tm',pp:'c',fee:1.3,tx:1})
 };
-const save=()=>{['cur','mode','cat','sort','ref','acc','custom','ov','hide'].forEach(k=>sv(k,st[k]))};
+const save=()=>{['pay','cur','mode','cat','sort','ref','acc','custom','ov','hide'].forEach(k=>sv(k,st[k]))};
 function packs(){return BASEP.filter(d=>!st.hide.includes('y'+d[0])).map(d=>({id:'y'+d[0],name:d[1],price:d[2],items:{...d[5]},type:d[3],end:d[4],...(st.ov['y'+d[0]]||{})})).concat(st.custom)}
 const findP=id=>packs().find(x=>x.id===id);
 function setP(id,q){if(id[0]==='y')st.ov[id]={...st.ov[id],...q};else Object.assign(st.custom.find(x=>x.id===id)||{},q)}
@@ -142,9 +149,16 @@ function ivOf(n){const a=accOf(),v=IV[n]||0;if(n==='龙门币')return .0036*a[2]
 function value(items,m){let v=0;for(const[k,c]of Object.entries(items)){v+=m==='g'?(PULL[k]||0)*c:ivOf(k)*c/135}return v}
 const FX={twd:[p=>Math.ceil(p*4.61-1e-9),'NT$','TWD',0],hkd:[p=>Math.round(p*115)/100,'HK$','HKD',2],usd:[p=>Math.round(p*15)/100,'US$','USD',2]};
 function amt(p){return FX[st.cur]?FX[st.cur][0](p):p}
-function krw(p){if(!st.rate)return NaN;const f=FX[st.cur];return f?amt(p)*st.rate.KRW/st.rate[f[2]]:p*st.rate.KRW}
+const CARDS=[['tm','트래블로그'],['tu','트래블로그 유니온페이'],['g','일반 카드'],['gu','일반 유니온페이']];
+const UP_END=Date.parse('2027-01-01T00:00:00+08:00');
+function payOf(){const c=st.pay.card,t=c[0]==='t';return{t,u:c.endsWith('u'),sp:t?0:1,fee:t?0:+st.pay.fee||0,tx:t||!st.pay.tx?0:.5}}
+function krw(p){const r=st.rate;if(!r)return NaN;const f=FX[st.cur],c=payOf();let v=f?amt(p)*r.KRW/r[f[2]]:p*r.KRW;
+  if(!f&&p>200&&!(c.u&&Date.now()<UP_END))v*=1.03;
+  if(f&&st.pay.pp==='p')v*=1.013;
+  return v*(1+c.sp/100)*(1+c.fee/100)+c.tx*r.KRW/r.USD}
+const cost=p=>{const v=krw(p);return isNaN(v)?p:v};
 function sub(p){const f=FX[st.cur];return f?f[1]+amt(p).toLocaleString(undefined,{minimumFractionDigits:f[3],maximumFractionDigits:f[3]})+' · ¥'+p:'¥'+p}
-function effN(items,p,m){const r=refOf();return value(items,m)/p/(value(r[3],m)/r[2])*100}
+function effN(items,p,m){const r=refOf();return value(items,m)/cost(p)/(value(r[3],m)/cost(r[2]))*100}
 function eff(items,p,m){const v=effN(items,p,m);return v?Math.round(v)+'%':''}
 
 const OPEN=new Set();
@@ -160,11 +174,12 @@ function row(n,s,p,e,extra='',ch=''){return`<div class="row" ${extra}><div class
 
 function render(){
   const r=st.rate;
-  const fx=r&&FX[st.cur]&&r[FX[st.cur][2]];const ef=fx?krw(648)/648:r?.KRW;
+  const ef=r?krw(648)/648:0;
   $('#rv').textContent=r?ef.toFixed(2):'—';
   $('#ru').textContent='원 / ¥';
-  $('#cmp').hidden=!fx;
-  if(fx){const d=(ef/r.KRW-1)*100;$('#cmp').innerHTML=`위안 결제 ${r.KRW.toFixed(2)} <b class="${d<0?'dn':'up'}">${d<0?'−':'+'}${Math.abs(d).toFixed(1)}%</b>`}
+  $('#cmp').hidden=!r;
+  if(r){const d=(ef/r.KRW-1)*100;$('#cmp').innerHTML=`시장 ${r.KRW.toFixed(2)} <b class="${d<-.05?'dn':d>.05?'up':''}">${d<0?'−':'+'}${Math.abs(d).toFixed(1)}%</b>`}
+  $('#pay').innerHTML=CARDS.find(c=>c[0]===st.pay.card)[1]+(FX[st.cur]&&st.pay.pp==='p'?' · 페이팔 환전':'')+'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>';
   document.querySelectorAll('#cur button').forEach(b=>b.classList.toggle('on',b.dataset.c===st.cur));
   document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===st.mode));
   document.querySelectorAll('#cat button').forEach(b=>b.classList.toggle('on',b.dataset.k===st.cat));
@@ -272,10 +287,20 @@ function openSheet(id){
   };
 }
 function closeSheet(){$('#sbg').hidden=true}
+function openPay(){const P=st.pay,g=P.card[0]==='g',sg=(k,o)=>`<div class="seg">${o.map(([v,t])=>`<button data-${k}="${v}" class="${P[k]==v?'on':''}">${t}</button>`).join('')}</div>`;
+  $('#sheet').innerHTML=`<div class="nm">결제</div><div class="lb">카드</div>${CARDS.map(([v,t])=>`<button class="opt${P.card===v?' on':''}" data-card="${v}">${t}${v.endsWith('u')&&Date.now()<UP_END?'<small style="color:var(--s);font-weight:400;font-size:13px">알리 3% 면제 ~12/31</small>':''}</button>`).join('')}
+  ${g?`<div class="lb">해외결제 수수료</div><div class="fi"><input id="pfee" inputmode="decimal" value="${P.fee}">%</div><div class="lb">건당 US$0.5</div>${sg('tx',[[1,'있음'],[0,'없음']])}`:''}
+  <div class="lb">페이팔 환전</div>${sg('pp',[['c','카드사'],['p','페이팔']])}<div class="sb"><button class="p" id="pok">확인</button></div>`;
+  $('#sbg').hidden=false;
+  $('#sheet').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='pok')return closeSheet();
+    const d=b.dataset;if(d.card)P.card=d.card;else if(d.tx!=null)P.tx=+d.tx;else if(d.pp)P.pp=d.pp;else return;save();render();openPay()};
+  const fi=$('#pfee');if(fi)fi.oninput=()=>{P.fee=+fi.value.replace(',','.')||0;save();render()};
+}
 $('#sbg').onclick=e=>{if(e.target.id==='sbg')closeSheet()};
 
 /* ---------- events ---------- */
 $('#rf').onclick=fetchRate;
+$('#pay').onclick=openPay;
 const setTheme=d=>{document.documentElement.classList.toggle('dark',d)};
 setTheme(ld('dark',matchMedia('(prefers-color-scheme: dark)').matches));
 $('#th').onclick=()=>{const d=!document.documentElement.classList.contains('dark');setTheme(d);sv('dark',d)};
