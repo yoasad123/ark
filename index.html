@@ -29,7 +29,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 h2{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:600;color:var(--s);margin:56px 0 8px}
 h2 .seg{margin:0 0 0 auto}
 h2 .seg button{padding:5px 10px;font-size:13px}
-.row{display:flex;align-items:center;padding:16px 0;gap:12px;cursor:pointer;border-radius:12px;transition:background .15s}
+.row{display:flex;align-items:center;padding:12px 0;gap:12px;cursor:pointer;border-radius:12px;transition:background .15s}
 .row:active{background:var(--l)}
 .row .n{flex:1;min-width:0}
 .row .n div{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -83,7 +83,7 @@ h2>span:first-child{display:flex;flex-wrap:wrap;gap:0 14px}h2 .so+.so{margin-lef
 .add{color:var(--a);font-weight:600;padding:14px 0;font-size:15px}
 .pr{display:flex;flex-direction:column;align-items:flex-start}.pr #cur{display:flex;width:100%;margin-top:6px}.pr #cur button{flex:1;padding:7px 4px}.pr .pb{margin-top:10px}
 .cap{font-size:13px;color:var(--s);margin-bottom:2px}
-.gh{font-size:14px;font-weight:700;color:var(--t);margin:32px 0 0}
+.gh{font-size:14px;font-weight:700;color:var(--t);margin:24px 0 0}
 .pb{margin-top:20px;font-size:14px;font-weight:600;color:var(--s);padding:6px 0;display:inline-flex;align-items:center;gap:4px}
 .lb{font-size:13px;color:var(--s);margin:22px 0 4px}
 .opt{display:flex;justify-content:space-between;width:100%;text-align:left;padding:12px 0;font-size:16px;font-weight:600}
@@ -113,10 +113,11 @@ h2>span:first-child{display:flex;flex-wrap:wrap;gap:0 14px}h2 .so+.so{margin-lef
 .ph{display:flex;align-items:center;justify-content:space-between;margin-top:48px}.ph h2{margin:0;font-size:20px;font-weight:700;color:var(--t)}.ph .seg{margin:0}
 .row .v small.hi{color:var(--a);font-weight:600}
 .cs{display:flex;width:100%;margin-top:6px}.cs button{flex:1;padding:8px 4px;line-height:1.2}.cs button b{display:block;font-size:15px}.cs button small{display:block;font-size:11px;font-weight:500;margin-top:1px}
-.crl{font-size:15px;color:var(--s);margin-top:12px;font-variant-numeric:tabular-nums}.crl b{color:var(--t);font-size:17px;font-weight:700}.crl .lo{color:var(--a);font-weight:600}.crl .up{color:#f04452;font-weight:600}.crl small{font-size:13px}
+.crl{font-size:15px;color:var(--s);margin-top:12px;font-variant-numeric:tabular-nums}.crl b{color:var(--t);font-size:17px;font-weight:700}.crl .lo{color:var(--t);font-weight:600}.crl .up{color:#f04452;font-weight:600}.crl small{font-size:13px}
 #pay u{color:var(--a);text-decoration:none;font-weight:600}
 .bx .hi{color:var(--a);font-weight:600}
 .cb{margin-top:8px;padding:8px 16px;border-radius:10px;background:var(--l);font-weight:600;font-size:14px}
+.row .cv{color:var(--g);vertical-align:-2px;margin-left:4px}.row .v small b{font-weight:600;color:var(--s)}.row .v small b.hi{color:var(--a)}
 </style>
 </head>
 <body>
@@ -203,8 +204,8 @@ const OPEN=new Set();
 function detail(x){let h=x.d?`<div class="ds" style="margin:0 0 6px">${x.d}</div>`:'';
   for(const[n,c]of Object.entries(x.items))h+=`<div class="dl"><span>${ICO[n]?`<img src="${ICON(n)}" alt="">`:''}${kn(n)}</span><span>${cnt(c)}</span></div>`;
   return`<div class="det">${h}${x.id&&x.id[0]!=='y'?`<button class="ed" data-e="${x.id}">수정</button>`:''}</div>`}
-function row(n,s,p,e,extra='',ch='',u=0){return`<div class="row" ${extra}><div class="n"><div>${n}</div><small>${s}</small>${ch?`<div class="ic">${ch}</div>`:''}</div><div class="v">${isNaN(krw(p))?'—':fmt(krw(p))+'원'}<small class="${e>=100.5?'hi':''}">${u&&isFinite(u)?(st.mode==='g'?'1뽑 ':'오리지늄 1개 ')+fmt(u)+'원':st.mode==='g'?'뽑기 재화 없음':''}</small></div></div>`}
-const uP=(items,p,m)=>cost(p)/value(items,m);
+function row(n,s,p,e,extra='',ch='',u=0){const d=e?100/e*100-100:0;return`<div class="row" ${extra}><div class="n"><div>${n}<svg class="cv" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></div><small>${s}</small>${ch?`<div class="ic">${ch}</div>`:''}</div><div class="v">${isNaN(krw(p))?'—':fmt(krw(p))+'원'}<small>${u&&isFinite(u)?`${st.mode==='a'?'1뽑 환산':'1뽑'} ${fmt(u)}원 <b class="${d<-.5?'hi':''}">${Math.round(Math.abs(d))?(d<0?'−':'+')+Math.round(Math.abs(d)):'0'}%</b>`:'뽑기 재화 없음'}</small></div></div>`}
+const uP=(items,p,m)=>cost(p)/(m==='g'?value(items,'g'):value(items,'a')*.3);
 const CHEV='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>';
 
 function render(){
@@ -212,7 +213,7 @@ function render(){
   const CU=[['cny','위안'],['twd','대만달러'],['hkd','홍콩달러'],['usd','미국달러']].map(c=>[...c,r?krw(648,c[0])/648:0]);
   const lo=Math.min(...CU.map(c=>c[2])),best=CU.find(c=>c[2]<=lo+1e-9),me=CU.find(c=>c[0]===st.cur);
   $('#cur').innerHTML=CU.map(([c,n])=>`<button class="${c===st.cur?'on':''}" data-c="${c}"><b>${c.toUpperCase()}</b><small>${n}</small></button>`).join('');
-  $('#crl').innerHTML=r?`¥1 = <b>${me[2].toFixed(2)}원</b> · ${me===best?'<span class="lo">4개 중 가장 쌈</span>':`<span class="up">${best[0].toUpperCase()}보다 ${((me[2]/lo-1)*100).toFixed(1)}% 비쌈</span>`}${st.cur==='cny'&&ali3(648,'cny')?`<br><small>¥200 이하 결제는 ${(krw(100,'cny')/100).toFixed(2)}원 (알리 3% 없음)</small>`:''}`:'';
+  $('#crl').innerHTML=r?`${st.cur.toUpperCase()}로 결제하면 ¥1 = <b>${me[2].toFixed(2)}원</b> · ${me===best?'<span class="lo">4개 중 가장 쌈</span>':`<span class="up">${best[0].toUpperCase()}보다 ${((me[2]/lo-1)*100).toFixed(1)}% 비쌈</span>`}${st.cur==='cny'&&ali3(648,'cny')?`<br><small>알리페이는 ¥200 넘게 결제하면 3%를 더 받아요 (¥200 이하는 ${(krw(100,'cny')/100).toFixed(2)}원)</small>`:''}`:'';
   {const fp=feeP(),t=r&&r.t?new Date(r.t):null;$('#pay').innerHTML=(t?`환율 ${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')} · `:'')+'카드 수수료 '+fp+'%'+(st.pay.pp==='p'&&FX[st.cur]?' · 페이팔 환전':'')+' · <u>결제 설정</u>'}
   document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===st.mode));
   const m=st.mode,L=[];const si=`<img class="si" src="${ICON('至纯源石')}" alt="">`;
@@ -223,7 +224,7 @@ function render(){
   const V=L.filter(x=>value(x.items,'a')>0||value(x.items,'g')>0);V.forEach(x=>x.e=effN(x.items,x.p,m)||0);V.sort((a,b)=>b.e-a.e||a.p-b.p);
   const one=x=>row(x.nm,(x.cn?x.cn+' · ':'')+x.s,x.p,x.e,`data-x="${x.x}"`,x.ch||'',uP(x.items,x.p,m))+(OPEN.has(x.x)?detail(x):'');
   const mh=BASEP.find(d=>d[1]==='每月寻访组合包');
-  const U=m==='g'?'1뽑':'오리지늄 1개';let h=`<div class="bx"><span class="hi">파란 숫자</span> = ¥648 오리지늄(${U} ${fmt(uP(TRUCK[1],648,m))}원)보다 싼 것</div>`;
+  let h=`<div class="bx">%는 ¥648 오리지늄(1뽑 ${fmt(uP(TRUCK[1],648,m))}원)보다 얼마나 싼지${m==='a'?' · 재료는 이성으로 환산':''}</div>`;
   [['a','기간 한정'],['mo','월간'],['w','주간'],['p','상시']].forEach(([g,t])=>{const A=V.filter(x=>x.g===g);if(A.length)h+=`<div class="gh">${t}</div>`+A.map(one).join('')});
   [['n','계정당 1회 패키지'],['r','복귀 유저 패키지']].forEach(([g,t])=>{const A=V.filter(x=>x.g===g);if(!A.length)return;const o=st.sec.includes(g);
     h+=`<button class="sec${o?' o':''}" data-s="${g}">${t} ${A.length}개${CHEV}</button>`+(o?A.map(one).join(''):'')});
@@ -238,11 +239,11 @@ const FZ=d=>J(`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${d}/v1/cu
 const FR=d=>J(`https://api.frankfurter.dev/v1/${d}?base=USD&symbols=KRW,CNY,HKD`).then(j=>j&&j.rates);
 const ER=()=>J('https://open.er-api.com/v6/latest/USD').then(j=>j&&j.rates);
 function usdMed(L){L=L.filter(Boolean);const o={};for(const k of['KRW','CNY','TWD','HKD'])o[k]=med(L.map(x=>x[k]));return o.KRW&&o.CNY?o:null}
-async function fetchRate(){
+async function fetchRate(u){
   $('#rf').classList.add('spin');
   const o=usdMed(await Promise.all([ER(),FZ('latest'),FR('latest')]));
   if(o){st.rate={KRW:o.KRW/o.CNY,TWD:o.TWD/o.CNY,HKD:o.HKD/o.CNY,USD:1/o.CNY,t:Date.now()};sv('rate',st.rate)}
-  $('#rf').classList.remove('spin');render();
+  $('#rf').classList.remove('spin');render();if(u)toast(o?'환율을 새로 받았어요':'환율을 못 받았어요');
 }
 
 /* ---------- OCR ---------- */
@@ -331,9 +332,9 @@ function openPay(){const P=st.pay,up=Date.now()<UP_END,sg=(k,o,cur)=>`<div class
   <div class="fi" style="margin:4px 0"><input id="pfee" inputmode="decimal" value="${P.fee||0}">%</div>
   <div class="ds">트래블 카드 0% · 일반 카드 약 2%</div>
   <div class="lb">결제 내역으로 수수료 알아내기</div>${sg('cc',[['cny','CNY'],['twd','TWD'],['hkd','HKD'],['usd','USD']],CALC.c)}
-  <div class="dl"><span>상품 가격</span><span class="fi">¥<input id="ca" inputmode="decimal" value="${CALC.a}" placeholder="6"></span></div>
+  <div class="dl"><span>게임 속 가격</span><span class="fi">¥<input id="ca" inputmode="decimal" value="${CALC.a}"></span></div>
   ${fa?`<div class="ds" style="text-align:right;margin:0">= ${fa[1]}${fa[0](ca).toLocaleString(undefined,{maximumFractionDigits:2})}</div>`:''}
-  <div class="dl"><span>청구된 원화</span><span class="fi"><input id="ck" inputmode="numeric" value="${CALC.k}" placeholder="1118">원</span></div>
+  <div class="dl"><span>청구된 원화</span><span class="fi"><input id="ck" inputmode="numeric" value="${CALC.k}">원</span></div>
   <div class="dl"><span>결제한 날</span><span class="fi"><input id="cd" type="date" value="${CALC.d}" style="width:140px!important"></span></div>
   <div class="ds" id="cr">${CALC.r}</div>
   <button class="cb" id="calc">계산</button>
@@ -360,7 +361,7 @@ async function calcFee(){let y=+String(CALC.a).replace(/,/g,''),k=+String(CALC.k
   const raw=(x-1)*100,p=Math.abs(raw)<.15?0:+raw.toFixed(1);
   if(p>=0){st.pay.fee=p;save();render()}
   CALC.r=p<0?'시장보다 싸게 나와요 · 금액·날짜 확인':`시장 ${m.toFixed(2)} → 실제 ${(k/a).toFixed(2)}${a3?' (알리 3% 제외)':''} · <b style="color:var(--t)">수수료 ${p}%</b>`;openPay()}
-$('#rf').onclick=fetchRate;
+$('#rf').onclick=()=>fetchRate(1);
 $('#pay').onclick=openPay;
 const setTheme=d=>{document.documentElement.classList.toggle('dark',d)};
 setTheme(ld('dark',matchMedia('(prefers-color-scheme: dark)').matches));
