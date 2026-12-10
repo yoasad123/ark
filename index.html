@@ -21,6 +21,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .rf:hover{background:var(--l)}
 .rf.spin svg{animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
+.cmp{font-size:15px;color:var(--s);margin-top:4px;font-variant-numeric:tabular-nums}
+.cmp b{font-weight:600;margin-left:4px}.cmp .dn{color:var(--a)}.cmp .up{color:#f04452}
 .seg{display:inline-flex;background:var(--l);border-radius:10px;padding:3px;margin-top:20px}
 .seg button{padding:7px 14px;border-radius:8px;font-size:14px;font-weight:600;color:var(--s)}
 .seg button.on{background:var(--b);color:var(--t);box-shadow:0 1px 3px rgba(0,0,0,.08)}
@@ -70,6 +72,7 @@ h2 .seg button{padding:5px 10px;font-size:13px}
   <div class="rate"><b id="rv">—</b><span id="ru">원</span>
     <span class="top"><button class="rf" id="th" aria-label="테마"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button class="rf" id="rf" aria-label="새로고침"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg></button></span>
   </div>
+  <div class="cmp" id="cmp" hidden></div>
   <div class="seg" id="cur"><button data-c="cny">CNY</button><button data-c="twd">TWD</button></div>
 
   <h2>오리지늄</h2>
@@ -117,15 +120,18 @@ const save=()=>{['cur','mode','dbl','twd'].forEach(k=>sv(k,st[k]));sv('packs2',s
 function value(items,m){let v=0;for(const[k,c]of Object.entries(items)){v+=m==='g'?(PULL[k]||0)*c:(IV[k]||0)*c/135}return v}
 function twdOf(p){if(st.twd[p])return st.twd[p];const ks=Object.keys(st.twd).map(Number);const r=ks.reduce((a,k)=>a+st.twd[k]/k,0)/ks.length;return Math.round(p*r)}
 function krw(p){if(!st.rate)return NaN;return st.cur==='twd'?twdOf(p)*st.rate.KRW/st.rate.TWD:p*st.rate.KRW}
-function sub(p){return st.cur==='twd'?'NT$'+twdOf(p).toLocaleString():'¥'+p}
+function sub(p){return st.cur==='twd'?'NT$'+twdOf(p).toLocaleString()+' · ¥'+p:'¥'+p}
 function eff(items,p,m){const v=value(items,m);if(!v)return'';return Math.round(v/p/(1/BASE[m])*100)+'%'}
 
 function row(n,s,p,e,extra='',ch=''){return`<div class="row" ${extra}><div class="n"><div>${n}</div><small>${s}</small>${ch?`<div class="ic">${ch}</div>`:''}</div><div class="v">${isNaN(krw(p))?'—':fmt(krw(p))+'원'}<small class="${parseInt(e)>100?'hi':''}">${e}</small></div></div>`}
 
 function render(){
   const r=st.rate;
-  $('#rv').textContent=r?(st.cur==='twd'?(r.KRW/r.TWD).toFixed(2):r.KRW.toFixed(2)):'—';
-  $('#ru').textContent=st.cur==='twd'?'원 / NT$':'원 / ¥';
+  const ef=r&&st.cur==='twd'?twdOf(648)*r.KRW/r.TWD/648:r?.KRW;
+  $('#rv').textContent=r?ef.toFixed(2):'—';
+  $('#ru').textContent='원 / ¥';
+  $('#cmp').hidden=!(r&&st.cur==='twd');
+  if(r&&st.cur==='twd'){const d=(ef/r.KRW-1)*100;$('#cmp').innerHTML=`위안 결제 ${r.KRW.toFixed(2)} <b class="${d<0?'dn':'up'}">${d<0?'−':'+'}${Math.abs(d).toFixed(1)}%</b>`}
   document.querySelectorAll('#cur button').forEach(b=>b.classList.toggle('on',b.dataset.c===st.cur));
   document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===st.mode));
   $('#stones').innerHTML=TIERS.map(([p,n,f])=>{const d=st.dbl[p],s=d?f:n;
