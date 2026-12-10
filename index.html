@@ -64,7 +64,7 @@ h2 .seg button{padding:5px 10px;font-size:13px}
 .ic i.t{font-size:12px}
 .si{width:22px;height:22px;object-fit:contain;vertical-align:-4px;margin-right:6px}
 .top{display:flex;gap:4px;margin-left:auto;align-self:center}
-.cat{display:flex;margin-top:48px}.cat button{flex:1;padding:7px 4px;white-space:nowrap}
+.cat{display:flex;margin-top:28px}.cat button{flex:1;padding:7px 4px;white-space:nowrap}
 h2 .so+.so{margin-left:14px}
 h2 .so{font-size:15px;font-weight:600;color:var(--s);padding:6px 0}
 h2{margin-top:20px;flex-wrap:wrap;gap:4px 12px}
@@ -95,8 +95,8 @@ h2>span:first-child{display:flex;flex-wrap:wrap;gap:0 14px}h2 .so+.so{margin-lef
   <div class="cmp" id="cmp" hidden></div>
   <div class="pr"><div class="seg" id="cur"><button data-c="cny">CNY</button><button data-c="twd">TWD</button><button data-c="hkd">HKD</button><button data-c="usd">USD</button></div><button class="pb" id="pay"></button></div>
 
-  <div class="seg cat" id="cat"><button data-k="all">전체</button><button data-k="o">오리지늄</button><button data-k="f">첫 구매</button><button data-k="p">패키지</button><button data-k="h">지난</button></div>
-  <h2><span><button class="so" id="sort"></button><button class="so" id="ref"></button><button class="so" id="acc"></button></span><span class="seg" id="mode"><button data-m="g">뽑기</button><button data-m="a">가치</button></span></h2>
+  <div class="seg cat" id="cat"><button data-k="all">전체</button><button data-k="o">오리지늄</button><button data-k="p">패키지</button><button data-k="h">지난</button></div>
+  <h2><span><button class="so" id="acc"></button></span><span class="seg" id="mode"><button data-m="g">뽑기</button><button data-m="a">가치</button></span></h2>
   <div id="list"></div>
 </main>
 
@@ -129,15 +129,15 @@ function chips(items){return Object.entries(items).map(([n,c])=>ICO[n]?`<i title
 
 const PULL={'至纯源石':.3,'合成玉':1/600,'寻访凭证':1,'十连寻访凭证':10};
 const REFS=[['t','트럭',648,{'至纯源石':185}],['m','월간 헤드헌팅',168,{'至纯源石':42,'十连寻访凭证':1}],['f','첫 구매 트럭',648,{'至纯源石':260}]];
-const refOf=()=>REFS.find(r=>r[0]===st.ref)||REFS[0];
+const refOf=()=>REFS[0];
 const GRP=n=>PULL[n]!=null?'가챠':n==='龙门币'?'용문폐':/作战记录/.test(n)?'경험치':/技巧概要/.test(n)?'스킬 개론':/芯片|印刻仪/.test(n)?'칩':/特训|技巧集|邀请函|模组|数据增补/.test(n)?'육성권':n==='应急理智加强剂'?'이성':/时装|主题|名片/.test(n)?'꾸미기':'재료';
 
 let st={
   rate:ld('rate',null), cur:ld('cur','cny'), mode:ld('mode','g'),
-  cat:ld('cat','all'), sort:ld('sort','e'), ref:ld('ref','t'), acc:ld('acc','d'),
+  cat:ld('cat','all').replace('f','o'), sort:'e', acc:ld('acc','d'),
   custom:ld('custom',[]), ov:ld('ov',{}), hide:ld('hide',[]), pay:ld('pay2',null)
 };
-const save=()=>{sv('pay2',st.pay);['cur','mode','cat','sort','ref','acc','custom','ov','hide'].forEach(k=>sv(k,st[k]))};
+const save=()=>{sv('pay2',st.pay);['cur','mode','cat','acc','custom','ov','hide'].forEach(k=>sv(k,st[k]))};
 function packs(){return BASEP.filter(d=>!st.hide.includes('y'+d[0])).map(d=>({id:'y'+d[0],name:d[1],price:d[2],items:{...d[5]},type:d[3],end:d[4],...(st.ov['y'+d[0]]||{})})).concat(st.custom)}
 const findP=id=>packs().find(x=>x.id===id);
 function setP(id,q){if(id[0]==='y')st.ov[id]={...st.ov[id],...q};else Object.assign(st.custom.find(x=>x.id===id)||{},q)}
@@ -184,11 +184,10 @@ function render(){
   document.querySelectorAll('#cur button').forEach(b=>b.classList.toggle('on',b.dataset.c===st.cur));
   document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===st.mode));
   document.querySelectorAll('#cat button').forEach(b=>b.classList.toggle('on',b.dataset.k===st.cat));
-  $('#ref').textContent=refOf()[1]+' 100%';$('#acc').textContent=accOf()[1];$('#acc').hidden=st.mode!=='a';
-  $('#sort').innerHTML=SORTS.find(x=>x[0]===st.sort)[1]+'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-2px;margin-left:4px"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>';
+$('#acc').textContent=accOf()[1];$('#acc').hidden=st.mode!=='a';
   const L=[];const si=`<img class="si" src="${ICON('至纯源石')}" alt="">`;
   TIERS.forEach(([p,n,f],i)=>{L.push({x:'o'+p,k:'o',o:i,p,items:{'至纯源石':n},nm:`${si}순오리지늄 ${n}`,s:sub(p)});
-    L.push({x:'f'+p,k:'f',o:10+i,p,items:{'至纯源石':f},nm:`${si}순오리지늄 ${f}<span class="tag">2배</span>`,s:sub(p)})});
+    L.push({x:'f'+p,k:'o',o:10+i,p,items:{'至纯源石':f},nm:`${si}순오리지늄 ${f}<span class="tag">2배</span>`,s:sub(p)})});
   const ord={monthly:0,activity:1,lmd:2,chip:3,newbie:4,return:5};
   packs().forEach((k,i)=>{const t=TAG[k.type],e=k.end&&k.end<4e12?' · ~'+new Date(k.end).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}).replace(/\s/g,'').replace(/\.$/,''):'';
     L.push({x:k.id,id:k.id,k:'p',o:100+(ord[k.type]??6)*100+i,p:k.price,items:k.items,nm:pn(k.name)+(t?`<span class="tag">${t}</span>`:''),s:sub(k.price)+e,ch:chips(k.items)})});
@@ -311,8 +310,6 @@ $('#cur').onclick=e=>{const c=e.target.dataset.c;if(c){st.cur=c;save();render()}
 $('#mode').onclick=e=>{const m=e.target.dataset.m;if(m){st.mode=m;save();render()}};
 $('#cat').onclick=e=>{const k=e.target.dataset.k;if(k){st.cat=k;save();render()}};
 $('#acc').onclick=()=>{const i=ACC.findIndex(x=>x[0]===st.acc);st.acc=ACC[(i+1)%ACC.length][0];save();render()};
-$('#ref').onclick=()=>{const i=REFS.findIndex(x=>x[0]===st.ref);st.ref=REFS[(i+1)%REFS.length][0];save();render()};
-$('#sort').onclick=()=>{const i=SORTS.findIndex(x=>x[0]===st.sort);st.sort=SORTS[(i+1)%SORTS.length][0];save();render()};
 $('#list').onclick=e=>{const b=e.target.closest('[data-e]');if(b)return openSheet(b.dataset.e);const r=e.target.closest('[data-x]');if(r){const x=r.dataset.x;OPEN.has(x)?OPEN.delete(x):OPEN.add(x);render()}};
 $('#fab').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{if(e.target.files.length)scan([...e.target.files]);e.target.value=''};
