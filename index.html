@@ -160,6 +160,7 @@ h2>span:first-child{display:flex;flex-wrap:wrap;gap:0 14px}h2 .so+.so{margin-lef
 .ic .sm{flex-basis:100%;margin-top:6px;font-size:12px;color:var(--s);line-height:1.6}.ic .sm b{color:var(--t)}.ic .sm b.hi{color:var(--a)}.ic .sm .ed{color:var(--a);font-weight:600;font-size:12px;margin-left:4px}
 @media(max-width:420px){.ic .dg{grid-template-columns:1fr 1fr;gap:3px 10px}}
 .ic.fin{animation:fin .22s ease}@keyframes fin{from{opacity:0;transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){.ic.fin{animation:none}}
+.thg .v button{font:inherit;color:inherit;padding:6px 0;margin:-6px 0}.thg .v button.on{color:var(--t);font-weight:700}.thg .v button.on::after{content:'▾';margin-left:2px;font-size:10px}
 </style>
 </head>
 <body>
@@ -223,10 +224,10 @@ const GRP=n=>PULL[n]!=null?'가챠':n==='龙门币'?'용문폐':/作战记录/.t
 
 let st={
   rate:ld('rate',null), cur:ld('cur','twd'), mode:ld('mode','g'),
-  acc:'d', sec:ld('sec3',[]), tab:(location.hash.slice(1)||ld('tab','o')), ot:ld('ot','b'),
+  acc:'d', sec:ld('sec3',[]), tab:(location.hash.slice(1)||ld('tab','o')), ot:ld('ot','b'), so:ld('so','e'),
   custom:ld('custom',[]), ov:ld('ov',{}), hide:ld('hide',[]), pay:ld('pay4',null)
 };
-const save=()=>{sv('pay4',st.pay);['cur','mode','custom','ov','hide'].forEach(k=>sv(k,st[k]));sv('sec3',st.sec);sv('tab',st.tab);sv('ot',st.ot)};
+const save=()=>{sv('pay4',st.pay);['cur','mode','custom','ov','hide'].forEach(k=>sv(k,st[k]));sv('sec3',st.sec);sv('tab',st.tab);sv('ot',st.ot);sv('so',st.so)};
 const ADD={'新人组合包2023':{'资质凭证':30,'桃金娘的信物':1}};
 function packs(){const now=Date.now();return BASEP.filter(d=>!st.hide.includes('y'+d[0])&&!(d[3]==='lmd'&&d[4]>4e12)&&!(d[4]&&d[4]<now)).map(d=>({id:'y'+d[0],name:d[1],price:d[2],items:{...d[5],...(ADD[d[1]]||{})},type:d[3],end:d[4],...(st.ov['y'+d[0]]||{})})).concat(st.custom)}
 const findP=id=>packs().find(x=>x.id===id);
@@ -310,7 +311,7 @@ function render(){
     const g=k.id[0]!=='y'?'u':k.name==='月卡'?'mc':k.type==='return'||/^归航/.test(k.name)?'r':k.type==='newbie'?'n':k.type==='activity'||k.type==='chip'?'a':k.type==='monthly'?'mo':k.type==='weekly'?'w':'p';
     const d=m8?'':NOTE[k.name];
     L.push({x:k.id,id:k.id,name:k.name,g,p:k.price,items:k.items,cn:m8?'芯片礼包':pnR(k.name)!==k.name?esc(k.name):'',nm:(m8?'직군 칩 패키지':pn(k.name)),sp:sub(k.price)+a3m(k.price),e,ch:chips(k.items,m8),d,gen:m8})});
-  const V=L;PKM={};V.forEach(x=>{PKM[x.x]=x;const r=r0(x);x.r=isNaN(r)?-9:r});V.sort((a,b)=>b.r-a.r||a.p-b.p);
+  const V=L;PKM={};V.forEach(x=>{PKM[x.x]=x;const r=r0(x);x.r=isNaN(r)?-9:r});const so=st.so||'e';V.forEach(x=>x.pu=value(x.items,'g'));V.sort(so==='p'?(a,b)=>a.p-b.p||b.r-a.r:so==='n'?(a,b)=>b.pu-a.pu||b.r-a.r:(a,b)=>b.r-a.r||a.p-b.p);
   const ed=x=>x.id&&x.id[0]!=='y';
   const one=x=>row(x.nm,segs([x.cn,x.sp,x.e,x.d?`<span class="nt">${x.d}</span>`:'']),vcell(x,m),`data-x="${x.x}" tabindex="0" role="button" aria-expanded="${OPEN.has(x.x)}"`,(OPEN.has(x.x)&&r?chipsD(x):x.ch)||'',OPEN.has(x.x));
   const og=r?`<div class="seg ots">${[['b','일반'],['f','초회']].map(([k,t])=>`<button data-ot="${k}" class="${st.ot===k?'on':''}">${t}</button>`).join('')}</div><table class="og"><tr><th>상품</th><th>가격</th><th>뽑</th><th>1뽑</th></tr>${TIERS.map(([p,n,f])=>{const c=st.ot==='f'?f:n;return`<tr${p===648&&st.ot!=='f'?' class="tk"':''}><td><span class="oi"><img src="${ICON('至纯源石')}" width="${p>=328?26:p>=98?22:18}" height="${p>=328?26:p>=98?22:18}" alt="" onerror="this.remove()"></span><span class="ol">${p===648&&st.ot!=='f'?'<span class="tkl">1트럭 </span>':''}¥${p}${a3m(p)} · <b class="oc">${c}개</b></span></td><td>${fmt(krw(p))}원</td><td>${fP(c*.3)}</td><td class="${st.ot==='f'?'f':''}">${fmt(cost(p)/(c*.3))}원</td></tr>`}).join('')}</table>`:'';
@@ -320,8 +321,9 @@ function render(){
   $('#mode').style.display=tab==='o'||tab==='v'?'none':'';
   document.title=(tab==='o'?'':TABN[tab]+' · ')+'명일방주 중국 서버 패키지 원화 가격';
   if(tab==='o')h+=og;else if(tab==='v')h+=vtab();else if(r){
-    h+=`<div class="bx">1트럭 기준 1뽑 <span class="hi">${fmt(uT)}원</span></div>`;
-    h+=`<div class="row thg"><div class="n">상품</div><div class="v"><i>가격</i><i class="p">뽑</i><i>${m==='a'?'트럭 대비':'1뽑'}</i></div></div>`+SEC[tab][1].map(one).join('');
+    const so=st.so||'e',SOT={e:m==='a'?'트럭 대비 높은 순':'1뽑 싼 순',p:'가격 낮은 순',n:'뽑 많은 순'};
+    h+=`<div class="bx">1트럭 기준 1뽑 <span class="hi">${fmt(uT)}원</span> · ${SOT[so]}${so==='e'&&m==='g'?' (뽑 없는 패키지는 아래)':''}</div>`;
+    h+=`<div class="row thg"><div class="n">상품</div><div class="v"><i><button data-so="p" class="${so==='p'?'on':''}">가격</button></i><i class="p"><button data-so="n" class="${so==='n'?'on':''}">뽑</button></i><i><button data-so="e" class="${so==='e'?'on':''}">${m==='a'?'트럭 대비':'1뽑'}</button></i></div></div>`+SEC[tab][1].map(one).join('');
 }
   $('#jn').innerHTML=r?Object.entries(SEC).map(([g])=>`<button data-j="${g}" class="${g===tab?'on':''}">${TABN[g]}</button>`).join(''):'';
   $('#list').innerHTML=h;
@@ -541,7 +543,7 @@ $('#cur').onclick=e=>{const b=e.target.closest('[data-c]');if(b){st.cur=b.datase
 $('#mode').onclick=e=>{const m=e.target.dataset.m;if(m){st.mode=m;save();render()}};
 $('#list').addEventListener('input',e=>{if(e.target.id==='vq'){VQ=e.target.value;$('#vl').innerHTML=vlist()}});
 $('#list').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-x]')){e.preventDefault();e.target.click()}});
-$('#list').onclick=e=>{const m2=e.target.closest('[data-m2]');if(m2){st.mode=m2.dataset.m2;save();return render()}const ot=e.target.closest('[data-ot]');if(ot){st.ot=ot.dataset.ot;save();return render()}const sc=e.target.closest('[data-s]');if(sc){const g=sc.dataset.s;st.sec=st.sec.includes(g)?st.sec.filter(x=>x!==g):[...st.sec,g];save();return render()}const b=e.target.closest('[data-e]');if(b)return openSheet(b.dataset.e);const r=e.target.closest('[data-x]');if(r)togPk(r)};
+$('#list').onclick=e=>{const so=e.target.closest('[data-so]');if(so){st.so=so.dataset.so;save();return render()}const m2=e.target.closest('[data-m2]');if(m2){st.mode=m2.dataset.m2;save();return render()}const ot=e.target.closest('[data-ot]');if(ot){st.ot=ot.dataset.ot;save();return render()}const sc=e.target.closest('[data-s]');if(sc){const g=sc.dataset.s;st.sec=st.sec.includes(g)?st.sec.filter(x=>x!==g):[...st.sec,g];save();return render()}const b=e.target.closest('[data-e]');if(b)return openSheet(b.dataset.e);const r=e.target.closest('[data-x]');if(r)togPk(r)};
 $('#fab').onclick=openScan;$('#scn').onclick=openScan;$('#fab').classList.toggle('on',RADAR);
 $('#file').onchange=e=>{if(e.target.files.length)scan([...e.target.files]);e.target.value=''};
 addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].filter(x=>x.type.startsWith('image/'));if(f.length){e.preventDefault();scan(f)}});
