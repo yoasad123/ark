@@ -91,7 +91,7 @@ h2>span:first-child{display:flex;flex-wrap:wrap;gap:0 14px}h2 .so+.so{margin-lef
 .add{color:var(--a);font-weight:600;padding:14px 0;font-size:15px}
 .pr{display:flex;flex-direction:column;align-items:flex-start}.pr #cur{display:flex;width:100%;margin-top:6px}.pr #cur button{flex:1;padding:7px 4px}.pr .pb{margin-top:10px}
 .cap{font-size:13px;color:var(--s);margin-bottom:2px}
-.gh.sec{display:flex;width:100%;align-items:baseline;gap:8px;text-align:left;min-height:44px}.gh.sec small{font-weight:500;color:var(--a)}.jn{display:flex;flex-wrap:wrap;gap:6px;overflow-x:auto;scrollbar-width:none;background:var(--b);padding:10px 0;margin-top:8px}.jn::-webkit-scrollbar{display:none}.jn button.on{background:var(--t);color:var(--b)}.ots{margin-top:12px}.jn button{flex:0 0 auto;padding:8px 14px;min-height:44px;border-radius:19px;background:var(--l);font-size:14px;font-weight:600;color:var(--t)}.gh{scroll-margin-top:64px;font-size:13px;font-weight:700;color:var(--s);margin:16px 0 0;padding-top:16px;border-top:1px solid var(--l)}
+.gh.sec{display:flex;width:100%;align-items:baseline;gap:8px;text-align:left;min-height:44px}.gh.sec small{font-weight:500;color:var(--a)}.jn{display:flex;flex-wrap:wrap;gap:6px;overflow-x:auto;scrollbar-width:none;background:var(--b);padding:10px 0;margin-top:8px}.jn::-webkit-scrollbar{display:none}.jn button.on{background:var(--t);color:var(--b)}.jn button{flex:0 0 auto;padding:8px 14px;min-height:44px;border-radius:19px;background:var(--l);font-size:14px;font-weight:600;color:var(--t)}.gh{scroll-margin-top:64px;font-size:13px;font-weight:700;color:var(--s);margin:16px 0 0;padding-top:16px;border-top:1px solid var(--l)}
 .pb{margin-top:20px;font-size:14px;font-weight:600;color:var(--s);padding:6px 0;display:inline-flex;align-items:center;gap:4px}
 .lb{font-size:13px;color:var(--s);margin:22px 0 4px}
 .opt{display:flex;justify-content:space-between;width:100%;text-align:left;padding:12px 0;font-size:16px;font-weight:600}
@@ -154,7 +154,7 @@ h2>span:first-child{display:flex;flex-wrap:wrap;gap:0 14px}h2 .so+.so{margin-lef
 .row .cv{transition:transform .2s;color:var(--s)}.row.open .cv{transform:rotate(180deg)}.row.open{background:var(--l)}
 .og .oi{width:26px;height:26px;display:inline-grid;place-items:center;vertical-align:middle;margin-right:8px}.og .oc{font-weight:600}
 @media(prefers-reduced-motion:reduce){.xd,.row .cv{transition:none}}
-@media(max-width:420px){.og .oi{width:18px;height:18px;margin-right:5px}.og .oi img{width:18px!important;height:18px!important}.og td{padding-left:8px}.og .tkl{display:block;font-size:11px;line-height:1}}
+@media(max-width:420px){.og .oi{width:18px;height:18px;margin-right:5px}.og .oi img{width:18px!important;height:18px!important}.og td{padding-left:8px}.og .tkl{display:block;font-size:11px;line-height:1.1;font-weight:600;color:var(--a)}}
 .og .ol{display:inline-block;vertical-align:middle;text-align:left}
 .ic .dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:3px 14px;width:100%}.ic i.dt{display:flex;align-items:center;gap:5px;min-width:0}.ic i.dt>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ic i.dt em{font-style:normal;color:var(--t);font-weight:500;white-space:nowrap}
 .ic .sm{flex-basis:100%;margin-top:6px;font-size:12px;color:var(--s);line-height:1.6}.ic .sm b{color:var(--t)}.ic .sm b.hi{color:var(--a)}.ic .sm .ed{color:var(--a);font-weight:600;font-size:12px;margin-left:4px}
@@ -172,6 +172,10 @@ h2>span:first-child{display:flex;flex-wrap:wrap;gap:0 14px}h2 .so+.so{margin-lef
 #pay{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;width:100%;margin-top:10px;padding:10px 14px;min-height:44px;border-radius:10px;background:var(--l);font-size:13px;font-weight:400;color:var(--s);text-align:left}#pay .pi{opacity:.55}#pay .pi.on{opacity:1}#pay .pi b{color:var(--t);font-weight:600;margin-right:3px}#pay u{margin-left:auto;color:var(--a);font-weight:600;text-decoration:none}
 .ptab{margin:12px 0 6px;width:100%}.ptab button{flex:1}
 .bx small{font-size:12px;color:var(--s)}
+.jn{flex-wrap:nowrap;margin-right:-24px;padding-right:24px}.jn button{min-height:38px;padding:7px 13px}
+@media(max-width:374px){.jn{margin-right:-16px;padding-right:16px}}
+.og{margin-top:4px}.og .oi{width:22px;height:22px}
+@media(max-width:420px){.og td{padding-left:6px}}@media(max-width:480px){#pay{display:grid;grid-template-columns:1fr auto;column-gap:12px}#pay .pi{grid-column:1}#pay u{grid-column:2;grid-row:1/span 2;margin:0}}
 </style>
 </head>
 <body>
@@ -183,7 +187,7 @@ h2>span:first-child{display:flex;flex-wrap:wrap;gap:0 14px}h2 .so+.so{margin-lef
   <div class="seg cs" id="cur"></div>
   
   <button class="pb" id="pay" aria-label="결제 수수료 변경"></button>
-  <div class="ph"><h2>패키지</h2><div class="seg" id="mode"><button data-m="g">뽑기만</button><button data-m="a">재료 환산</button></div></div>
+  <div class="ph"><h2>패키지</h2><div class="seg" id="mode"><button data-m="g">뽑기만</button><button data-m="a">재료 환산</button></div><div class="seg" id="ots"><button data-ot="b">일반</button><button data-ot="f">초회</button></div></div>
   <nav class="jn" id="jn"></nav>
   <div id="list"></div>
 <p class="ft">환율: <a href="https://www.exchangerate-api.com/" target="_blank" rel="noopener">ExchangeRate-API</a> · <a href="https://github.com/fawazahmed0/exchange-api" target="_blank" rel="noopener">fawazahmed0</a> · <a href="https://frankfurter.dev/" target="_blank" rel="noopener">Frankfurter</a> 중앙값<br>패키지·이성 가치: <a href="https://ark.yituliu.cn/" target="_blank" rel="noopener">一图流</a> <span id="pkt"></span></p>
@@ -327,11 +331,11 @@ function render(){
   const V=L;PKM={};V.forEach(x=>{PKM[x.x]=x;const r=r0(x);x.r=isNaN(r)?-9:r});const so=st.so||'e';V.forEach(x=>x.pu=value(x.items,'g'));V.sort(so==='p'?(a,b)=>a.p-b.p||b.r-a.r:so==='n'?(a,b)=>b.pu-a.pu||b.r-a.r:(a,b)=>b.r-a.r||a.p-b.p);
   const ed=x=>x.id&&x.id[0]!=='y';
   const one=x=>row(x.nm,segs([x.cn,x.sp,x.e,x.d?`<span class="nt">${x.d}</span>`:'']),vcell(x,m),`data-x="${x.x}" tabindex="0" role="button" aria-expanded="${OPEN.has(x.x)}"`,(OPEN.has(x.x)&&r?chipsD(x):x.ch)||'',OPEN.has(x.x));
-  const og=r?`<div class="seg ots">${[['b','일반'],['f','초회']].map(([k,t])=>`<button data-ot="${k}" class="${st.ot===k?'on':''}">${t}</button>`).join('')}</div><table class="og"><tr><th>상품</th><th>가격</th><th>뽑</th><th>1뽑</th></tr>${TIERS.map(([p,n,f])=>{const c=st.ot==='f'?f:n;return`<tr${p===648&&st.ot!=='f'?' class="tk"':''}><td><span class="oi"><img src="${ICON('至纯源石')}" width="${p>=328?26:p>=98?22:18}" height="${p>=328?26:p>=98?22:18}" alt="" onerror="this.remove()"></span><span class="ol">${p===648&&st.ot!=='f'?'<span class="tkl">1트럭 </span>':''}¥${p}${a3m(p)} · <b class="oc">${c}개</b></span></td><td>${fmt(krw(p))}원</td><td>${fP(c*.3)}</td><td class="${st.ot==='f'?'f':''}">${fmt(cost(p)/(c*.3))}원</td></tr>`}).join('')}</table>`:'';
+  const og=r?`<table class="og"><tr><th>상품</th><th>가격</th><th>뽑</th><th>1뽑</th></tr>${TIERS.map(([p,n,f])=>{const c=st.ot==='f'?f:n;return`<tr${p===648&&st.ot!=='f'?' class="tk"':''}><td><span class="oi"><img src="${ICON('至纯源石')}" width="22" height="22" alt="" onerror="this.remove()"></span><span class="ol">${p===648&&st.ot!=='f'?'<span class="tkl">1트럭 </span>':''}¥${p}${a3m(p)} · <b class="oc">${c}개</b></span></td><td>${fmt(krw(p))}원</td><td>${fP(c*.3)}</td><td class="${st.ot==='f'?'f':''}">${fmt(cost(p)/(c*.3))}원</td></tr>`}).join('')}</table>`:'';
   uT=r?cost(648)/(185*.3):0;let h=r?'':'<div class="bx">환율을 불러오는 중이에요</div>';
   const SEC={o:['오리지늄',null]};{const A=V.filter(x=>ALLG.includes(x.g));if(A.length)SEC.all=['전체',A]}['a','mc','mo','w','p','n','r','u'].forEach(g=>{const A=V.filter(x=>x.g===g);if(A.length)SEC[g]=[TABT[g]||TABN[g],A]});SEC.v=[TABT.v,null];
   let tab=st.tab;if(!SEC[tab]){tab='o';if(PKREADY){st.tab='o';history.replaceState(history.state,'','#o')}}
-  $('#mode').style.display=tab==='o'||tab==='v'?'none':'';
+  $('#mode').style.display=tab==='o'||tab==='v'?'none':'';$('#ots').style.display=tab==='o'&&r?'':'none';document.querySelectorAll('#ots button').forEach(b=>b.classList.toggle('on',b.dataset.ot===st.ot));
   document.title=(tab==='o'?'':TABN[tab]+' · ')+'명일방주 빌리빌리 서버 패키지 환율 계산';
   if(tab==='o')h+=og;else if(tab==='v')h+=vtab();else if(r){
     const so=st.so||'e',SOT={e:m==='a'?'트럭 대비 높은 순':'1뽑 싼 순',p:'가격 낮은 순',n:'뽑 많은 순'};
@@ -549,7 +553,7 @@ const TH0=$('#th').innerHTML;setTheme(ld('dark',matchMedia('(prefers-color-schem
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',e=>{if(LS.getItem('dark')==null)setTheme(e.matches)});
 $('#th').onclick=()=>{const d=!document.documentElement.classList.contains('dark');setTheme(d);sv('dark',d)};
 $('#cur').onclick=e=>{const b=e.target.closest('[data-c]');if(b){st.cur=b.dataset.c;save();render()}};
-$('#mode').onclick=e=>{const m=e.target.dataset.m;if(m){st.mode=m;save();render()}};
+$('#ots').onclick=e=>{const o=e.target.dataset.ot;if(o){st.ot=o;save();render()}};$('#mode').onclick=e=>{const m=e.target.dataset.m;if(m){st.mode=m;save();render()}};
 $('#list').addEventListener('input',e=>{if(e.target.id==='vq'){VQ=e.target.value;$('#vl').innerHTML=vlist()}});
 $('#list').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-x]')){e.preventDefault();e.target.click()}});
 $('#list').onclick=e=>{const vg=e.target.closest('[data-vg]');if(vg){VG=vg.dataset.vg;document.querySelectorAll('.vgs button').forEach(b=>b.classList.toggle('on',b===vg));$('#vl').innerHTML=vlist();return}const so=e.target.closest('[data-so]');if(so){st.so=so.dataset.so;save();return render()}const m2=e.target.closest('[data-m2]');if(m2){st.mode=m2.dataset.m2;save();return render()}const ot=e.target.closest('[data-ot]');if(ot){st.ot=ot.dataset.ot;save();return render()}const sc=e.target.closest('[data-s]');if(sc){const g=sc.dataset.s;st.sec=st.sec.includes(g)?st.sec.filter(x=>x!==g):[...st.sec,g];save();return render()}const b=e.target.closest('[data-e]');if(b)return openSheet(b.dataset.e);const r=e.target.closest('[data-x]');if(r)togPk(r)};
