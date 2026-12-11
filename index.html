@@ -272,7 +272,7 @@ const isU=()=>{const A=st.pay.a;return A.kind==='c'?A.br==='u':!!A.u};
 const ali3=(p,c=st.cur)=>!FX[c]&&p>200&&!(isU()&&Date.now()<UP_END);
 function krw(p,cu=st.cur){const r=st.rate;if(!r)return NaN;const f=FX[cu],rt=RT(cu),c=st.pay[rt];let v=f?amt(p,cu)*r.KRW/r[f[2]]:p*r.KRW;
   if(ali3(p,cu))v*=1.03;
-  if(f&&c.pp==='p')v*=PPF;
+  if(f&&cu!=='usd'&&c.pp==='p')v*=PPF;
   return v*(1+feeP(rt)/100)+fixK(rt)}
 const cost=p=>krw(p);
 function sub(p){const f=FX[st.cur];return'¥'+p+(f?' ('+f[1]+amt(p).toLocaleString(undefined,{minimumFractionDigits:f[3],maximumFractionDigits:f[3]})+')':'')}
@@ -297,7 +297,7 @@ const TABN={o:'오리지늄',all:'전체',a:'한정',mc:'월정액',mo:'월간',
 const TABT={a:'기간 한정',n:'신입 패키지 (계정당 1회)',r:'복귀 유저',v:'아이템 가치표'};
 const ALLG='a mc mo w p'.split(' ');
 let PKREADY=false,PKSRC='';
-function payLine(){const up=Date.now()<UP_END,cn=!FX[st.cur],rt=cn?'a':'p',P=st.pay[rt],ex=cn?(isU()&&up?' · ¥200↑ 3% 면제':' · ¥200↑ +3%'):P.pp==='p'?' · 페이팔 환전 +1%':'';
+function payLine(){const up=Date.now()<UP_END,cn=!FX[st.cur],rt=cn?'a':'p',P=st.pay[rt],ex=cn?(isU()&&up?' · ¥200↑ 3% 면제':' · ¥200↑ +3%'):P.pp==='p'&&st.cur!=='usd'?' · 페이팔 환전 +1%':'';
   return`<span class="pl">예상 수수료</span><span class="pi on">${feeP(rt)}%${fixK(rt)?' + $0.5':''}${ex}</span><u aria-hidden="true">변경</u>`}
 const VGRP=['가챠','육성권','칩','재료','경험치','스킬 개론','용문폐','이성','꾸미기'];
 const VGN={'가챠':'뽑기 재화','육성권':'육성권·특훈','칩':'칩','재료':'재료·기타','경험치':'작전기록 (경험치)','스킬 개론':'스킬 개론','용문폐':'용문폐','이성':'이성 회복','꾸미기':'스킨'};
@@ -357,7 +357,7 @@ function openHelp(){$('#sheet').innerHTML=`<div class="nm">설명<button class="
   <h3>뽑기만 / 재료 환산</h3><p><b>뽑기만</b>은 합성옥·순오리지늄·허가증만 셉니다. <b>재료 환산</b>은 뽑 수는 그대로 두고, 재료·용문폐·경험치의 이성 가치를 원화로 바꿔 <b>패키지 가치에 더해요</b>. 가치 = 뽑 × 1트럭 1뽑 가격 + 재료 가치이고, 가치÷가격을 1트럭과 비교한 값이 트럭 대비예요.</p>
   <h3>신입 / 초회</h3><p><b>신입</b> 탭은 계정당 한 번만 살 수 있는 신입 패키지예요. 오리지늄의 <b>초회</b>는 단계마다 첫 구매 때 더 주는 양이에요.</p>
   <h3>이성 가치</h3><p>이성은 스테이지를 도는 데 쓰는 스태미나예요. 一图流(중국 통계 사이트)이 계산한 아이템별 평균 파밍 이성을 1트럭 가격으로 원화로 바꿨어요. 뽑기 재화는 이성으로 얻을 수 없어서 1트럭 가격으로만 환산해요.</p>
-  <h3>결제 수단</h3><p><b>CNY</b>는 알리페이, <b>TWD·HKD·USD</b>는 페이팔로 결제해요(게임 결제창에서 PayPal 옆 통화 선택). 한국 카드로 해외 결제하면 <b>브랜드 수수료</b>(비자 1.1%·마스터 1% 등, 국제 결제망 몫)와 <b>카드사 수수료</b>(0.18~0.3%)가 붙어요. 알리페이는 ¥200 넘게 결제하면 3%가 더 붙어요. 페이팔은 환전 옵션에서 원화(페이팔 환전)를 고르면 페이팔 1%가 더해지고, 원화로 청구돼도 해외 결제라 카드 수수료는 그대로예요. 그래서 외화 그대로(카드사 환전)가 더 싸요. <b>트래블</b>은 해외 결제 수수료가 없는 체크카드예요.</p>
+  <h3>결제 수단</h3><p><b>CNY</b>는 알리페이, <b>TWD·HKD·USD</b>는 페이팔로 결제해요(게임 결제창에서 PayPal 옆 통화 선택). 한국 카드로 해외 결제하면 <b>브랜드 수수료</b>(비자 1.1%·마스터 1% 등, 국제 결제망 몫)와 <b>카드사 수수료</b>(0.18~0.3%)가 붙어요. 알리페이는 ¥200 넘게 결제하면 3%가 더 붙어요. 페이팔은 통화 선택에서 USD(페이팔 환전)를 고르면 페이팔 1%가 더해지고 카드 수수료는 그대로라, 게임 통화 그대로(카드사 환전)가 더 싸요. <b>트래블</b>은 해외 결제 수수료가 없는 체크카드예요.</p>
   <h3>결제 통화</h3><p>게임 속 가격은 ¥(위안)이고, 다른 통화는 고정 배율이에요: <b>NT$ = ¥×4.61</b>(올림), <b>HK$ = ¥×1.15</b>, <b>US$ = ¥×0.15</b>. 배율이 시장 환율과 달라서 통화마다 원화 가격이 달라져요.</p><h3>¥1 가격</h3><p>¥648 결제 때 ¥1이 원화로 얼마인지예요. 수수료 포함, 가장 싼 통화에 '최저' 표시.</p>
   </div><div class="sb"><button class="p" id="pok">확인</button></div>`;openS();$('#pok').onclick=closeSheet;$('#sheet').onclick=e=>{if(e.target.closest('.shx'))closeSheet()}}
 
@@ -513,7 +513,7 @@ let PRT='s';function openPay(mo=PRT){PRT=mo;const rt=RT(st.cur),up=Date.now()<UP
   if(P){h+=`${sg('kind',[['t','트래블 0%'],['c','신용·체크'],...(P.kind==='m'?[['m','직접']]:[])],P.kind)}
   ${P.kind==='c'?`<div class="lb">브랜드</div>${sg('br',Object.keys(BRF).map(k=>[k,BRN[k]]),P.br)}<div class="lb">카드사</div>${sg('sv',SVO,String(P.sv).replace(/^0/,''))}`:''}
   ${P.kind==='m'?`<div class="dl r1"><span>수수료</span><span class="fi"><input id="pfee" inputmode="decimal" autocomplete="off" placeholder="0" value="${P.fee||''}">%</span></div><div class="ds" id="ferr"></div>`:''}
-  ${rt==='a'?(P.kind!=='c'&&up?`<div class="lb">카드 종류</div>${sg('u',[['1','유니온페이'],['0','비자·마스터']],P.u?'1':'0')}`:'')+`<div class="ds">${isU()&&up?'유니온페이는 ¥200 넘어도 3% 면제 ('+md(new Date(UP_END-864e5))+'까지)':'¥200 넘게 결제하면 +3%'}</div>`:`<div class="lb">환전<button class="qm" type="button" aria-label="환전 설명">?</button><div class="qp" role="tooltip"><b>페이팔 결제 화면 → 환전 옵션</b><div class="qo on"><i></i><span>${FX[st.cur][1]}${amt(30).toLocaleString()}로 결제</span><small>카드사 환전</small></div><div class="qo"><i></i><span>₩로 결제</span><small>페이팔 환전 +1%</small></div></div></div>${sg('pp',[['c','카드사 환전'],['p','페이팔 환전 +1%']],P.pp)}`}`}
+  ${rt==='a'?(P.kind!=='c'&&up?`<div class="lb">카드 종류</div>${sg('u',[['1','유니온페이'],['0','비자·마스터']],P.u?'1':'0')}`:'')+`<div class="ds">${isU()&&up?'유니온페이는 ¥200 넘어도 3% 면제 ('+md(new Date(UP_END-864e5))+'까지)':'¥200 넘게 결제하면 +3%'}</div>`:st.cur==='usd'?'':`<div class="lb">환전<button class="qm" type="button" aria-label="환전 설명">?</button><div class="qp" role="tooltip"><b>페이팔 결제 → 통화 선택</b><div class="qo on"><i></i><span>${FX[st.cur][1]}${amt(30).toLocaleString()}로 결제</span><small>카드사 환전</small></div><div class="qo"><i></i><span>US$로 결제</span><small>페이팔 환전 +1%</small></div></div></div>${sg('pp',[['c','카드사 환전'],['p','페이팔 환전 +1%']],P.pp)}`}`}
   else h+=`<div class="dl"><span>게임 속 가격</span><span class="fi">¥<input id="ca" inputmode="decimal" autocomplete="off" value="${CALC.a}"></span></div>
   <div class="dl"><span>청구된 원화</span><span class="fi"><input id="ck" inputmode="numeric" autocomplete="off" value="${CALC.k}">원</span></div>
   <div class="dl"><span>결제한 날</span><span class="fi"><input id="cd" type="date" max="${TODAY()}" value="${CALC.d}" style="width:140px!important"></span></div>
@@ -540,7 +540,7 @@ async function calcFee(){const show=h=>{CALC.r=h;const e=$('#cr');if(e&&!$('#sbg
   const o=usdMed(await Promise.all([CALC.d<T?FZ(CALC.d):null,d1<T?FZ(d1):null,FR(CALC.d),today?ER():null,today?FZ('latest'):null]));
   const C=c.toUpperCase(),m=o&&(C==='USD'?o.KRW:o[C]?o.KRW/o[C]:0);
   if(!m)return show('그날 환율을 못 가져왔어요');
-  const k=k0+.5,ar=k/a;let x=ar/m;const a3=c==='cny'&&y>200&&!(isU()&&Date.now()<UP_END);if(a3)x/=1.03;const pp=c!=='cny'&&st.pay.p.pp==='p';if(pp)x/=PPF;
+  const k=k0+.5,ar=k/a;let x=ar/m;const a3=c==='cny'&&y>200&&!(isU()&&Date.now()<UP_END);if(a3)x/=1.03;const pp=c!=='cny'&&c!=='usd'&&st.pay.p.pp==='p';if(pp)x/=PPF;
   const raw=(x-1)*100,p=Math.abs(raw)<.15?0:+raw.toFixed(1);
   if(p<-3||p>20)return show(`시장 ${m.toFixed(2)} → 실제 ${ar.toFixed(2)} · 차이가 너무 커요, 금액·날짜·통화 확인`);
   const sym=c==='cny'?'¥':FX[c][1],ex=a*m*(a3?1.03:1)*(pp?PPF:1),df=k0-ex;CALC.p=Math.max(0,p);
