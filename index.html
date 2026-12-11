@@ -54,7 +54,7 @@ h2 .seg button{padding:5px 10px;font-size:13px}
 .toast.on{opacity:1}
 .sheet,html{scrollbar-width:thin;scrollbar-color:var(--g) transparent}.sheet::-webkit-scrollbar,html::-webkit-scrollbar{width:6px}.sheet::-webkit-scrollbar-thumb,html::-webkit-scrollbar-thumb{background:var(--g);border-radius:3px}.sheet::-webkit-scrollbar-track,html::-webkit-scrollbar-track{background:transparent}.sheet::-webkit-scrollbar-button,html::-webkit-scrollbar-button{display:none;height:0}
 .cartb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;width:calc(100% - 32px);max-width:528px;display:flex;align-items:center;gap:10px;padding:14px 18px;border-radius:16px;background:var(--t);color:var(--b);font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.18)}.cartb span{flex:1;opacity:.75}.cartb b{font-size:16px;font-weight:700}
-.og tr[data-ck]{cursor:pointer}.og tr[data-ck]:active{opacity:.6}
+.row .v i.ad.ad{width:28px;display:flex;justify-content:flex-end;margin-top:-4px}.ca{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--l);color:var(--s);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;transition:transform .12s}.ca:active{transform:scale(.9)}.ca.on{background:var(--a);color:#fff}.row.open .ca:not(.on){background:var(--b)}.og td.ad{width:28px;padding-top:4px;padding-bottom:4px}.og td.ad .ca{margin-left:auto}
 .cl{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--l);font-size:15px}.cl .cn{flex:1;min-width:0}.cl .cn small{display:block;font-size:12px;color:var(--s)}.cl .qb{width:28px;height:28px;border-radius:8px;background:var(--l);font-size:16px;color:var(--t)}.cl .q{min-width:18px;text-align:center;font-weight:600}.cl em{font-style:normal;min-width:84px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .ctt{margin-top:14px;font-size:14px;color:var(--s);line-height:1.9}.ctt div{display:flex;justify-content:space-between}.ctt b{color:var(--t);font-weight:600}.ctt .tt b{font-size:20px;font-weight:700}
 .drop{position:fixed;inset:0;background:rgba(49,130,246,.08);border:2px dashed var(--a);pointer-events:none}
@@ -165,7 +165,7 @@ h2>span:first-child{display:flex;flex-wrap:wrap;gap:0 14px}h2 .so+.so{margin-lef
 .ic .sm{flex-basis:100%;margin-top:6px;font-size:12px;color:var(--s);line-height:1.6}.ic .sm b{color:var(--t)}.ic .sm b.hi{color:var(--a)}.ic .sm .ed{color:var(--a);font-weight:600;font-size:12px;margin-left:4px}
 @media(max-width:420px){.ic .dg{grid-template-columns:1fr 1fr;gap:3px 10px}}
 .ic.fin{animation:fin .22s ease}@keyframes fin{from{opacity:0;transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){.ic.fin{animation:none}}
-.thg .v button{font:inherit;color:inherit;padding:6px 0;margin:-6px 0}.thg .v button.on{color:var(--t);font-weight:700}.thg .v button.on::after{content:'▾';margin-left:2px;font-size:10px}
+.thg .v button{font:inherit;color:inherit;padding:6px 0;margin:-6px 0}.thg .v button.on{color:var(--t);font-weight:700}.thg .v button .ar{margin-left:2px;font-size:11px}
 .vgs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.vgs button{padding:6px 11px;border-radius:16px;background:var(--l);font-size:13px;font-weight:600;color:var(--s)}.vgs button.on{background:var(--t);color:var(--b)}
 .vr .zh{font-size:12px;font-weight:400;color:var(--s);margin-left:2px}
 .crw{display:flex;align-items:center;gap:8px;margin-top:12px}.crw .crl{margin-top:0}.rfs{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:600;color:var(--a);padding:6px 4px}.rfs.spin svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
@@ -186,6 +186,7 @@ h2>span:first-child{display:flex;flex-wrap:wrap;gap:0 14px}h2 .so+.so{margin-lef
 .lb:has(.qm){position:relative;display:flex;align-items:center;gap:6px}.qm{width:18px;height:18px;border-radius:50%;background:var(--l);color:var(--s);font-size:11px;font-weight:700;line-height:18px;text-align:center;cursor:help}
 .qp{display:none;position:absolute;left:0;top:24px;z-index:5;width:268px;padding:12px;border-radius:12px;background:var(--b);box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:12px;color:var(--t)}.qm:hover+.qp,.qm:focus+.qp,.qp.on{display:block}
 .qp b{display:block;margin-bottom:8px;font-weight:600}.qo{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--l);border-radius:8px;margin-top:4px}.qo i{width:12px;height:12px;border-radius:50%;border:2px solid var(--s);flex:none}.qo.on{border-color:var(--a)}.qo.on i{border:4px solid var(--a)}.qo span{flex:1;font-weight:500;white-space:nowrap}.qo small{color:var(--s)}.qo small.r{color:#f04452;font-weight:600}.ds b{font-weight:600;color:var(--t)}
+.useg{display:inline-flex;margin-left:8px;padding:2px;border-radius:8px;background:var(--l);vertical-align:middle}.useg button{padding:3px 9px;border-radius:6px;font-size:12px;font-weight:600;color:var(--s)}.useg button.on{background:var(--b);color:var(--t);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .prw{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:10px}.prw #pay{margin-top:0}.pnote{font-size:12px;color:var(--s)}
 </style>
 </head>
@@ -198,7 +199,7 @@ h2>span:first-child{display:flex;flex-wrap:wrap;gap:0 14px}h2 .so+.so{margin-lef
   <div class="seg cs" id="cur"></div>
   
   <div class="prw"><button class="pb" id="pay" aria-label="결제 수수료 변경"></button><span class="pnote">참고용으로만 봐 주세요</span></div>
-  <div class="ph"><h2>패키지</h2><div class="seg" id="mode"><button data-m="g">뽑기만</button><button data-m="a">재료 환산</button></div><div class="seg" id="ots"><button data-ot="b">일반</button><button data-ot="f">초회</button></div></div>
+  <div class="ph"><h2>패키지</h2><div class="seg" id="mode"><button data-m="g">헤드헌팅</button><button data-m="a">재료 포함</button></div><div class="seg" id="ots"><button data-ot="b">일반</button><button data-ot="f">초회</button></div></div>
   <nav class="jn" id="jn"></nav>
   <div id="list"></div>
 <p class="ft">환율: <a href="https://www.exchangerate-api.com/" target="_blank" rel="noopener">ExchangeRate-API</a> · <a href="https://github.com/fawazahmed0/exchange-api" target="_blank" rel="noopener">fawazahmed0</a> · <a href="https://frankfurter.dev/" target="_blank" rel="noopener">Frankfurter</a> 중앙값<br>패키지·이성 가치: <a href="https://ark.yituliu.cn/" target="_blank" rel="noopener">一图流</a> <span id="pkt"></span></p>
@@ -252,14 +253,14 @@ const GRP=n=>PULL[n]!=null?'가챠':n==='龙门币'?'용문폐':/作战记录/.t
 let st={
   rate:ld('rate',null), cur:ld('cur','twd'), mode:ld('mode','g'),
   acc:'d', sec:ld('sec3',[]), tab:(location.hash.slice(1)||ld('tab','o')), ot:ld('ot','b'), so:ld('so','e'),
-  custom:ld('custom',[]), ov:ld('ov',{}), hide:ld('hide',[]), pay:ld('pay5',null)
+  custom:ld('custom',[]), sd:ld('sd',false), ov:ld('ov',{}), hide:ld('hide',[]), pay:ld('pay5',null)
 };
-const save=()=>{sv('pay5',st.pay);['cur','mode','custom','ov','hide'].forEach(k=>sv(k,st[k]));sv('sec3',st.sec);sv('tab',st.tab);sv('ot',st.ot);sv('so',st.so)};
+const save=()=>{sv('pay5',st.pay);['cur','mode','custom','ov','hide'].forEach(k=>sv(k,st[k]));sv('sec3',st.sec);sv('tab',st.tab);sv('ot',st.ot);sv('so',st.so);sv('sd',st.sd)};
 let CART=ld('cart',{});
 function cItem(k){if(k[0]==='o'){const f=k.endsWith('f'),p=parseInt(k.slice(1)),T=TIERS.find(t=>t[0]===p);return T&&{nm:'오리지늄 '+(f?T[2]:T[1])+'개'+(f?' (초회)':''),p,pu:(f?T[2]:T[1])*.3}}const x=findP(k);return x&&{nm:pn(x.name),p:x.price,pu:value(x.items,'g')}}
 function cartL(){return Object.entries(CART).map(([k,q])=>{const c=cItem(k);return c&&{k,q,...c}}).filter(Boolean)}
 function cartB(){const b=$('#cartb'),L=cartL();if(!b)return;if(!L.length||!st.rate){b.hidden=true;return}const n=L.reduce((a,x)=>a+x.q,0),w=L.reduce((a,x)=>a+krw(x.p)*x.q,0);b.hidden=false;b.innerHTML=`<span>장바구니 ${n}개</span><b>약 ${fmt(w)}원</b>`}
-function addCart(k){if(!cItem(k))return;CART[k]=(CART[k]||0)+1;sv('cart',CART);render();toast('담았어요')}
+function addCart(k){if(!cItem(k))return;CART[k]=(CART[k]||0)+1;sv('cart',CART);render();toast('장바구니에 담았어요')}
 function cartHTML(){const L=cartL(),c=st.cur,sym=FX[c]?FX[c][1]:'¥',fx=v=>FX[c]?(c==='twd'?Math.round(v).toLocaleString():v.toFixed(2)):Math.round(v).toLocaleString();if(!L.length)return'<div class="nm">장바구니<button class="shx" aria-label="닫기">×</button></div><div class="ds">담은 상품이 없어요</div>';
   const y=L.reduce((a,x)=>a+x.p*x.q,0),f=L.reduce((a,x)=>a+amt(x.p)*x.q,0),w=L.reduce((a,x)=>a+krw(x.p)*x.q,0),pu=L.reduce((a,x)=>a+x.pu*x.q,0);
   return`<div class="nm">장바구니<button class="shx" aria-label="닫기">×</button></div>${L.map(x=>`<div class="cl"><div class="cn">${esc(x.nm)}<small>¥${x.p}${FX[c]?' · '+sym+fx(amt(x.p)):''}</small></div><button class="qb" data-cq="${x.k}" data-d="-1" aria-label="빼기">−</button><span class="q">${x.q}</span><button class="qb" data-cq="${x.k}" data-d="1" aria-label="더하기">+</button><em>${fmt(krw(x.p)*x.q)}원</em></div>`).join('')}
@@ -308,6 +309,7 @@ function vcell(x,m){if(!st.rate)return'—';const E=evl(x,m);if(isNaN(E.c))retur
   return`<i>${fmt(E.c)}원</i><i class="p">${E.pu>0?fP(E.pu):'—'}</i><i class="${GOOD(E.r)?'gn':''}">${isNaN(E.u)?'—':fmt(E.u)+'원'}${isNaN(E.r)||!tlab(E.r)?'':`<small class="${PL(E.r)}">${tlab(E.r)}</small>`}</i>`}
 function row(n,s,v,extra='',ch='',op=false){return`<div class="row${op?' open':''}" ${extra}><div class="n"><div>${n}<svg class="cv" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></div><small>${s}</small></div><div class="v">${v}</div>${ch?`<div class="ic">${ch}</div>`:''}</div>`}
 const segs=a=>{a=a.filter(Boolean);return a.map((t,i)=>`<span class="sg">${t}${i<a.length-1?' ·':''}</span>`).join(' ')};
+const adb=k=>{const n=CART[k]||0;return`<i class="ad"><button class="ca${n?' on':''}" data-ck="${k}" aria-label="장바구니에 담기">${n||'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'}</button></i>`};
 const a3m=p=>ali3(p)?'<span class="a3"> +3%</span>':'';
 const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
 const TABN={o:'오리지늄',all:'전체',a:'한정',mc:'월정액',mo:'월간',w:'주간',p:'상시',n:'신입',r:'복귀',u:'내 패키지',v:'가치표'};
@@ -350,39 +352,37 @@ function render(){
     const g=k.id[0]!=='y'?'u':k.name==='月卡'?'mc':k.type==='return'||/^归航/.test(k.name)?'r':k.type==='newbie'?'n':k.type==='activity'||k.type==='chip'?'a':k.type==='monthly'?'mo':k.type==='weekly'?'w':'p';
     const d=m8?'':NOTE[k.name];
     L.push({x:k.id,id:k.id,name:k.name,g,p:k.price,items:k.items,cn:m8?'芯片礼包':pnR(k.name)!==k.name?esc(k.name):'',nm:(m8?'직군 칩 패키지':pn(k.name)),sp:sub(k.price)+a3m(k.price),e,ch:chips(k.items,m8),d,gen:m8})});
-  const V=L;PKM={};V.forEach(x=>{PKM[x.x]=x;const r=r0(x);x.r=isNaN(r)?-9:r});const so=st.so||'e';V.forEach(x=>x.pu=value(x.items,'g'));V.sort(so==='p'?(a,b)=>a.p-b.p||b.r-a.r:so==='n'?(a,b)=>b.pu-a.pu||b.r-a.r:(a,b)=>b.r-a.r||a.p-b.p);
+  const V=L;PKM={};V.forEach(x=>{PKM[x.x]=x;const r=r0(x);x.r=isNaN(r)?-9:r});const so=st.so||'e';V.forEach(x=>x.pu=value(x.items,'g'));V.sort(so==='p'?(a,b)=>a.p-b.p||b.r-a.r:so==='n'?(a,b)=>b.pu-a.pu||b.r-a.r:(a,b)=>b.r-a.r||a.p-b.p);if(st.sd)V.reverse();
   const ed=x=>x.id&&x.id[0]!=='y';
-  const one=x=>row(x.nm,segs([x.cn,x.sp,x.e,x.d?`<span class="nt">${x.d}</span>`:'']),vcell(x,m),`data-x="${x.x}" tabindex="0" role="button" aria-expanded="${OPEN.has(x.x)}"`,(OPEN.has(x.x)&&r?chipsD(x):x.ch)||'',OPEN.has(x.x));
-  const og=r?`<table class="og"><tr><th>상품</th><th>가격</th><th>뽑</th><th>1뽑</th></tr>${TIERS.map(([p,n,f])=>{const c=st.ot==='f'?f:n;return`<tr data-ck="o${p}${st.ot==='f'?'f':''}"${p===648&&st.ot!=='f'?' class="tk"':''}><td><span class="oi"><img src="${ICON('至纯源石')}" width="22" height="22" alt="" onerror="this.remove()"></span><span class="ol">${p===648&&st.ot!=='f'?'<span class="tkl">1트럭 </span>':''}¥${p}${a3m(p)} · <b class="oc">${c}개</b></span></td><td>${fmt(krw(p))}원</td><td>${fP(c*.3)}</td><td class="${st.ot==='f'?'f':''}">${fmt(cost(p)/(c*.3))}원</td></tr>`}).join('')}</table>`:'';
+  const one=x=>row(x.nm,segs([x.cn,x.sp,x.e,x.d?`<span class="nt">${x.d}</span>`:'']),vcell(x,m)+adb(x.x),`data-x="${x.x}" tabindex="0" role="button" aria-expanded="${OPEN.has(x.x)}"`,(OPEN.has(x.x)&&r?chipsD(x):x.ch)||'',OPEN.has(x.x));
+  const og=r?`<table class="og"><tr><th>상품</th><th>가격</th><th>뽑</th><th>1뽑</th><th></th></tr>${TIERS.map(([p,n,f])=>{const c=st.ot==='f'?f:n;return`<tr${p===648&&st.ot!=='f'?' class="tk"':''}><td><span class="oi"><img src="${ICON('至纯源石')}" width="22" height="22" alt="" onerror="this.remove()"></span><span class="ol">${p===648&&st.ot!=='f'?'<span class="tkl">1트럭 </span>':''}¥${p}${a3m(p)} · <b class="oc">${c}개</b></span></td><td>${fmt(krw(p))}원</td><td>${fP(c*.3)}</td><td class="${st.ot==='f'?'f':''}">${fmt(cost(p)/(c*.3))}원</td><td class="ad">${adb('o'+p+(st.ot==='f'?'f':'')).replace(/^<i class="ad">|<\/i>$/g,'')}</td></tr>`}).join('')}</table>`:'';
   uT=r?cost(648)/(185*.3):0;let h=r?'':'<div class="bx">환율을 불러오는 중이에요</div>';
   const SEC={o:['오리지늄',null]};{const A=V.filter(x=>ALLG.includes(x.g));if(A.length)SEC.all=['전체',A]}['a','mc','mo','w','p','n','r','u'].forEach(g=>{const A=V.filter(x=>x.g===g);if(A.length)SEC[g]=[TABT[g]||TABN[g],A]});SEC.v=[TABT.v,null];
   let tab=st.tab;if(!SEC[tab]){tab='o';if(PKREADY){st.tab='o';history.replaceState(history.state,'','#o')}}
   $('#mode').style.display=tab==='o'||tab==='v'?'none':'';$('#ots').style.display=tab==='o'&&r?'':'none';document.querySelectorAll('#ots button').forEach(b=>b.classList.toggle('on',b.dataset.ot===st.ot));
   document.title=(tab==='o'?'':TABN[tab]+' · ')+'명방 빌리빌리 서버 환율 계산';
   if(tab==='o')h+=og;else if(tab==='v')h+=vtab();else if(r){
-    const so=st.so||'e',SOT={e:m==='a'?'트럭 대비 높은 순':'1뽑 싼 순',p:'가격 낮은 순',n:'뽑 많은 순'};
-    h+=`<div class="bx">1트럭 기준 1뽑 <span class="hi">${fmt(uT)}원</span> · ${SOT[so]}</div>`;
-    h+=`<div class="row thg"><div class="n">상품</div><div class="v"><i><button data-so="p" class="${so==='p'?'on':''}">가격</button></i><i class="p"><button data-so="n" class="${so==='n'?'on':''}">뽑</button></i><i><button data-so="e" class="${so==='e'?'on':''}">${m==='a'?'트럭 대비':'1뽑'}</button></i></div></div>`+SEC[tab][1].map(one).join('');
+    const so=st.so||'e',UP={p:1,n:0,e:m==='a'?0:1},sb=(k,t)=>`<button data-so="${k}" class="${so===k?'on':''}">${t}${so===k?`<span class="ar">${UP[k]^st.sd?'↑':'↓'}</span>`:''}</button>`;
+    h+=`<div class="bx">1트럭 기준 1뽑 <span class="hi">${fmt(uT)}원</span></div>`;
+    h+=`<div class="row thg"><div class="n">상품</div><div class="v"><i>${sb('p','가격')}</i><i class="p">${sb('n','뽑')}</i><i>${sb('e',m==='a'?'트럭 대비':'1뽑')}</i><i class="ad"></i></div></div>`+SEC[tab][1].map(one).join('');
 }
   $('#jn').innerHTML=r?Object.entries(SEC).map(([g])=>`<button data-j="${g}" class="${g===tab?'on':''}">${TABN[g]}</button>`).join(''):'';
   $('#list').innerHTML=h;
   document.querySelectorAll('.seg button,.jn button').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')));
 }
 function openHelp(){$('#sheet').innerHTML=`<div class="nm">설명<button class="shx" aria-label="닫기">×</button></div><div class="help">
-  <h3>스샷으로 추가</h3><p>목록에 없는 패키지는 상점 화면 캡처를 <b>스샷 추가</b>로 올리거나, 페이지에 끌어다 놓거나 붙여넣으면(Ctrl+V) 구성품을 읽어 목록에 넣어요. <b>자동</b>을 켜 두면 캡처하고 돌아오기만 해도 읽어요.</p>
-  <h3>장바구니</h3><p>패키지를 펼쳐 <b>담기</b>, 오리지늄은 줄을 눌러 담아요. 아래 막대를 누르면 개수를 바꾸고 예상 총 결제 금액을 볼 수 있어요.</p>
-  <h3>1뽑</h3><p>헤드헌팅 1회 = <b>합성옥 600</b> = 헤드헌팅 허가증 1장. 순오리지늄 1개는 합성옥 180이라 <b>0.3뽑</b>이에요. 커널 헤드헌팅 허가증은 제외.</p>
-  <h3>1트럭 · 트럭 대비</h3><p><b>1트럭</b>은 ¥648 오리지늄(185개 · 55.5뽑)이에요. 횟수 제한 없이 살 수 있는 상품 중 1뽑이 가장 싸서 비교 기준으로 써요. <b>트럭 +20%</b>는 같은 돈으로 1트럭보다 20% 더 받는다는 뜻이에요. 이득은 빨강, 손해는 파랑이고 ±3% 안은 표시하지 않아요.</p>
-  <h3>뽑기만 / 재료 환산</h3><p><b>뽑기만</b>은 합성옥·순오리지늄·허가증만 세요. <b>재료 환산</b>은 재료·용문폐·경험치의 이성 가치를 원화로 바꿔 더해요. 가치 = 뽑 × 1트럭 1뽑 가격 + 재료 가치.</p>
-  <h3>신입 / 초회</h3><p><b>신입</b>은 계정당 한 번만 살 수 있는 패키지예요. 오리지늄 <b>초회</b>는 단계마다 첫 구매 때 두 배로 주는 양이에요.</p>
-  <h3>이성 가치</h3><p>이성은 스테이지를 도는 데 쓰는 스태미나예요. 一图流(중국 통계 사이트)가 계산한 아이템별 평균 파밍 이성을 원화로 바꿨어요. 이성 135 = 순오리지늄 1개로 쳐요.</p>
-  <h3>결제 수단</h3><p><b>CNY</b>는 알리페이, <b>TWD·HKD·USD</b>는 페이팔로 결제해요.</p>
-  <p><b>신용·체크</b> · 해외 결제마다 <b>브랜드 수수료</b>(비자 1.1%·마스터 1% 등)와 <b>카드사 수수료</b>(0.18~0.3%, 체크는 건당 $0.5인 곳도 있어요)가 붙어요. 원화로 바꿀 때 쓰는 카드사 환율(전신환매도율)도 시장보다 1% 안팎 높아요.</p>
-  <p><b>트래블 카드</b> · 외화를 충전할 때 환율 우대, 결제할 때 해외 결제 수수료 면제를 받는 카드사 혜택이라 위 수수료가 붙지 않아요. 결제 통화를 카드가 지원해야 해요.</p>
-  <p><b>알리페이</b> · 해외 카드로 ¥200 넘게 결제하면 금액 전체에 3%가 붙어요. 유니온페이 카드는 카드사 프로모션으로 면제되기도 해요(카드사마다 기간이 달라요).</p>
-  <p><b>페이팔</b> · 결제창 기본값이 <b>USD 사용</b>이라, 결제할 때마다 <b>사용 가능한 통화 옵션</b>에서 TWD·HKD 사용으로 바꿔야 해요. USD로 내면 페이팔 환전 수수료 1%가 더 붙어요.</p>
-  <h3>결제 통화</h3><p>게임 속 가격은 ¥(위안)이에요. 페이팔로 낼 때의 가격은 시장 환율이 아니라 <b>빌리빌리가 정한 고정 배율</b>이에요: <b>NT$ = ¥×4.61</b>(올림), <b>HK$ = ¥×1.15</b>, <b>US$ = ¥×0.15</b>. 그래서 통화마다 원화 가격이 달라요.</p>
-  <h3>¥1 가격</h3><p>¥1이 원화로 얼마인지예요(수수료 포함). 건당 $0.5, ¥200 초과 3%처럼 결제 금액에 따라 달라지는 수수료가 있어서 1트럭(¥648) 한 번 결제로 계산해요.</p>
+  <h3>스샷으로 추가</h3><p>상점에서 패키지를 눌러 <b>구성품 목록</b>이 보이는 화면을 캡처해 올리면 목록에 추가. 끌어다 놓기·붙여넣기(Ctrl+V) 지원. <b>자동</b>을 켜면 캡처 후 돌아오기만 해도 인식.</p>
+  <h3>장바구니</h3><p>상품 오른쪽 <b>+</b>로 담으면 예상 총 결제 금액을 수수료 포함으로 계산.</p>
+  <h3>1뽑</h3><p>헤드헌팅 1회 = 합성옥 600 = 헤드헌팅 허가증 1장. 순오리지늄 1개 = 합성옥 180 = <b>0.3뽑</b>. 커널 헤드헌팅 허가증은 제외.</p>
+  <h3>1트럭 · 트럭 대비</h3><p><b>1트럭</b> = ¥648 오리지늄(185개 · 55.5뽑). 상시 구매 상품 중 1뽑 효율이 가장 좋아 비교 기준으로 사용. <b>트럭 +20%</b> = 같은 금액으로 1트럭보다 20% 더 받음. 이득은 <span class="gn">빨강</span>, 손해는 <span class="ls">파랑</span>. 오차범위(±3%) 안은 표시하지 않음.</p>
+  <h3>헤드헌팅 / 재료 포함</h3><p><b>헤드헌팅</b> 합성옥·순오리지늄·허가증만 계산. <b>재료 포함</b> 재료·용문폐·경험치를 이성 가치로 환산해 합산.</p>
+  <h3>신입 / 초회</h3><p><b>신입</b> 계정당 1회 한정. <b>초회</b> 오리지늄 단계별 첫 구매 2배.</p>
+  <h3>이성 가치</h3><p>아이템별 평균 획득 이성(一图流 통계)을 원화로 환산. 이성 135 = 순오리지늄 1개.</p>
+  <h3>결제 통화</h3><p>알리페이 <b>CNY</b> · 페이팔 <b>TWD·HKD·USD</b>. 페이팔 가격은 빌리빌리가 정한 고정 배율: NT$ = ¥×4.61(올림) · HK$ = ¥×1.15 · US$ = ¥×0.15.</p>
+  <p>페이팔 결제창 기본값은 <b>USD 사용</b>. 결제할 때마다 <b>사용 가능한 통화 옵션</b>에서 TWD·HKD 사용으로 변경해야 페이팔 환전 수수료 1%가 붙지 않음.</p>
+  <h3>카드 수수료</h3><p><b>신용·체크</b> 브랜드 수수료(비자 1.1% · 마스터 1%) + 카드사 해외 이용 수수료. 환전 환율(전신환매도율)은 카드사마다 다르며 시장 환율보다 약 1% 높음.</p>
+  <p><b>트래블 카드</b> 환율 우대 · 해외 결제 수수료 면제.</p>
+  <h3>¥1 가격</h3><p>수수료를 포함한 ¥1당 원화. 결제 금액에 따라 수수료가 달라져 1트럭(¥648) 1회 결제 기준으로 계산.</p>
   </div><div class="sb"><button class="p" id="pok">확인</button></div>`;openS();$('#pok').onclick=closeSheet;$('#sheet').onclick=e=>{if(e.target.closest('.shx'))closeSheet()}}
 
 const med=a=>{a=a.filter(x=>x>0).sort((x,y)=>x-y);const n=a.length;return n?(n%2?a[n>>1]:(a[n/2-1]+a[n/2])/2):0};
@@ -521,7 +521,7 @@ let PKM={};
 function chipsD(x){const wps=WPS(),ut=UT(),E=evl(x,'a'),G=evl(x,'g'),gn=n=>x.gen&&/双芯片$/.test(n)?'직군 듀얼 칩':x.gen&&/芯片$/.test(n)?'직군 칩':kn(n);
   const it=Object.entries(x.items).map(([n,c])=>{const k=KERN(n),g=PULL[n]!=null,w=k?0:g?(PULL[n]||0)*c*ut:ivOf(n)*c*wps,ic=ICON(n);
     return`<i class="dt">${ic?`<img src="${ICON(n)}" width="18" height="18" alt="" onerror="this.remove()">`:'<span class="ipx"></span>'}<span>${gn(n)} <b>${cnt(c)}</b></span><em>${k?'뽑 제외':fmt(w)+'원'}</em></i>`}).join('');
-  return`<div class="dg">${it}</div><div class="sm">가치 <b>${fmt(E.tot)}원</b> = 뽑 ${fP(E.pu)} × ${fmt(ut)}원 + 재료 ${fmt(E.mw)}원${tlab(E.r)?` · <b class="${PL(E.r)}">${tlab(E.r)}</b>`:''}${x.id&&x.id[0]!=='y'?` <button class="ed" data-e="${x.id}">수정</button>`:''} <button class="ed" data-ck="${x.id}">담기${CART[x.id]?' '+CART[x.id]:''}</button></div>`}
+  return`<div class="dg">${it}</div><div class="sm">가치 <b>${fmt(E.tot)}원</b> = 뽑 ${fP(E.pu)} × ${fmt(ut)}원 + 재료 ${fmt(E.mw)}원${tlab(E.r)?` · <b class="${PL(E.r)}">${tlab(E.r)}</b>`:''}${x.id&&x.id[0]!=='y'?` <button class="ed" data-e="${x.id}">수정</button>`:''}</div>`}
 function togPk(row){const id=row.dataset.x,x=PKM[id];if(!x||!st.rate)return;const op=!OPEN.has(id),ic=row.querySelector('.ic');
   op?OPEN.add(id):OPEN.delete(id);row.classList.toggle('open',op);row.setAttribute('aria-expanded',op);
   if(ic){ic.innerHTML=op?chipsD(x):x.ch;ic.classList.remove('fin');ic.offsetWidth;ic.classList.add('fin')}}
@@ -531,7 +531,7 @@ addEventListener('popstate',()=>{$('#sbg').hidden=true});
 $('#sbg').onclick=e=>{if(e.target.id==='sbg')closeSheet()};
 addEventListener('keydown',e=>{if($('#sbg').hidden)return;if(e.key==='Escape')closeSheet();else if(e.key==='Enter'&&e.target.closest&&e.target.closest('#sheet')&&$('#calc')&&['ca','ck','cd'].includes(e.target.id))$('#calc').click()});
 const TODAY=()=>new Date(Date.now()+324e5).toISOString().slice(0,10);
-const CALC={c:'twd',a:'',k:'',d:TODAY(),r:''};
+const CALC={c:'twd',u:'y',a:'',k:'',d:TODAY(),r:''};
 const num=v=>+String(v).replace(/[,\s]/g,'');
 function cfx(){const ca=num(CALC.a),f=ca&&CALC.c!=='cny'?FX[CALC.c]:null;return f?'= '+f[1]+f[0](ca).toLocaleString(undefined,{maximumFractionDigits:2}):''}
 let PRT='s';function openPay(mo=PRT){PRT=mo;const rt=RT(st.cur),up=Date.now()<UP_END,sg=(k,o,cur)=>`<div class="seg">${o.map(([v,t])=>`<button data-${k}="${v}" class="${cur==v?'on':''}">${t}</button>`).join('')}</div>`;
@@ -541,7 +541,7 @@ let PRT='s';function openPay(mo=PRT){PRT=mo;const rt=RT(st.cur),up=Date.now()<UP
   ${P.kind==='c'?`<div class="lb">브랜드</div>${sg('br',Object.keys(BRF).map(k=>[k,BRN[k]]),P.br)}<div class="lb">카드사</div>${sg('sv',SVO,String(P.sv).replace(/^0/,''))}<div class="ds">카드사 적용 환율(전신환매도율)은 시장보다 1% 안팎 높아요 · 예상 수수료에 포함</div>`:''}
   ${P.kind==='m'?`<div class="dl r1"><span>수수료</span><span class="fi"><input id="pfee" inputmode="decimal" autocomplete="off" placeholder="0" value="${P.fee||''}">%</span></div><div class="ds" id="ferr"></div>`:''}
   ${rt==='a'?`<div class="lb">¥200 초과 3% 면제 프로모션</div>${sg('u',[['0','미적용'],['1','적용']],P.u?'1':'0')}${P.u?'':'<div class="ds">¥200 넘게 결제하면 +3%</div>'}`:st.cur==='usd'?'':(()=>{const r=st.rate,c=FX[st.cur][2],n=amt(648),us=r?n*r.USD/r[c]*PPF:0,ls=r?n*r.KRW/r[c]*(PPF-1):0;return`<div class="lb">통화 옵션<button class="qm" type="button" aria-label="통화 옵션 설명">?</button><div class="qp" role="tooltip"><b>사용 가능한 통화 옵션 (¥648 기준)</b><div class="qo on"><i></i><span>${c} 사용 · ${FX[st.cur][1]}${n.toLocaleString()}</span><small>권장</small></div><div class="qo"><i></i><span>USD 사용 · US$${us.toFixed(2)}</span><small class="r">약 ${fmt(ls)}원 손해</small></div></div></div>${sg('pp',[['c',c+' 사용'],['p','USD 사용 · 페이팔 환전 +1%']],P.pp)}<div class="ds">기본값이 USD 사용이에요. 결제 전 <b>사용 가능한 통화 옵션</b>에서 <b>${c} 사용</b>으로 바꿔 주세요</div>`})()}`}
-  else h+=`<div class="dl"><span>게임 속 가격</span><span class="fi">¥<input id="ca" inputmode="decimal" autocomplete="off" value="${CALC.a}"></span></div>
+  else h+=`<div class="dl"><span>가격${st.cur==='cny'?'':`<span class="useg">${[['y','¥'],['f',FX[st.cur][1]]].map(([k,t])=>`<button data-cu="${k}" class="${CALC.u===k?'on':''}">${t}</button>`).join('')}</span>`}</span><span class="fi">${st.cur!=='cny'&&CALC.u==='f'?FX[st.cur][1]:'¥'}<input id="ca" inputmode="decimal" autocomplete="off" value="${CALC.a}"></span></div>
   <div class="dl"><span>청구된 원화</span><span class="fi"><input id="ck" inputmode="numeric" autocomplete="off" value="${CALC.k}">원</span></div>
   <div class="dl"><span>결제한 날</span><span class="fi"><input id="cd" type="date" max="${TODAY()}" value="${CALC.d}" style="width:140px!important"></span></div>
   <div id="cr">${CALC.r}</div>`;
@@ -549,6 +549,7 @@ let PRT='s';function openPay(mo=PRT){PRT=mo;const rt=RT(st.cur),up=Date.now()<UP
   openS();
   $('#sheet').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='pok')return closeSheet();if(b.classList.contains('qm'))return b.nextElementSibling.classList.toggle('on');const d=b.dataset;
     if(d.pt)return openPay(d.pt);
+    if(d.cu){CALC.u=d.cu;CALC.r='';openPay('c');if(num(CALC.a)>0&&num(CALC.k)>0&&CALC.d)calcFee();return}
     if(b.id==='capply'){['a','p'].forEach(k=>{st.pay[k].kind='m';st.pay[k].fee=CALC.p});CALC.r='';save();render();return openPay('s')}
     if(!P)return;if(d.kind)P.kind=d.kind;else if(d.br)P.br=d.br;else if(d.sv)P.sv=d.sv==='f'?'f':+d.sv;else if(d.pp)P.pp=d.pp;else if(d.u)P.u=d.u==='1';else return;save();render();openPay()};
   const fi=$('#pfee');if(fi){fi.oninput=()=>{const v=parseFloat(fi.value.replace(',','.'))||0;P.fee=Math.min(20,Math.max(0,v));$('#ferr').textContent=v>20?'최대 20%까지':'';save();render();};
@@ -561,7 +562,7 @@ async function calcFee(){const show=h=>{CALC.r=h;const e=$('#cr');if(e&&!$('#sbg
   if(!(y>0)||!(k0>0))return show('가격·원화를 넣어주세요');
   if(!/^\d{4}-\d\d-\d\d$/.test(CALC.d))return show('결제한 날을 넣어주세요');
   const T=TODAY();if(CALC.d>T)return show('미래 날짜예요');
-  const a=c==='cny'?y:amt(y,c);
+  const a=c==='cny'||CALC.u==='f'?y:amt(y,c);
   show('계산 중…');
   const d1=new Date(Date.parse(CALC.d)+864e5).toISOString().slice(0,10),today=CALC.d===T;
   const o=usdMed(await Promise.all([CALC.d<T?FZ(CALC.d):null,d1<T?FZ(d1):null,FR(CALC.d),today?ER():null,today?FZ('latest'):null]));
@@ -587,7 +588,7 @@ $('#cur').onclick=e=>{const b=e.target.closest('[data-c]');if(b){st.cur=b.datase
 $('#ots').onclick=e=>{const o=e.target.dataset.ot;if(o){st.ot=o;save();render()}};$('#mode').onclick=e=>{const m=e.target.dataset.m;if(m){st.mode=m;save();render()}};
 $('#list').addEventListener('input',e=>{if(e.target.id==='vq'){VQ=e.target.value;$('#vl').innerHTML=vlist()}});
 $('#list').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-x]')){e.preventDefault();e.target.click()}});
-$('#list').onclick=e=>{const vg=e.target.closest('[data-vg]');if(vg){VG=vg.dataset.vg;document.querySelectorAll('.vgs button').forEach(b=>b.classList.toggle('on',b===vg));$('#vl').innerHTML=vlist();return}const so=e.target.closest('[data-so]');if(so){st.so=so.dataset.so;save();return render()}const m2=e.target.closest('[data-m2]');if(m2){st.mode=m2.dataset.m2;save();return render()}const ot=e.target.closest('[data-ot]');if(ot){st.ot=ot.dataset.ot;save();return render()}const sc=e.target.closest('[data-s]');if(sc){const g=sc.dataset.s;st.sec=st.sec.includes(g)?st.sec.filter(x=>x!==g):[...st.sec,g];save();return render()}const b=e.target.closest('[data-e]');if(b)return openSheet(b.dataset.e);const r=e.target.closest('[data-x]');if(r)togPk(r)};
+$('#list').onclick=e=>{const vg=e.target.closest('[data-vg]');if(vg){VG=vg.dataset.vg;document.querySelectorAll('.vgs button').forEach(b=>b.classList.toggle('on',b===vg));$('#vl').innerHTML=vlist();return}const so=e.target.closest('[data-so]');if(so){const k=so.dataset.so;if((st.so||'e')===k)st.sd=!st.sd;else{st.so=k;st.sd=false}save();return render()}const m2=e.target.closest('[data-m2]');if(m2){st.mode=m2.dataset.m2;save();return render()}const ot=e.target.closest('[data-ot]');if(ot){st.ot=ot.dataset.ot;save();return render()}const sc=e.target.closest('[data-s]');if(sc){const g=sc.dataset.s;st.sec=st.sec.includes(g)?st.sec.filter(x=>x!==g):[...st.sec,g];save();return render()}const b=e.target.closest('[data-e]');if(b)return openSheet(b.dataset.e);const r=e.target.closest('[data-x]');if(r)togPk(r)};
 {const _r=render;render=function(){_r.apply(this,arguments);cartB()}}
 $('#cartb').onclick=openCart;cartB();
 $('#list').addEventListener('click',e=>{const c=e.target.closest('[data-ck]');if(c){e.stopPropagation();e.preventDefault();addCart(c.dataset.ck)}},true);
