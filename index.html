@@ -263,10 +263,10 @@ const FX={twd:[p=>Math.ceil(p*4.61-1e-9),'NT$','TWD',0],hkd:[p=>Math.round(p*115
 function amt(p,c=st.cur){return FX[c]?FX[c][0](p):p}
 const UP_END=Date.parse('2026-07-11T00:00:00+08:00');
 if(!st.pay){const o=ld('pay4',null)||{kind:'t',br:'v',sv:.25,fee:0,u:false,pp:'c'};if(!o.kind){o.kind=(+o.fee>0)?'m':'t';o.br=o.u?'u':'v';o.sv=.25}const b={kind:o.kind,br:o.br||'v',sv:o.sv??.25,fee:o.fee||0};st.pay={a:{...b,u:!!o.u},p:{...b,pp:o.pp||'c'}}}
-const BRF={v:1.1,v0:1,m:1,u:.8,a:1.4},BRN={v:'비자 1.1%',v0:'비자 1% (구형)',m:'마스터 1%',u:'유니온 0.8%',a:'아멕스 1.4%'},PPF=1.0135;
+const BRF={v:1.1,v0:1,m:1,u:.8,a:1.4},BRN={v:'비자 1.1%',v0:'비자 1% (구형)',m:'마스터 1%',u:'유니온 0.8%',a:'아멕스 1.4%'},PPF=1.0135,TTS=1;
 const SVO=[['.18','신한·현대 0.18%'],['.2','삼성·롯데·하나 0.2%'],['.25','국민·NH·씨티 0.25%'],['.3','우리 0.3%'],['f','체크 건당 $0.5']];
 const RT=cu=>FX[cu]?'p':'a';
-const feeP=(rt=RT(st.cur))=>{const P=st.pay[rt];return P.kind==='t'?0:P.kind==='c'?+((BRF[P.br]||0)+(P.sv==='f'?0:+P.sv||0)).toFixed(2):Math.min(20,Math.max(0,+P.fee||0))};
+const feeP=(rt=RT(st.cur))=>{const P=st.pay[rt];return P.kind==='t'?0:P.kind==='c'?+((BRF[P.br]||0)+(P.sv==='f'?0:+P.sv||0)+TTS).toFixed(2):Math.min(20,Math.max(0,+P.fee||0))};
 const fixK=(rt=RT(st.cur))=>{const P=st.pay[rt],r=st.rate;return P.kind==='c'&&P.sv==='f'&&r?.5*r.KRW/r.USD:0};
 const isU=()=>{const A=st.pay.a;return A.kind==='c'?A.br==='u':!!A.u};
 const ali3=(p,c=st.cur)=>!FX[c]&&p>200&&!(isU()&&Date.now()<UP_END);
@@ -357,7 +357,7 @@ function openHelp(){$('#sheet').innerHTML=`<div class="nm">설명<button class="
   <h3>뽑기만 / 재료 환산</h3><p><b>뽑기만</b>은 합성옥·순오리지늄·허가증만 셉니다. <b>재료 환산</b>은 뽑 수는 그대로 두고, 재료·용문폐·경험치의 이성 가치를 원화로 바꿔 <b>패키지 가치에 더해요</b>. 가치 = 뽑 × 1트럭 1뽑 가격 + 재료 가치이고, 가치÷가격을 1트럭과 비교한 값이 트럭 대비예요.</p>
   <h3>신입 / 초회</h3><p><b>신입</b> 탭은 계정당 한 번만 살 수 있는 신입 패키지예요. 오리지늄의 <b>초회</b>는 단계마다 첫 구매 때 더 주는 양이에요.</p>
   <h3>이성 가치</h3><p>이성은 스테이지를 도는 데 쓰는 스태미나예요. 一图流(중국 통계 사이트)이 계산한 아이템별 평균 파밍 이성을 1트럭 가격으로 원화로 바꿨어요. 뽑기 재화는 이성으로 얻을 수 없어서 1트럭 가격으로만 환산해요.</p>
-  <h3>결제 수단</h3><p><b>CNY</b>는 알리페이, <b>TWD·HKD·USD</b>는 페이팔로 결제해요(게임 결제창에서 PayPal 옆 통화 선택). 한국 카드로 해외 결제하면 <b>브랜드 수수료</b>(비자 1.1%·마스터 1% 등, 국제 결제망 몫)와 <b>카드사 수수료</b>(0.18~0.3%)가 붙어요. 알리페이는 ¥200 넘게 결제하면 3%가 더 붙어요. 페이팔은 통화 선택에서 USD(페이팔 환전)를 고르면 페이팔 환율로 약 1.4%가 더해지고 카드 수수료는 그대로라, 게임 통화 그대로(카드사 환전)가 더 싸요. <b>트래블</b>은 해외 결제 수수료가 없는 체크카드예요.</p>
+  <h3>결제 수단</h3><p><b>CNY</b>는 알리페이, <b>TWD·HKD·USD</b>는 페이팔로 결제해요(게임 결제창에서 PayPal 옆 통화 선택). 한국 카드로 해외 결제하면 <b>브랜드 수수료</b>(비자 1.1%·마스터 1% 등, 국제 결제망 몫)와 <b>카드사 수수료</b>(0.18~0.3%)가 붙고, 원화로 바꿀 때 은행 전신환매도율이라 약 1%가 더 들어요. 트래블 카드는 미리 충전한 외화로 내서 셋 다 없어요. 알리페이는 ¥200 넘게 결제하면 3%가 더 붙어요. 페이팔은 통화 선택에서 USD(페이팔 환전)를 고르면 페이팔 환율로 약 1.4%가 더해지고 카드 수수료는 그대로라, 게임 통화 그대로(카드사 환전)가 더 싸요. <b>트래블</b>은 해외 결제 수수료가 없는 체크카드예요.</p>
   <h3>결제 통화</h3><p>게임 속 가격은 ¥(위안)이고, 다른 통화는 고정 배율이에요: <b>NT$ = ¥×4.61</b>(올림), <b>HK$ = ¥×1.15</b>, <b>US$ = ¥×0.15</b>. 배율이 시장 환율과 달라서 통화마다 원화 가격이 달라져요.</p><h3>¥1 가격</h3><p>¥648 결제 때 ¥1이 원화로 얼마인지예요. 수수료 포함, 가장 싼 통화에 '최저' 표시.</p>
   </div><div class="sb"><button class="p" id="pok">확인</button></div>`;openS();$('#pok').onclick=closeSheet;$('#sheet').onclick=e=>{if(e.target.closest('.shx'))closeSheet()}}
 
