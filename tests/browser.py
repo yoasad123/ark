@@ -11,6 +11,8 @@ def serve(route):
     address = route.request.url
     if address == url:
         route.fulfill(path=root / "index.html", content_type="text/html; charset=utf-8")
+    elif address in {url+file for file in ('style.css','catalog.js','app.js')}:
+        route.fulfill(path=root/address.split('/')[-1], content_type="text/css" if address.endswith(".css") else "text/javascript")
     elif not offline and "open.er-api.com" in address:
         route.fulfill(json={"rates": rates}, headers={"Access-Control-Allow-Origin": "*"})
     else:
@@ -32,12 +34,46 @@ with sync_playwright() as p:
     wait("document.querySelector('#crl').textContent.includes('실패')")
     offline = False
     click("#hlp")
+    page.get_by_text("1뽑과 1트럭",exact=True).click()
     assert "합성옥 600" in page.inner_text(".help")
     click("#pok")
     wait("!history.state?.sh")
     click("#rf")
     wait("st.rate && PKREADY")
     assert "0.3" in page.inner_text(".og")
+    click("[data-quote='30']")
+    assert page.input_value("#yuan") == "30" and page.inner_text("#estimate") == "5,560원"
+    assert "약 56원" in page.inner_text("#reminder")
+    click("#unit")
+    assert "185.33원" in page.inner_text("#cur .on")
+    click("#unit")
+    page.fill("#yuan","201")
+    click("[data-c=cny]")
+    assert page.inner_text("#estimate") == "41,406원"
+    click("[data-c=twd]")
+    click("#truck")
+    click("#pay")
+    click("[data-kind=m]")
+    page.fill("#pfee","1.25")
+    assert js("feeP()===1.25")
+    click("[data-kind=t]")
+    click("#pok")
+    wait("!history.state?.sh")
+    click("[data-j=v]")
+    click("[data-vg=꾸미기]")
+    assert page.locator(".skins .vr").count()==5
+    assert "8.1뽑" in page.inner_text(".skins")
+    click("[data-vg=all]")
+    page.fill("#vq","合成玉")
+    assert "합성옥" in page.inner_text("#vl")
+    click("[data-j=all]")
+    click("#search")
+    page.fill("#find","每月寻访")
+    assert page.locator(".row[data-x]:visible").count()==1
+    page.fill("#find","합성옥")
+    assert "먼슬리 카드" in page.inner_text("#list")
+    click("#endFind")
+    click("[data-j=o]")
     click("[data-ck=o6]")
     click("[data-ck=o6]")
     click("[data-rm=o6]")
@@ -64,6 +100,7 @@ with sync_playwright() as p:
     click("#cartb")
     click('[data-d="1"]')
     assert "2,240원" in page.inner_text(".ctt")
+    assert "0.6뽑" in page.inner_text(".ctt")
     assert page.locator(".compare b").all_text_contents() == ["2,400원", "2,240원", "2,415원", "2,520원"]
     click("[data-cart-cur=cny]")
     assert "2,400원" in page.inner_text(".tt")
@@ -197,6 +234,19 @@ with sync_playwright() as p:
     page.fill(".rpr","88")
     click("#rok")
     assert js("st.custom.length===1 && st.custom[0].price===88 && st.custom[0].items['合成玉']===1200")
+    click("#manual")
+    page.fill(".packName","시험 패키지")
+    page.fill("#pp","55")
+    page.fill("#lns input[list]","합성옥")
+    page.fill("#lns input[aria-label=수량]","1200")
+    click("#ok")
+    assert js("st.custom.length===2 && st.custom[1].items['合成玉']===1200")
+    page.get_by_text("시험 패키지",exact=True).click()
+    click(".ed")
+    page.fill("#pp","99")
+    click("#ok")
+    wait("!history.state?.sh")
+    assert js("st.custom[1].price===99")
     offline = True
     click("#rf")
     wait("document.querySelector('#crl').textContent.includes('저장본')")
