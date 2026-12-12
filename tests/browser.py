@@ -38,6 +38,28 @@ with sync_playwright() as p:
     wait("st.rate && PKREADY")
     assert "0.3" in page.inner_text(".og")
     click("[data-ck=o6]")
+    click("[data-ck=o6]")
+    click("[data-rm=o6]")
+    assert js("CART.o6===1")
+    click("[data-j=all]")
+    click("[data-ck]")
+    assert not page.locator("[data-x]").first.get_attribute("aria-expanded") == "true"
+    click("[data-rm]")
+    assert js("Object.keys(CART).length===1 && CART.o6===1")
+    click("[data-ck]")
+    page.reload()
+    wait("st.rate && PKREADY")
+    assert js("cartL().length===2")
+    click("#resetCart")
+    assert js("document.querySelector('#sbg').hidden && !cartL().length && localStorage.cart==='{}'")
+    click("#resetCart")
+    assert js("cartL().length===2")
+    click("#resetCart")
+    page.reload()
+    wait("st.rate && PKREADY")
+    assert page.is_hidden("#cartbar")
+    click("[data-j=o]")
+    click("[data-ck=o6]")
     click("#cartb")
     click('[data-d="1"]')
     assert "2,240원" in page.inner_text(".ctt")
@@ -118,9 +140,18 @@ with sync_playwright() as p:
     offline = True
     click("#rf")
     wait("document.querySelector('#crl').textContent.includes('저장본')")
-    for width in [320, 375, 390, 391, 430, 481, 561, 768, 1280]:
+    for width in [320, 375, 390, 391, 430, 441, 480, 481, 560, 561, 768, 1280]:
         page.set_viewport_size({"width": width, "height": 812})
         click("#th")
+        click("[data-j=all]")
+        click("[data-ck]")
+        assert js("""() => {
+            const minus=document.querySelector('[data-rm]').getBoundingClientRect();
+            const price=document.querySelector('.row[data-x] .v .p + i').getBoundingClientRect();
+            return (minus.left>=price.right || minus.bottom<=price.top)
+                && document.querySelector('#cartbar').scrollWidth<=document.querySelector('#cartbar').clientWidth;
+        }"""), width
+        click("[data-rm]")
         click("[data-j=o]")
         for currency in ["cny", "twd", "hkd", "usd"]:
             click(f"[data-c={currency}]")

@@ -211,7 +211,7 @@ h2>span:first-child{display:flex;flex-wrap:wrap;gap:0 14px}h2 .so+.so{margin-lef
 .sheet .applyBoth{width:100%;min-height:44px;color:var(--a);font-size:14px;font-weight:600}
 .sheet .sb button:disabled{background:var(--l);color:var(--s);cursor:default}
 .original{font-size:13px;color:var(--s);overflow-wrap:anywhere;margin:4px 0 8px}
-@media(max-width:440px){
+@media(max-width:560px){
   .jn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
   .jn button{padding:6px 0;font-size:13px;letter-spacing:-.03em}
   .row[data-x]{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 6px;border-top:1px solid var(--l);border-radius:0;padding-top:13px;padding-bottom:13px}
@@ -264,6 +264,39 @@ body:has(#sbg:not([hidden])){overflow:hidden}
   .cl .q{text-align:center}
   .ctt .tt b{font-size:17px}
 }
+#cartbar{padding:0;gap:0}
+#cartb{display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-align:left;padding:14px 16px}
+#cartb b{white-space:nowrap}
+#cleared{padding:14px 16px}
+#resetCart{position:relative;align-self:stretch;min-height:48px;padding:0 16px;font-size:13px;font-weight:600}
+#resetCart::before{content:'';position:absolute;left:0;top:25%;height:50%;border-left:1px solid currentColor;opacity:.26}
+#resetCart:hover{background:#ffffff15;border-radius:0 16px 16px 0}
+.row .v i.ad.ad,.og td.ad{width:94px}
+.row .v i.ad.ad{align-items:center}
+.og td.ad{text-align:right}
+.og td.ad .ca,.ad .ca{display:inline-grid;vertical-align:middle;width:30px;height:30px;font-size:18px;font-weight:500}
+.ad .ca::before{inset:-4px}
+.ad .qty{display:inline-block;vertical-align:middle;min-width:26px;text-align:center;font-size:14px;font-weight:600;color:var(--t)}
+@media(max-width:560px){
+  .row[data-x]{position:relative}
+  .row[data-x] .n div{padding-right:98px;min-height:30px}
+  .row[data-x] .v i.ad.ad{position:absolute;right:8px;top:10px;margin:0}
+  .row.thg .v i.ad.ad{display:none}
+  .row[data-x] .v{font-size:14px;gap:6px}
+  .row.thg .v{gap:6px}
+  .og .oi{display:none}
+  .og .ol{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.35}
+  .og .a3{order:1}
+  .og td.ad{width:90px}
+}
+@media(max-width:390px){
+  #cartb,#cleared{padding:12px;font-size:12px}
+  #cartb b{font-size:14px}
+  #resetCart{padding:0 12px}
+  .og td.ad{width:82px}
+  .og td.ad .ca{width:28px;height:28px}
+  .og td.ad .qty{min-width:22px}
+}
 </style>
 </head>
 <body>
@@ -283,7 +316,11 @@ body:has(#sbg:not([hidden])){overflow:hidden}
 
 <input type="file" id="file" accept="image/*" multiple hidden>
 <div class="toast" id="toast" role="status"></div>
-<button class="cartb" id="cartb" aria-live="polite" hidden></button>
+<div class="cartb" id="cartbar" hidden>
+  <button id="cartb" aria-live="polite"></button>
+  <span id="cleared" role="status" hidden>장바구니를 비웠어요</span>
+  <button id="resetCart" aria-label="장바구니 비우기">비우기</button>
+</div>
 <div class="drop" id="drop" hidden></div>
 <div class="sheetbg" id="sbg" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="설정" tabindex="-1"></div></div>
 
@@ -342,8 +379,38 @@ function canAdd(k){
   toast(k[0]==='o'?'초회는 금액별 1회예요. 추가 구매는 일반에서 담아 주세요.':'신입 패키지는 상품별 1회만 구매할 수 있어요.');
   return false;
 }
-function cartB(){const b=$('#cartb'),L=cartL();if(!b)return;if(!L.length||!st.rate){b.hidden=true;return}const n=L.reduce((a,x)=>a+x.q,0),w=cartTotal(L,st.cur);b.hidden=false;b.innerHTML=`<span>장바구니 ${n}개 · ${st.cur.toUpperCase()}</span><b>약 ${fmt(w)}원</b>`}
-function addCart(k){if(!cItem(k)||!canAdd(k))return;CART[k]=(CART[k]||0)+1;sv('cart',CART);render();const b=$('#cartb');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}
+let clearedCart=null,undoTimer;
+function cartB(){
+  const bar=$('#cartbar'),items=cartL(),undo=!!clearedCart;
+  bar.hidden=!undo&&(!items.length||!st.rate);
+  $('#cartb').hidden=undo;
+  $('#cleared').hidden=!undo;
+  const action=$('#resetCart');
+  action.textContent=undo?'되돌리기':'비우기';
+  action.setAttribute('aria-label',undo?'장바구니 비우기 취소':'장바구니 비우기');
+  if(!bar.hidden&&!undo){
+    const count=items.reduce((a,x)=>a+x.q,0);
+    $('#cartb').innerHTML=`<span>장바구니 ${count}개 · ${st.cur.toUpperCase()}</span><b>약 ${fmt(cartTotal(items,st.cur))}원</b>`;
+  }
+}
+function clearCart(){
+  clearTimeout(undoTimer);
+  if(clearedCart){
+    CART=clearedCart;clearedCart=null;
+  }else{
+    clearedCart=CART;CART={};
+    undoTimer=setTimeout(()=>{clearedCart=null;cartB()},6500);
+  }
+  sv('cart',CART);render();
+}
+function changeQuantity(k,delta){
+  if(!cItem(k)||(delta>0&&!canAdd(k)))return false;
+  const next=(CART[k]||0)+delta;
+  if(next>0)CART[k]=next;else delete CART[k];
+  clearedCart=null;clearTimeout(undoTimer);
+  sv('cart',CART);render();
+  return true;
+}
 function cartHTML(){const L=cartL(),c=st.cur,sym=FX[c]?FX[c][1]:'¥',fx=v=>FX[c]?(c==='twd'?Math.round(v).toLocaleString():v.toFixed(2)):Math.round(v).toLocaleString();if(!L.length)return'<div class="nm">장바구니<button class="shx" aria-label="닫기">×</button></div><div class="ds">담은 상품이 없어요</div>';
   const y=L.reduce((a,x)=>a+x.p*x.q,0),f=L.reduce((a,x)=>a+amt(x.p)*x.q,0);
   const totals=['cny','twd','hkd','usd'].map(code=>[code,Math.round(cartTotal(L,code))]);
@@ -374,16 +441,10 @@ function openCart(){
   sheet.onclick=e=>{
     const btn=e.target.closest('button');if(!btn)return;
     if(btn.matches('.shx,#cok'))return closeSheet();
-    if(btn.id==='cclr'){CART={};sv('cart',CART);render();return closeSheet()}
+    if(btn.id==='cclr'){closeSheet();return clearCart()}
     const {cartCur,cq,d}=btn.dataset;
-    if(cartCur){st.cur=cartCur;save()}
-    else if(cq){
-      if(+d>0&&!canAdd(cq))return;
-      const v=(CART[cq]||0)+ +d;
-      if(v>0)CART[cq]=v;else delete CART[cq];
-      sv('cart',CART);
-    }else return;
-    render();
+    if(cartCur){st.cur=cartCur;save();render()}
+    else if(!cq||!changeQuantity(cq,+d))return;
     const next=[...sheet.querySelectorAll('button')].find(b=>cartCur?b.dataset.cartCur===cartCur:b.dataset.cq===cq&&b.dataset.d===d);
     (next||sheet.querySelector('.shx')).focus({preventScroll:true});
   };
@@ -432,7 +493,10 @@ function vcell(x,m){if(!st.rate)return NA;const E=evl(x,m);if(isNaN(E.c))return 
   return`<i>${fmt(E.c)}원</i><i class="p">${E.pu>0?fP(E.pu):NA}</i><i class="${GOOD(E.r)?'gn':''}">${isNaN(E.u)?NA:fmt(E.u)+'원'}${isNaN(E.r)||!tlab(E.r)?'':`<small class="${PL(E.r)}">${tlab(E.r)}</small>`}</i>`}
 function row(n,s,v,extra='',ch='',op=false){const k=n.lastIndexOf(' ');const n1=/[<>]/.test(n)||k<0?n:n.slice(0,k+1),n2=n1===n?'':n.slice(k+1);return`<div class="row${op?' open':''}" ${extra}><div class="n"><div>${n1}<span class="nw">${n2}<svg class="cv" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></span></div><small>${s}</small></div><div class="v">${v}</div>${ch?`<div class="ic">${ch}</div>`:''}</div>`}
 const segs=a=>{a=a.filter(Boolean);return a.map(t=>`<span class="sg">${t}</span>`).join(' ')};
-const adb=k=>{const n=CART[k]||0;return`<i class="ad"><button class="ca${n?' on':''}" data-ck="${k}" aria-label="${PKM[k]?.nm||esc(cItem(k)?.nm||'상품')} 담기${n?', 현재 '+n+'개':''}">${n||'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'}</button></i>`};
+const adb=k=>{
+  const n=CART[k]||0,name=PKM[k]?.nm||esc(cItem(k)?.nm||'상품');
+  return `<i class="ad">${n?`<button class="ca" data-rm="${k}" aria-label="${name} 하나 빼기">−</button><span class="qty">${n}</span>`:''}<button class="ca${n?' on':''}" data-ck="${k}" aria-label="${name} 담기${n?', 현재 '+n+'개':''}">+</button></i>`;
+};
 const a3m=p=>ali3(p)?'<span class="a3"> +3%</span>':'';
 const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
 const TABN={o:'오리지늄',all:'전체',a:'한정',mc:'월정액',mo:'월간',w:'주간',p:'상시',n:'신입',r:'복귀',u:'내 패키지',v:'가치표'};
@@ -498,7 +562,7 @@ function render(){
 }
 function openHelp(){$('#sheet').innerHTML=`<div class="nm">설명<button class="shx" aria-label="닫기">×</button></div><div class="help">
   <h3>스샷 추가</h3><p>상점에서 패키지를 눌러 <b>구성품 목록</b>이 보이는 화면을 캡처해 올리면 목록에 추가. 끌어다 놓기·붙여넣기(Ctrl+V) 지원. <b>자동 인식</b>을 켜면 캡처 후 돌아오기만 해도 인식.</p>
-  <h3>장바구니</h3><p>상품 오른쪽 <b>+</b>로 담고 통화별 총액을 비교하세요. 수수료는 각 상품을 한 건씩 결제하는 기준입니다.</p>
+  <h3>장바구니</h3><p>상품 옆 <b>＋</b>와 <b>−</b>로 수량을 조절하세요. 담은 상품은 이 브라우저에 저장됩니다. 하단 <b>비우기</b>로 전체를 지울 수 있어요. 수수료는 각 상품을 한 건씩 결제하는 기준입니다.</p>
   <h3>1뽑</h3><p>헤드헌팅 1회 = 합성옥 600 = 헤드헌팅 허가증 1장. 순오리지늄 1개 = 합성옥 180 = <b>0.3뽑</b>. 커널 헤드헌팅 허가증은 제외.</p>
   <h3>1트럭 · 트럭 대비</h3><p><b>1트럭</b> = ¥648 오리지늄(185개 · 55.5뽑). 일반 오리지늄 중 1뽑 효율이 가장 좋아 비교 기준으로 사용. <b>트럭 +20%</b> = 같은 금액으로 1트럭보다 20% 더 받음. 이득은 <span class="gn">빨강</span>, 손해는 <span class="ls">파랑</span>. 오차범위(±3%) 이내는 강조하지 않음.</p>
   <h3>헤드헌팅 / 재료 포함</h3><p><b>헤드헌팅</b> 합성옥·순오리지늄·허가증만 계산. <b>재료 포함</b> 재료·용문폐·경험치를 이성 가치로 환산해 합산.</p>
@@ -663,7 +727,7 @@ function openS(){
   if($('#sbg').hidden){
     LAST=document.activeElement;
     $('#sbg').hidden=false;
-    $('main').inert=$('#cartb').inert=true;
+    $('main').inert=$('#cartbar').inert=true;
     history.pushState({sh:1},'');sheet.scrollTop=0;
   }
   sheet.focus({preventScroll:true});
@@ -671,7 +735,7 @@ function openS(){
 function hideSheet(){
   if($('#sbg').hidden)return;
   $('#sbg').hidden=true;
-  $('main').inert=$('#cartb').inert=false;
+  $('main').inert=$('#cartbar').inert=false;
   LAST?.focus({preventScroll:true});
 }
 function closeSheet(){
@@ -783,8 +847,20 @@ $('#list').addEventListener('input',e=>{if(e.target.id==='vq'){VQ=e.target.value
 $('#list').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-x]')){e.preventDefault();e.target.click()}});
 $('#list').onclick=e=>{const vg=e.target.closest('[data-vg]');if(vg){VG=vg.dataset.vg;document.querySelectorAll('.vgs button').forEach(b=>b.classList.toggle('on',b===vg));$('#vl').innerHTML=vlist();return}const so=e.target.closest('[data-so]');if(so){const k=so.dataset.so;if((st.so||'e')===k)st.sd=!st.sd;else{st.so=k;st.sd=false}save();return render()}const m2=e.target.closest('[data-m2]');if(m2){st.mode=m2.dataset.m2;save();return render()}const ot=e.target.closest('[data-ot]');if(ot){st.ot=ot.dataset.ot;save();return render()}const sc=e.target.closest('[data-s]');if(sc){const g=sc.dataset.s;st.sec=st.sec.includes(g)?st.sec.filter(x=>x!==g):[...st.sec,g];save();return render()}const b=e.target.closest('[data-e]');if(b)return openSheet(b.dataset.e);const r=e.target.closest('[data-x]');if(r)togPk(r)};
 
-$('#cartb').onclick=openCart;cartB();
-$('#list').addEventListener('click',e=>{const c=e.target.closest('[data-ck]');if(c){e.stopPropagation();e.preventDefault();addCart(c.dataset.ck)}else if(e.target.closest('.row .ad')){e.stopPropagation();e.preventDefault()}},true);
+$('#cartb').onclick=openCart;
+$('#resetCart').onclick=clearCart;
+$('#list').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-ck],[data-rm]');
+  if(!btn&&!e.target.closest('.row .ad'))return;
+  e.stopPropagation();e.preventDefault();
+  if(!btn)return;
+  const {ck,rm}=btn.dataset,key=ck||rm;
+  if(!changeQuantity(key,ck?1:-1))return;
+  const bar=$('#cartbar');
+  bar.classList.remove('bump');void bar.offsetWidth;bar.classList.add('bump');
+  const attr=rm&&CART[key]?'data-rm':'data-ck';
+  document.querySelector(`[${attr}="${CSS.escape(key)}"]`)?.focus({preventScroll:true});
+},true);
 $('#fab').onclick=()=>$('#file').click();$('#rdr2').onclick=()=>setRadar(!RADAR);$('#rdr2').classList.toggle('on',RADAR);$('#rdr2').setAttribute('aria-pressed',RADAR);$('#fab').classList.toggle('on',RADAR);
 $('#file').onchange=e=>{if(e.target.files.length)scan([...e.target.files]);e.target.value=''};
 addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].filter(x=>x.type.startsWith('image/'));if(f.length){e.preventDefault();scan(f)}});
