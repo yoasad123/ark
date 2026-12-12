@@ -132,7 +132,7 @@ h2>span:first-child{display:flex;flex-wrap:wrap;gap:0 14px}h2 .so+.so{margin-lef
 .bx .hi{color:var(--a);font-weight:600}
 .sheet .r1{padding:8px 0}.sheet .r1 .seg{margin:0}.sheet .r1 .seg button{min-height:34px;padding:5px 8px;font-size:13px}.sheet .seg{flex-wrap:wrap}.sheet .dl small{display:block;font-size:12px;color:var(--s)}.sheet .dl>span:first-child{white-space:nowrap}.fo{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--l);font-size:13px;line-height:1.7;color:var(--s)}.fo b{color:var(--t)}.lb small{font-weight:400}#pay small{color:var(--s);font-size:13px}.cb{margin-top:8px;padding:8px 16px;border-radius:10px;background:var(--l);font-weight:600;font-size:14px}
 .row .nt{color:var(--t);font-weight:500;white-space:nowrap}.row .cv{color:var(--g);vertical-align:-2px;margin-left:4px}.row .v small b{font-weight:600;color:var(--s)}.row .v small b.hi{color:var(--a)}
-.sg{white-space:nowrap}.row .n small{word-break:keep-all}
+.sg{white-space:nowrap;display:inline-block;margin-right:4px}.row .n small{word-break:keep-all}
 :focus-visible{outline:2px solid var(--a);outline-offset:2px;border-radius:6px}.sheet input:focus-visible{outline:none}
 .intro{font-size:14px;color:var(--s);line-height:1.6;margin:-16px 0 24px;word-break:keep-all}.intro button{color:var(--a);font-weight:600;font-size:14px;padding:0}
 .hint{font-size:13px;color:var(--s);margin:10px 0 0;line-height:1.6;word-break:keep-all}.hint button{color:var(--a);font-weight:600;font-size:13px;padding:0}
@@ -202,17 +202,59 @@ h2>span:first-child{display:flex;flex-wrap:wrap;gap:0 14px}h2 .so+.so{margin-lef
 .nw{white-space:nowrap}main{overflow-x:clip}
 [lang=zh-CN],.zh{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC","Pretendard Variable",sans-serif}
 @media(max-width:420px){.og td{padding-left:4px}.og td:nth-child(3),.og th:nth-child(3){padding-left:6px}.og td.ad{width:24px;padding-left:6px}.og .ca{width:24px;height:24px}}
+.jn{flex-wrap:wrap;margin-right:0;padding-right:0}
+.jn button{padding:7px 12px}
+#pay .pi.on{white-space:normal;word-break:keep-all}
+.sheet label.lb{display:block;margin:16px 0 6px}
+.sheet .choice{display:block;width:100%;font:inherit;font-size:15px;color:var(--t);background:var(--l);border:1px solid var(--g);border-radius:10px;padding:12px}
+.sheet:has(.applyBoth) .sb{margin-top:0}
+.sheet .applyBoth{width:100%;min-height:44px;color:var(--a);font-size:14px;font-weight:600}
+.sheet .sb button:disabled{background:var(--l);color:var(--s);cursor:default}
+.original{font-size:13px;color:var(--s);overflow-wrap:anywhere;margin:4px 0 8px}
+@media(max-width:440px){
+  .jn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .jn button{padding:6px 0;font-size:13px;letter-spacing:-.03em}
+  .row[data-x]{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 6px;border-top:1px solid var(--l);border-radius:0;padding-top:13px;padding-bottom:13px}
+  .row[data-x] .n{display:contents}
+  .row[data-x] .n div,.row[data-x] .ic{grid-column:1/-1}
+  .row[data-x] .n small{grid-column:1;grid-row:2;align-self:start}
+  .row[data-x] .v{grid-column:2;grid-row:2}
+  .row[data-x] .sg,.row[data-x] .nt{white-space:normal;overflow-wrap:anywhere}
+  .row[data-x] .nw{white-space:normal}
+  .row[data-x] .ic{margin-top:0}
+  .row.thg{padding-bottom:8px}
+  .hd h1{font-size:clamp(17px,5.3vw,20px)}
+  .ph{margin-top:20px}
+  .jn{margin-top:4px}
+}
+@media(max-width:560px){
+  .og td:first-child{padding-left:0}
+  .og .ol{display:inline-grid;grid-template-columns:auto auto;column-gap:4px;align-items:center}
+  .og .tkl,.og .a3{grid-column:1/-1;font-size:11px}
+  .og .a3{grid-row:3}
+  .og{font-size:14px}
+  .og .dot{display:none}
+  .og td{padding-left:4px}
+}
+@media(max-width:390px){
+  .og .oi{display:none}
+  .og{font-size:13px}
+  .og .ol{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.3}
+  .og .a3{order:1}
+  .og td.ad{padding-left:4px}
+  .row .v i small{font-size:11px}
+}
 </style>
 </head>
 <body>
 <main>
   <header class="hd"><h1>명방 빌리빌리 서버<br>환율 계산</h1><span class="top"><button class="rf" id="fab" aria-label="스샷 추가" title="게임 상점 캡처를 올리면 구성품을 읽어 목록에 추가"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-4.5-4.5L5 21"/></svg><span class="ft2">스샷 추가</span></button><button class="at" id="rdr2" title="켜 두면 캡처하고 돌아오기만 해도 인식해요">자동 인식</button><button class="rf" id="th" aria-label="다크 모드 전환"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></span></header>
   <p class="intro">패키지 <b>1뽑(합성옥 600)당 원화 가격</b> 비교 · <button id="hlp">설명</button></p>
-  <div class="cap"><span>¥1 가격 · <span class="crl" id="crl"></span></span><button class="rfs" id="rf" aria-label="환율 새로고침"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg></button></div>
+  <div class="cap"><span>¥1당 원화 · 1트럭 기준 · <span class="crl" id="crl"></span></span><button class="rfs" id="rf" aria-label="환율 새로고침"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg></button></div>
   <div class="cml"><span>알리페이</span><span>페이팔</span></div>
   <div class="seg cs" id="cur"></div>
   
-  <div class="prw"><button class="pb" id="pay" aria-label="결제 수수료 변경"></button></div>
+  <div class="prw"><button class="pb" id="pay"></button></div>
   <div class="ph"><h2>패키지</h2><div class="seg" id="mode"><button data-m="g">헤드헌팅</button><button data-m="a">재료 포함</button></div><div class="seg" id="ots"><button data-ot="b">일반</button><button data-ot="f">초회</button></div></div>
   <nav class="jn" id="jn"></nav>
   <div id="list"></div>
@@ -293,7 +335,7 @@ function ivOf(n){const a=accOf(),v=IV[n]||0;if(n==='龙门币')return .0036*a[2]
 function value(items,m){let v=0;for(const[k,c]of Object.entries(items)){if(KERN(k))continue;v+=m==='g'?(PULL[k]||0)*c:(PULL[k]!=null?PULL[k]*450:ivOf(k))*c/135}return v}
 const FX={twd:[p=>Math.ceil(p*4.61-1e-9),'NT$','TWD',0],hkd:[p=>Math.round(p*115)/100,'HK$','HKD',2],usd:[p=>Math.round(p*15)/100,'US$','USD',2]};
 function amt(p,c=st.cur){return FX[c]?FX[c][0](p):p}
-const UP_END=Date.parse('2026-07-11T00:00:00+08:00');
+
 if(!st.pay){const o=ld('pay4',null)||{kind:'t',br:'v',sv:.25,fee:0,u:false,pp:'c'};if(!o.kind){o.kind=(+o.fee>0)?'m':'t';o.br=o.u?'u':'v';o.sv=.25}const b={kind:o.kind,br:o.br||'v',sv:o.sv??.25,fee:o.fee||0};st.pay={a:{...b,u:!!o.u},p:{...b,pp:o.pp||'c'}}}
 const BRF={v:1.1,v0:1,m:1,u:.8,a:1.4},BRN={v:'비자 1.1%',v0:'비자 1% (구형)',m:'마스터 1%',u:'유니온 0.8%',a:'아멕스 1.4%'},PPF=1.01,TTS=1;
 const SVO=[['.18','신한·현대 0.18%'],['.2','삼성·롯데·하나 0.2%'],['.25','국민·NH·씨티 0.25%'],['.3','우리 0.3%'],['f','체크 건당 $0.5']];
@@ -323,16 +365,16 @@ function vcell(x,m){if(!st.rate)return NA;const E=evl(x,m);if(isNaN(E.c))return 
   if(m==='a')return`<i>${fmt(E.c)}원${E.tot>0?`<small>가치 ${fmt(E.tot)}원</small>`:''}</i><i class="p">${E.pu>0?fP(E.pu):NA}</i><i class="${PL(E.r)}">${isNaN(E.r)?NA:tpct(E.r)}</i>`;
   return`<i>${fmt(E.c)}원</i><i class="p">${E.pu>0?fP(E.pu):NA}</i><i class="${GOOD(E.r)?'gn':''}">${isNaN(E.u)?NA:fmt(E.u)+'원'}${isNaN(E.r)||!tlab(E.r)?'':`<small class="${PL(E.r)}">${tlab(E.r)}</small>`}</i>`}
 function row(n,s,v,extra='',ch='',op=false){const k=n.lastIndexOf(' ');const n1=/[<>]/.test(n)||k<0?n:n.slice(0,k+1),n2=n1===n?'':n.slice(k+1);return`<div class="row${op?' open':''}" ${extra}><div class="n"><div>${n1}<span class="nw">${n2}<svg class="cv" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></span></div><small>${s}</small></div><div class="v">${v}</div>${ch?`<div class="ic">${ch}</div>`:''}</div>`}
-const segs=a=>{a=a.filter(Boolean);return a.map((t,i)=>`<span class="sg">${i?'·\u00a0':''}${t}</span>`).join(' ')};
+const segs=a=>{a=a.filter(Boolean);return a.map(t=>`<span class="sg">${t}</span>`).join(' ')};
 const adb=k=>{const n=CART[k]||0;return`<i class="ad"><button class="ca${n?' on':''}" data-ck="${k}" aria-label="장바구니에 담기">${n||'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'}</button></i>`};
 const a3m=p=>ali3(p)?'<span class="a3"> +3%</span>':'';
 const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
 const TABN={o:'오리지늄',all:'전체',a:'한정',mc:'월정액',mo:'월간',w:'주간',p:'상시',n:'신입',r:'복귀',u:'내 패키지',v:'가치표'};
 const TABT={a:'기간 한정',n:'신입 패키지 (계정당 1회)',r:'복귀 유저',v:'아이템 가치표'};
-const ALLG='a mc mo w p'.split(' ');
+
 let PKREADY=false,PKSRC='';
-function payLine(){const up=Date.now()<UP_END,cn=!FX[st.cur],rt=cn?'a':'p',P=st.pay[rt],ex=cn?(isU()?' · ¥200 초과 3% 면제':' · ¥200 초과 +3%'):P.pp==='p'&&st.cur!=='usd'?' · 페이팔 환전 +1%':'';
-  return`<span class="pl">예상 수수료</span><span class="pi on">${feeP(rt)}%${fixK(rt)?' + $0.5':''}${ex}</span><u aria-hidden="true">변경</u>`}
+function payLine(){const cn=!FX[st.cur],rt=cn?'a':'p',P=st.pay[rt],ex=cn?(isU()?' · ¥200 초과 3% 면제':' · ¥200 초과 +3%'):P.pp==='p'&&st.cur!=='usd'?' · 페이팔 환전 +1%':'';
+  return`<span class="pl">${{t:'트래블',c:'신용·체크',m:'직접 입력'}[P.kind]} 수수료</span><span class="pi on">${feeP(rt)}%${fixK(rt)?' + $0.5':''}${ex}</span><u>변경</u>`}
 const VGRP=['가챠','육성권','칩','재료','경험치','스킬 개론','용문폐','이성','꾸미기'];
 const VGN={'가챠':'뽑기 재화','육성권':'육성권·특훈','칩':'칩','재료':'재료·기타','경험치':'작전기록 (경험치)','스킬 개론':'스킬 개론','용문폐':'용문폐','이성':'이성 회복','꾸미기':'스킨'};
 let VQ='';
@@ -357,23 +399,24 @@ function render(){
   const CU=[['cny','위안'],['twd','대만달러'],['hkd','홍콩달러'],['usd','미국달러']].map(c=>[...c,r?krw(648,c[0])/648:0]);
   const lo=Math.min(...CU.map(c=>c[2])),best=CU.find(c=>c[2]<=lo+1e-9);
   $('#cur').innerHTML=CU.map(([c,n,v])=>`<button class="${c===st.cur?'on':''}" data-c="${c}"><b>${c.toUpperCase()}</b><small>${n}</small><em class="${r&&c===best[0]?'lo':''}">${r?fmtR(v):'—'}</em></button>`).join('');
-  $('#crl').innerHTML=r?'':'환율을 불러오는 중이에요';
-  if(r&&r.t){const d=new Date(r.d||r.t),t=new Date(r.t);$('#crl').innerHTML=`<span title="받은 시각 ${md(t)} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}">환율 ${md(d)} 기준</span>`}
+  $('#crl').textContent=r?'':rateFailed?'연결 실패':'불러오는 중…';
+  if(r&&r.t){const d=new Date(r.d||r.t),t=new Date(r.t);$('#crl').innerHTML=`<span title="받은 시각 ${md(t)} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}">${rateFailed?'저장본 ':''}${md(d)}</span>`}
   $('#pay').innerHTML=payLine();
   $('#pkt').textContent=PKSRC;
   document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===st.mode));
   const m=st.mode,L=[],r0=x=>st.rate?evl(x,m).r:NaN;
   let c8=0;packs().forEach(k=>{const m8=k.id[0]==='y'&&CHIP8.test(k.name);if(m8&&c8++)return;const e=k.end&&k.end<4e12?md(new Date(k.end))+'까지':'';
-    const g=k.id[0]!=='y'?'u':k.name==='月卡'?'mc':k.type==='return'||/^归航/.test(k.name)?'r':k.type==='newbie'?'n':k.type==='activity'||k.type==='chip'?'a':k.type==='monthly'?'mo':k.type==='weekly'?'w':'p';
+    const g=k.id[0]!=='y'?'u':k.name==='月卡'?'mo':k.type==='return'||/^归航/.test(k.name)?'r':k.type==='newbie'?'n':k.type==='activity'||k.type==='chip'?'a':k.type==='monthly'?'mo':k.type==='weekly'?'w':'p';
     const d=m8?'':NOTE[k.name];
     L.push({x:k.id,id:k.id,name:k.name,g,p:k.price,items:k.items,cn:m8?'<span lang="zh-CN">芯片礼包</span>':pnR(k.name)!==k.name?`<span lang="zh-CN">${esc(k.name)}</span>`:'',nm:(m8?'직군 칩 패키지':pn(k.name)),sp:sub(k.price)+a3m(k.price),e,ch:chips(k.items,m8),d,gen:m8})});
   const V=L;PKM={};V.forEach(x=>{PKM[x.x]=x;const r=r0(x);x.r=isNaN(r)?-9:r});const so=st.so||'e';V.forEach(x=>x.pu=value(x.items,'g'));V.sort(so==='p'?(a,b)=>a.p-b.p||b.r-a.r:so==='n'?(a,b)=>b.pu-a.pu||b.r-a.r:(a,b)=>b.r-a.r||a.p-b.p);if(st.sd)V.reverse();{const nv=so==='p'?()=>0:so==='n'?x=>!(x.pu>0):x=>x.r===-9,A=V.filter(x=>!nv(x)),B=V.filter(nv);V.length=0;V.push(...A,...B)}
   const ed=x=>x.id&&x.id[0]!=='y';
-  const one=x=>row(x.nm,segs([x.cn,x.sp,x.e,x.d?`<span class="nt">${x.d}</span>`:'']),vcell(x,m)+adb(x.x),`data-x="${x.x}" tabindex="0" role="button" aria-expanded="${OPEN.has(x.x)}"`,(OPEN.has(x.x)&&r?chipsD(x):x.ch)||'',OPEN.has(x.x));
-  const og=r?`<table class="og"><tr><th>상품</th><th>가격</th><th>뽑</th><th>1뽑</th><th></th></tr>${TIERS.map(([p,n,f])=>{const c=st.ot==='f'?f:n;return`<tr${p===648&&st.ot!=='f'?' class="tk"':''}><td><span class="oi"><img src="${ICON('至纯源石')}" width="22" height="22" alt="" onerror="this.remove()"></span><span class="ol">${p===648&&st.ot!=='f'?'<span class="tkl">1트럭 </span>':''}¥${p}${a3m(p)} · <b class="oc">${c}개</b></span></td><td>${fmt(krw(p))}원</td><td>${fP(c*.3)}</td><td class="${st.ot==='f'?'f':''}">${fmt(cost(p)/(c*.3))}원</td><td class="ad">${adb('o'+p+(st.ot==='f'?'f':'')).replace(/^<i class="ad">|<\/i>$/g,'')}</td></tr>`}).join('')}</table>`:'';
-  uT=r?cost(648)/(185*.3):0;let h=r?'':'<div class="bx">환율을 불러오는 중이에요</div>';
-  const SEC={o:['오리지늄',null]};{const A=V.filter(x=>ALLG.includes(x.g));if(A.length)SEC.all=['전체',A]}['a','mc','mo','w','p','n','r','u'].forEach(g=>{const A=V.filter(x=>x.g===g);if(A.length)SEC[g]=[TABT[g]||TABN[g],A]});SEC.v=[TABT.v,null];
-  let tab=st.tab;if(!SEC[tab]){tab='o';if(PKREADY){st.tab='o';history.replaceState(history.state,'','#o')}}
+  const one=x=>row(x.nm,segs([tab==='all'&&['n','r'].includes(x.g)&&!x.nm.startsWith(TABN[x.g])?TABN[x.g]+' 전용':'',x.sp,x.e,x.d?`<span class="nt">${x.d}</span>`:'']),vcell(x,m)+adb(x.x),`data-x="${x.x}" tabindex="0" role="button" aria-expanded="${OPEN.has(x.x)}"`,(OPEN.has(x.x)&&r?chipsD(x):x.ch)||'',OPEN.has(x.x));
+  const og=r?`<table class="og"><tr><th>상품</th><th>가격</th><th>뽑</th><th>1뽑</th><th></th></tr>${TIERS.map(([p,n,f])=>{const c=st.ot==='f'?f:n;return`<tr${p===648&&st.ot!=='f'?' class="tk"':''}><td><span class="oi"><img src="${ICON('至纯源石')}" width="22" height="22" alt="" onerror="this.remove()"></span><span class="ol">${p===648&&st.ot!=='f'?'<span class="tkl">1트럭 </span>':''}<span>¥${p}</span>${a3m(p)}<span class="dot"> · </span><b class="oc">${c}개</b></span></td><td>${fmt(krw(p))}원</td><td>${fP(c*.3)}</td><td class="${st.ot==='f'?'f':''}">${fmt(cost(p)/(c*.3))}원</td><td class="ad">${adb('o'+p+(st.ot==='f'?'f':'')).replace(/^<i class="ad">|<\/i>$/g,'')}</td></tr>`}).join('')}</table>`:'';
+  uT=r?cost(648)/(185*.3):0;let h=r?'':`<div class="bx">${rateFailed?'환율을 받지 못했어요. 연결을 확인하고 위의 새로고침을 눌러 주세요.':'환율을 불러오는 중이에요'}</div>`;
+  const SEC={o:['오리지늄',null]};{const A=V.filter(x=>x.g!=='u');if(A.length)SEC.all=['전체',A]}['a','mo','w','p','n','r','u'].forEach(g=>{const A=V.filter(x=>x.g===g);if(A.length)SEC[g]=[TABT[g]||TABN[g],A]});SEC.v=[TABT.v,null];
+  let tab=st.tab==='mc'?'mo':st.tab;if(!Object.hasOwn(SEC,tab)){tab='o';if(PKREADY){st.tab='o';history.replaceState(history.state,'','#o')}}
+  $('.ph h2').textContent=tab==='o'?'오리지늄':tab==='v'?'아이템 가치표':tab==='all'?'전체 패키지':tab==='u'?TABN.u:TABN[tab]+' 패키지';
   $('#mode').style.display=tab==='o'||tab==='v'?'none':'';$('#ots').style.display=tab==='o'&&r?'':'none';document.querySelectorAll('#ots button').forEach(b=>b.classList.toggle('on',b.dataset.ot===st.ot));
   document.title=(tab==='o'?'':TABN[tab]+' · ')+'명방 빌리빌리 서버 환율 계산';
   if(tab==='o')h+=og;else if(tab==='v')h+=vtab();else if(r){
@@ -392,13 +435,19 @@ function openHelp(){$('#sheet').innerHTML=`<div class="nm">설명<button class="
   <h3>1트럭 · 트럭 대비</h3><p><b>1트럭</b> = ¥648 오리지늄(185개 · 55.5뽑). 오리지늄 중 1뽑 효율이 가장 좋아 비교 기준으로 사용. <b>트럭 +20%</b> = 같은 금액으로 1트럭보다 20% 더 받음. 이득은 <span class="gn">빨강</span>, 손해는 <span class="ls">파랑</span>. 오차범위(±3%) 이내는 강조하지 않음.</p>
   <h3>헤드헌팅 / 재료 포함</h3><p><b>헤드헌팅</b> 합성옥·순오리지늄·허가증만 계산. <b>재료 포함</b> 재료·용문폐·경험치를 이성 가치로 환산해 합산.</p>
   <h3>신입 / 초회</h3><p><b>신입</b> 계정당 1회 한정. <b>초회</b> 오리지늄 단계별 첫 구매 보너스(¥648 기준 260개).</p>
-  <h3>이성 가치</h3><p>아이템별 평균 획득 이성(一图流 통계)을 원화로 환산. 이성 135 = 순오리지늄 1개.</p>
+  <h3>이성 가치</h3><p>一图流 통계를 바탕으로 아이템 가치를 원화로 환산. 작전기록은 경험치 1을 용문폐 1과 같은 가치로 계산. 이성 135 = 순오리지늄 1개.</p>
   <h3>결제 통화</h3><p>알리페이 <b>CNY</b> · 페이팔 <b>TWD·HKD·USD</b>. 페이팔 가격은 빌리빌리가 정한 고정 배율: NT$ = ¥×4.61(올림) · HK$ = ¥×1.15 · US$ = ¥×0.15.</p>
   <p>페이팔 결제창 기본값은 <b>USD 사용</b>. 결제할 때마다 <b>사용 가능한 통화 옵션</b>에서 TWD·HKD 사용으로 변경해야 페이팔 환전 수수료 1%가 붙지 않음.</p>
   <h3>카드 수수료</h3><p><b>신용·체크</b> 브랜드 수수료(비자 1.1% · 마스터 1%) + 카드사 해외 이용 수수료. 환전 환율(전신환매도율)은 카드사마다 다르며 시장 환율보다 약 1% 높음.</p>
   <p><b>트래블 카드</b> 환율 우대 · 해외 결제 수수료 면제.</p>
   <h3>¥1 가격</h3><p>수수료를 포함한 ¥1당 원화. 결제 금액에 따라 수수료가 달라져 1트럭(¥648) 1회 결제 기준으로 계산.</p>
-  </div><div class="sb"><button class="p" id="pok">확인</button></div>`;openS();$('#pok').onclick=closeSheet;$('#sheet').onclick=e=>{if(e.target.closest('.shx'))closeSheet()}}
+  </div><div class="sb"><button class="p" id="pok" ${P?'':'disabled'}>${P?'완료':'금액과 날짜를 입력해 주세요'}</button></div>`;
+  $('#sheet').onchange=e=>{
+    const key=e.target.dataset.field;
+    if(!P||!key)return;
+    P[key]=key==='sv'&&e.target.value!=='f'?+e.target.value:e.target.value;
+    save();render();openPay('s');$('#fee-'+key).focus({preventScroll:true});
+  };openS();$('#pok').onclick=closeSheet;$('#sheet').onclick=e=>{if(e.target.closest('.shx'))closeSheet()}}
 
 const med=a=>{a=a.filter(x=>x>0).sort((x,y)=>x-y);const n=a.length;return n?(n%2?a[n>>1]:(a[n/2-1]+a[n/2])/2):0};
 const J=u=>fetch(u,AbortSignal.timeout?{signal:AbortSignal.timeout(8000)}:{}).then(r=>r.ok?r.json():null).catch(()=>null);
@@ -406,11 +455,15 @@ const FZ=d=>J(`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${d}/v1/cu
 const FR=d=>J(`https://api.frankfurter.dev/v1/${d}?base=USD&symbols=KRW,CNY,HKD`).then(j=>j&&{...j.rates,_d:Date.parse(j.date)});
 const ER=()=>J('https://open.er-api.com/v6/latest/USD').then(j=>j&&{...j.rates,_d:j.time_last_update_unix*1000});
 function usdMed(L,all=1){L=L.filter(Boolean);const o={};for(const k of['KRW','CNY','TWD','HKD'])o[k]=med(L.map(x=>x[k]));return o.KRW&&o.CNY&&(!all||o.TWD&&o.HKD)?o:null}
+let rateFailed=false;
 async function fetchRate(u){
+  if($('#rf').classList.contains('spin'))return;
+  rateFailed=false;
+  if(!st.rate)render();
   $('#rf').classList.add('spin');
   const S=await Promise.all([ER(),FZ('latest'),FR('latest')]),o=usdMed(S),dd=S.filter(Boolean).map(x=>x._d).filter(x=>x>0);
   if(o){st.rate={KRW:o.KRW/o.CNY,TWD:o.TWD/o.CNY,HKD:o.HKD/o.CNY,USD:1/o.CNY,t:Date.now(),d:dd.length?Math.max(...dd):0};sv('rate',st.rate)}
-  $('#rf').classList.remove('spin');render();if(u)toast(o?'환율을 새로 받았어요':'환율을 못 받았어요');
+  rateFailed=!o;$('#rf').classList.remove('spin');render();if(u)toast(o?'환율을 새로 받았어요':'환율을 못 받았어요');
 }
 
 /* ---------- OCR ---------- */
@@ -536,7 +589,7 @@ let PKM={};
 function chipsD(x){const wps=WPS(),ut=UT(),E=evl(x,'a'),G=evl(x,'g'),gn=n=>x.gen&&/双芯片$/.test(n)?'직군 듀얼 칩':x.gen&&/芯片$/.test(n)?'직군 칩':kn(n);
   const it=Object.entries(x.items).map(([n,c])=>{const k=KERN(n),g=PULL[n]!=null,w=k?0:g?(PULL[n]||0)*c*ut:ivOf(n)*c*wps,ic=ICON(n);
     return`<i class="dt">${ic?`<img src="${ICON(n)}" width="18" height="18" alt="" onerror="this.remove()">`:'<span class="ipx"></span>'}<span>${gn(n)} <b>${cnt(c)}</b></span><em>${k?'뽑 제외':fmt(w)+'원'}</em></i>`}).join('');
-  return`<div class="dg">${it}</div>${st.mode==='a'||(x.id&&x.id[0]!=='y')?`<div class="sm">${st.mode==='a'?`가치 <b>${fmt(E.tot)}원</b> = 뽑 ${fP(E.pu)} × ${fmt(ut)}원 + 재료 ${fmt(E.mw)}원`:''}${x.id&&x.id[0]!=='y'?` <button class="ed" data-e="${x.id}">수정</button>`:''}</div>`:''}`}
+  return`${x.cn?`<div class="original">${x.cn}</div>`:''}<div class="dg">${it}</div>${st.mode==='a'||(x.id&&x.id[0]!=='y')?`<div class="sm">${st.mode==='a'?`가치 <b>${fmt(E.tot)}원</b> = 뽑 ${fP(E.pu)} × ${fmt(ut)}원 + 재료 ${fmt(E.mw)}원`:''}${x.id&&x.id[0]!=='y'?` <button class="ed" data-e="${x.id}">수정</button>`:''}</div>`:''}`}
 function togPk(row){const id=row.dataset.x,x=PKM[id];if(!x||!st.rate)return;const op=!OPEN.has(id),ic=row.querySelector('.ic');
   op?OPEN.add(id):OPEN.delete(id);row.classList.toggle('open',op);row.setAttribute('aria-expanded',op);
   if(ic){ic.innerHTML=op?chipsD(x):x.ch;ic.classList.remove('fin');ic.offsetWidth;ic.classList.add('fin')}}
@@ -546,38 +599,72 @@ addEventListener('popstate',()=>{$('#sbg').hidden=true});
 $('#sbg').onclick=e=>{if(e.target.id==='sbg')closeSheet()};
 addEventListener('keydown',e=>{if($('#sbg').hidden)return;if(e.key==='Escape')closeSheet();else if(e.key==='Enter'&&e.target.closest&&e.target.closest('#sheet')&&$('#calc')&&['ca','ck','cd'].includes(e.target.id))$('#calc').click()});
 const TODAY=()=>new Date(Date.now()+324e5).toISOString().slice(0,10);
-const CALC={c:'twd',u:'y',a:'',k:'',d:TODAY(),r:''};
-const num=v=>+String(v).replace(/[,\s]/g,'');
+const CALC={c:'twd',u:'y',a:'',k:'',d:TODAY()};
+const num=v=>{const n=+String(v).replace(/[,\s]/g,'');return Number.isFinite(n)?n:0};
 function cfx(){const ca=num(CALC.a),f=ca&&CALC.c!=='cny'?FX[CALC.c]:null;return f?'= '+f[1]+f[0](ca).toLocaleString(undefined,{maximumFractionDigits:2}):''}
-let PRT='s';function openPay(mo=PRT){PRT=mo;const rt=RT(st.cur),up=Date.now()<UP_END,sg=(k,o,cur)=>`<div class="seg">${o.map(([v,t])=>`<button data-${k}="${v}" class="${cur==v?'on':''}">${t}</button>`).join('')}</div>`;
-  if(mo==='c'&&CALC.c!==st.cur){if(CALC.u==='f')CALC.a='';CALC.c=st.cur;CALC.r='';if(st.cur==='cny')CALC.u='y'}
+let feeRequest=0;
+function feeSelect(key,label,options,current){
+  return `<label class="lb" for="fee-${key}">${label}</label><select class="choice" id="fee-${key}" data-field="${key}">${options.map(([v,t])=>`<option value="${v}" ${v==current?'selected':''}>${t}</option>`).join('')}</select>`;
+}
+let PRT='s';function openPay(mo=PRT){PRT=mo;feeRequest++;const rt=RT(st.cur),sg=(k,o,cur)=>`<div class="seg">${o.map(([v,t])=>`<button aria-pressed="${cur==v}" data-${k}="${v}" class="${cur==v?'on':''}">${t}</button>`).join('')}</div>`;
+  if(mo==='c'&&CALC.c!==st.cur){if(CALC.u==='f')CALC.a='';CALC.k='';CALC.c=st.cur;if(st.cur==='cny')CALC.u='y'}
   const P=mo==='c'?null:st.pay[rt];let h=`<div class="nm">${rt==='a'?'알리페이':'페이팔'} 수수료<small>${st.cur.toUpperCase()}</small><button class="shx" aria-label="닫기">×</button></div><div class="seg ptab">${[['s','카드'],['c','직접 입력']].map(([k,t])=>`<button data-pt="${k}" class="${mo===k?'on':''}">${t}</button>`).join('')}</div>`;
-  if(P){h+=`${sg('kind',[['t','트래블 · 수수료 면제'],['c','신용·체크'],...(P.kind==='m'?[['m','직접']]:[])],P.kind)}
-  ${P.kind==='c'?`<div class="lb">브랜드</div>${sg('br',Object.keys(BRF).map(k=>[k,BRN[k]]),P.br)}<div class="lb">카드사</div>${sg('sv',SVO,String(P.sv).replace(/^0/,''))}<div class="ds">카드사 환율 차이(약 1%) 포함</div>`:''}
+  if(P){h+=`${sg('kind',[['t','트래블 0%'],['c','신용·체크'],...(P.kind==='m'?[['m','직접']]:[])],P.kind)}
+  ${P.kind==='c'?`${feeSelect('br','국제 브랜드',Object.entries(BRN),P.br)}${feeSelect('sv','카드사 수수료',SVO,P.sv)}<div class="ds">예상 수수료 ${feeP(rt)}%${P.sv==='f'?' + 건당 $0.5':''} · 카드사 환율 차이 약 1% 포함</div>`:''}
   ${P.kind==='m'?`<div class="dl r1"><span>수수료</span><span class="fi"><input id="pfee" inputmode="decimal" autocomplete="off" placeholder="0" value="${P.fee||''}">%</span></div><div class="ds" id="ferr"></div>`:''}
-  ${rt==='a'?`<div class="lb">¥200 초과 3% 면제 프로모션</div>${sg('u',[['0','미적용'],['1','적용']],P.u?'1':'0')}${P.u?'':'<div class="ds">¥200 초과 결제 시 +3%</div>'}`:st.cur==='usd'?'':(()=>{const r=st.rate,c=FX[st.cur][2],n=amt(648),us=r?n*r.USD/r[c]*PPF:0,ls=r?n*r.KRW/r[c]*(PPF-1):0;return`<div class="lb">통화 옵션<button class="qm" type="button" aria-label="통화 옵션 설명">?</button><div class="qp" role="tooltip"><b>사용 가능한 통화 옵션 (¥648 기준)</b><div class="qo on"><i></i><span>${c} 사용 · ${FX[st.cur][1]}${n.toLocaleString()}</span><small>권장</small></div><div class="qo"><i></i><span>USD 사용 · US$${us.toFixed(2)}</span><small class="r">약 ${fmt(ls)}원 손해</small></div></div></div>${sg('pp',[['c',c+' 사용'],['p','USD 사용 · 페이팔 환전 +1%']],P.pp)}<div class="ds">기본값이 <b>USD 사용</b>이라 결제할 때마다 <b>${c} 사용</b>으로 바꿔야 해요</div>`})()}`}
-  else h+=`<div class="dl"><span>가격${st.cur==='cny'?'':`<span class="useg">${[['y','¥'],['f',FX[st.cur][1]]].map(([k,t])=>`<button data-cu="${k}" class="${CALC.u===k?'on':''}">${t}</button>`).join('')}</span>`}</span><span class="fi">${st.cur!=='cny'&&CALC.u==='f'?FX[st.cur][1]:'¥'}<input id="ca" inputmode="decimal" autocomplete="off" value="${CALC.a}"></span></div>
-  <div class="dl"><span>청구된 원화</span><span class="fi"><input id="ck" inputmode="numeric" autocomplete="off" value="${CALC.k}">원</span></div>
-  <div class="dl"><span>결제한 날</span><span class="fi"><input id="cd" type="date" max="${TODAY()}" value="${CALC.d}" style="width:140px!important"></span></div>
-  <div id="cr">${CALC.r}</div>`;
-  $('#sheet').innerHTML=h+`<div class="sb"><button class="p" id="pok">확인</button></div>`;
+  ${rt==='a'?`<div class="lb">¥200 초과 3% 면제 프로모션</div>${sg('u',[['0','미적용'],['1','적용']],P.u?'1':'0')}${P.u?'':'<div class="ds">¥200 초과 결제 시 +3%</div>'}`:st.cur==='usd'?'':(()=>{const r=st.rate,c=FX[st.cur][2],n=amt(648),us=r?n*r.USD/r[c]*PPF:0,ls=r?n*r.KRW/r[c]*(PPF-1):0;return`<div class="lb">통화 옵션<button class="qm" type="button" aria-label="통화 옵션 설명">?</button><div class="qp" role="tooltip"><b>사용 가능한 통화 옵션 (¥648 기준)</b><div class="qo on"><i></i><span>${c} 사용 · ${FX[st.cur][1]}${n.toLocaleString()}</span><small>권장</small></div><div class="qo"><i></i><span>USD 사용 · US$${us.toFixed(2)}</span><small class="r">약 ${fmt(ls)}원 손해</small></div></div></div>${sg('pp',[['c',c+' 사용'],['p','USD 사용 · 페이팔 환전 +1%']],P.pp)}<div class="ds">결제 전에 <b>${c} 사용</b>을 선택했는지 확인하세요</div>`})()}`}
+  else h+=`<div class="dl"><span>가격${st.cur==='cny'?'':`<span class="useg">${[['y','¥'],['f',FX[st.cur][1]]].map(([k,t])=>`<button data-cu="${k}" class="${CALC.u===k?'on':''}">${t}</button>`).join('')}</span>`}</span><span class="fi">${st.cur!=='cny'&&CALC.u==='f'?FX[st.cur][1]:'¥'}<input id="ca" aria-label="가격" inputmode="decimal" autocomplete="off" value="${esc(CALC.a)}"></span></div>
+  <div class="dl"><span>청구된 원화</span><span class="fi"><input id="ck" aria-label="청구된 원화" inputmode="numeric" autocomplete="off" value="${esc(CALC.k)}">원</span></div>
+  <div class="dl"><span>결제한 날</span><span class="fi"><input id="cd" aria-label="결제한 날" type="date" max="${TODAY()}" value="${esc(CALC.d)}" style="width:140px!important"></span></div>
+  <div id="cr" aria-live="polite"></div>`;
+  $('#sheet').innerHTML=h+`<div class="sb"><button class="p" id="pok" ${P?'':'disabled'}>${P?'완료':'금액과 날짜를 입력해 주세요'}</button></div>`;
+  $('#sheet').onchange=e=>{
+    const key=e.target.dataset.field;
+    if(!P||!key)return;
+    P[key]=key==='sv'&&e.target.value!=='f'?+e.target.value:e.target.value;
+    save();render();openPay('s');$('#fee-'+key).focus({preventScroll:true});
+  };
   openS();
-  $('#sheet').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='pok'||b.classList.contains('shx'))return closeSheet();if(b.classList.contains('qm'))return b.nextElementSibling.classList.toggle('on');const d=b.dataset;
+  $('#sheet').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if((P&&b.id==='pok')||b.classList.contains('shx'))return closeSheet();if(b.classList.contains('qm'))return b.nextElementSibling.classList.toggle('on');const d=b.dataset;
     if(d.pt)return openPay(d.pt);
-    if(d.cu){const v=num(CALC.a),R={twd:4.61,hkd:1.15,usd:.15}[st.cur];if(v>0&&d.cu!==CALC.u)CALC.a=String(d.cu==='f'?FX[st.cur][0](v):Math.round(v/R));CALC.u=d.cu;CALC.r='';openPay('c');if(num(CALC.a)>0&&num(CALC.k)>0&&CALC.d)calcFee();return}
-    if(b.id==='capply'){['a','p'].forEach(k=>{st.pay[k].kind='m';st.pay[k].fee=CALC.p});CALC.r='';save();render();return openPay('s')}
-    if(!P)return;if(d.kind)P.kind=d.kind;else if(d.br)P.br=d.br;else if(d.sv)P.sv=d.sv==='f'?'f':+d.sv;else if(d.pp)P.pp=d.pp;else if(d.u)P.u=d.u==='1';else return;save();render();openPay()};
+    if(d.cu){const v=num(CALC.a),R={twd:4.61,hkd:1.15,usd:.15}[st.cur];if(v>0&&d.cu!==CALC.u)CALC.a=String(d.cu==='f'?FX[st.cur][0](v):Math.round(v/R));CALC.u=d.cu;return openPay('c')}
+    if(!P&&(b.id==='pok'||b.id==='capply')&&!$('#pok').disabled){
+      const both=b.id==='capply';
+      for(const k of both?['a','p']:[rt])Object.assign(st.pay[k],{kind:'m',fee:CALC.p});
+      save();render();closeSheet();toast(`${both?'두 결제수단':rt==='a'?'알리페이':'페이팔'}에 ${CALC.p}% 적용`);return;
+    }
+    if(!P)return;if(d.kind)P.kind=d.kind;else if(d.pp)P.pp=d.pp;else if(d.u)P.u=d.u==='1';else return;save();render();openPay()};
   const fi=$('#pfee');if(fi){fi.oninput=()=>{const v=parseFloat(fi.value.replace(',','.'))||0;P.fee=Math.min(20,Math.max(0,v));$('#ferr').textContent=v>20?'최대 20%까지':'';save();render();};
   fi.onfocus=()=>fi.select();fi.onblur=()=>{fi.value=P.fee||'';$('#ferr').textContent=''}}
-  let tm;const ac=()=>{clearTimeout(tm);CALC.r='';const r=$('#cr');if(r)r.innerHTML='';if(num(CALC.a)>0&&num(CALC.k)>0&&CALC.d)tm=setTimeout(calcFee,500)};
-  if(!$('#ca'))return;$('#ca').oninput=e=>{CALC.a=e.target.value;ac()};$('#ck').oninput=e=>{CALC.k=e.target.value;ac()};$('#cd').oninput=e=>{CALC.d=e.target.value;ac()};
+  if(P)return;
+  let tm;
+  const ac=(delay=0)=>{
+    clearTimeout(tm);
+    const id=++feeRequest,button=$('#pok');
+    $('#cr').innerHTML='';button.disabled=true;
+    button.textContent='금액과 날짜를 입력해 주세요';
+    if(num(CALC.a)>0&&num(CALC.k)>0&&CALC.d){
+      button.textContent='계산 중…';
+      tm=setTimeout(()=>{if(id===feeRequest)calcFee(id,button)},delay);
+    }
+  };
+  for(const key of ['a','k','d'])$('#c'+key).oninput=e=>{CALC[key]=e.target.value;ac(400)};
+  ac();
 }
-async function calcFee(){const show=h=>{CALC.r=h;const e=$('#cr');if(e&&!$('#sbg').hidden)e.innerHTML=h};
+async function calcFee(id,button){
+  const show=(h,p)=>{
+    if(id!==feeRequest||!button.isConnected||$('#sbg').hidden)return;
+    $('#cr').innerHTML=h;
+    button.disabled=p===undefined;
+    if(!button.disabled)CALC.p=p;
+    button.textContent=button.disabled?(h==='계산 중…'?h:'입력 내용을 확인해 주세요'):`${CALC.c==='cny'?'알리페이':'페이팔'}에 ${p}% 적용`;
+  };
   const y=num(CALC.a),k0=num(CALC.k),c=CALC.c;
   if(!(y>0)||!(k0>0))return show('가격과 원화를 넣어 주세요');
   if(!/^\d{4}-\d\d-\d\d$/.test(CALC.d))return show('결제한 날을 넣어 주세요');
   const T=TODAY();if(CALC.d>T)return show('미래 날짜예요');
   const a=c==='cny'||CALC.u==='f'?y:amt(y,c);
+  if(!(a>0&&Number.isFinite(a)))return show('결제 금액을 확인해 주세요');
   show('계산 중…');
   const d1=new Date(Date.parse(CALC.d)+864e5).toISOString().slice(0,10),today=CALC.d===T;
   const o=usdMed(await Promise.all([CALC.d<T?FZ(CALC.d):null,d1<T?FZ(d1):null,FR(CALC.d),today?ER():null,today?FZ('latest'):null]),0);
@@ -586,12 +673,12 @@ async function calcFee(){const show=h=>{CALC.r=h;const e=$('#cr');if(e&&!$('#sbg
   const k=k0+.5,ar=k/a;let x=ar/m;const a3=c==='cny'&&y>200&&!isU();if(a3)x/=1.03;const pp=c!=='cny'&&c!=='usd'&&st.pay.p.pp==='p';if(pp)x/=PPF;
   const raw=(x-1)*100,p=Math.abs(raw)<.15?0:+raw.toFixed(1);
   if(p<-3||p>20)return show(`시장 ${m.toFixed(2)} → 실제 ${ar.toFixed(2)} · 차이가 너무 커요. 금액·날짜·통화를 확인해 주세요`);
-  const sym=c==='cny'?'¥':FX[c][1],ex=a*m*(a3?1.03:1)*(pp?PPF:1),df=k0-ex;CALC.p=Math.max(0,p);
-  show(`<div class="cres">${c==='cny'?'':`<div><span>결제 금액</span><b>${sym}${a.toLocaleString(undefined,{minimumFractionDigits:FX[c][3],maximumFractionDigits:FX[c][3]})}</b></div>`}<div><span>그날 환율</span><b>${sym}1 = ${m.toFixed(2)}원</b></div><div><span>수수료 제외${a3?' (알리페이 3% 포함)':''}${pp?' (페이팔 환전 1% 포함)':''}</span><b>${fmt(ex)}원</b></div><div><span>청구된 원화</span><b>${fmt(k0)}원</b></div><div><span>차이 (카드 수수료)</span><b>${df>=0?'+':'−'}${fmt(Math.abs(df))}원</b></div><div class="cfx"><span>카드 수수료</span><b>${Math.max(0,p)}%</b></div></div>${p<0?'<div class="ds">시장 환율보다 낮게 청구돼 0%로 계산해요</div>':''}<button class="cb" id="capply">알리페이·페이팔 둘 다 ${Math.max(0,p)}%로 설정</button>`)}
+  const sym=c==='cny'?'¥':FX[c][1],ex=a*m*(a3?1.03:1)*(pp?PPF:1),df=k0-ex;
+  show(`<div class="cres">${c==='cny'?'':`<div><span>결제 금액</span><b>${sym}${a.toLocaleString(undefined,{minimumFractionDigits:FX[c][3],maximumFractionDigits:FX[c][3]})}</b></div>`}<div><span>그날 환율</span><b>${sym}1 = ${m.toFixed(2)}원</b></div><div><span>수수료 제외${a3?' (알리페이 3% 포함)':''}${pp?' (페이팔 환전 1% 포함)':''}</span><b>${fmt(ex)}원</b></div><div><span>청구된 원화</span><b>${fmt(k0)}원</b></div><div><span>차이 (카드 수수료)</span><b>${df>=0?'+':'−'}${fmt(Math.abs(df))}원</b></div><div class="cfx"><span>카드 수수료</span><b>${Math.max(0,p)}%</b></div></div>${p<0?'<div class="ds">시장 환율보다 낮게 청구돼 0%로 계산해요</div>':''}<button class="applyBoth" id="capply">알리페이와 페이팔에 모두 적용</button>`,Math.max(0,p))}
 $('#rf').onclick=()=>fetchRate(1);
 $('#pay').onclick=()=>openPay('s');
 function goTab(g,push){if(push&&location.hash!=='#'+g)history.pushState(null,'','#'+g);st.tab=g;save();render()}
-function syncHash(){const h=decodeURIComponent(location.hash.slice(1))||'o';if(h&&h!==st.tab){st.tab=h;save();render()}}
+function syncHash(){const h=location.hash.slice(1)||'o';if(h&&h!==st.tab){st.tab=h;save();render()}}
 addEventListener('hashchange',syncHash);addEventListener('popstate',syncHash);
 $('#hlp').onclick=openHelp;
 $('#jn').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;goTab(b.dataset.j,1);b.scrollIntoView&&$('#jn').querySelector('.on')?.scrollIntoView({inline:'nearest',block:'nearest'})};

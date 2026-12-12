@@ -1,0 +1,96 @@
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+url = "https://ark.test/"
+rates = {"KRW": 1400, "CNY": 7, "HKD": 8, "TWD": 35}
+offline = True
+
+
+def serve(route):
+    address = route.request.url
+    if address == url:
+        route.fulfill(path=root / "index.html", content_type="text/html; charset=utf-8")
+    elif not offline and "open.er-api.com" in address:
+        route.fulfill(json={"rates": rates}, headers={"Access-Control-Allow-Origin": "*"})
+    else:
+        route.abort()
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    page = browser.new_page(viewport={"width": 375, "height": 812})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.route("**/*", serve)
+    page.set_default_timeout(3500)
+    page.goto(url + "#o")
+    click = lambda selector: page.locator(selector).first.click()
+    js = page.evaluate
+    wait = page.wait_for_function
+    wait("document.querySelector('#crl').textContent.includes('실패')")
+    offline = False
+    click("#rf")
+    wait("st.rate && PKREADY")
+    assert "0.3" in page.inner_text(".og")
+    click("[data-ck=o6]")
+    click("#cartb")
+    click('[data-d="1"]')
+    assert "2,240원" in page.inner_text(".ctt")
+    click("#cok")
+    wait("!history.state?.sh")
+    click("#pay")
+    click("[data-kind=c]")
+    assert js("feeP()") == 2.35
+    page.select_option("#fee-br", "m")
+    page.select_option("#fee-sv", "f")
+    assert js("feeP()===2 && Math.abs(fixK()-700)<.01")
+    click("[data-pt=c]")
+    page.fill("#ca", "30")
+    page.fill("#ck", "5671")
+    click("[data-cu=f]")
+    assert page.input_value("#ca") == "139"
+    wait("!document.querySelector('#pok').disabled")
+    page.fill("#ck", "1")
+    assert page.is_disabled("#pok")
+    page.fill("#ck", "5671")
+    wait("!document.querySelector('#pok').disabled")
+    click("#pok")
+    wait("!history.state?.sh")
+    assert js("feeP('p')===2 && feeP('a')===0 && !fixK()")
+    click("#pay")
+    click("[data-pt=c]")
+    click("#capply")
+    wait("!history.state?.sh")
+    assert js("feeP('a')===2")
+    click("[data-c=cny]")
+    assert js("!ali3(200) && ali3(201)")
+    click("[data-j=all]")
+    assert js("['n','r','mo'].every(g=>Array.from(document.querySelectorAll('[data-x]')).some(el=>PKM[el.dataset.x].g===g))")
+    click("[data-x]")
+    assert page.locator(".original").count() == 1
+    click("[data-so=p]")
+    assert js("Array.from(document.querySelectorAll('[data-x]'),el=>PKM[el.dataset.x].p).every((v,i,a)=>!i||a[i-1]<=v)")
+    page.goto(url + "#mc")
+    wait("document.querySelector('[data-j=mo]').classList.contains('on')")
+    assert "먼슬리 카드" in page.inner_text("#list")
+    offline = True
+    click("#rf")
+    wait("document.querySelector('#crl').textContent.includes('저장본')")
+    for width in [320, 375, 390, 391, 430, 481, 561, 768, 1280]:
+        page.set_viewport_size({"width": width, "height": 812})
+        click("#th")
+        click("[data-j=o]")
+        for currency in ["cny", "twd", "hkd", "usd"]:
+            click(f"[data-c={currency}]")
+            for bonus in ["f", "b"]:
+                click(f"[data-ot={bonus}]")
+                assert js("Array.from(document.querySelectorAll('.og td,.og .ca')).every(el=>el.getBoundingClientRect().right<=innerWidth)"), (width, currency, bonus)
+        for tab in ["o", "all", "mo", "n", "r", "v"]:
+            click(f"[data-j={tab}]")
+            assert js("document.documentElement.scrollWidth<=innerWidth")
+            assert js("Array.from(document.querySelectorAll('.row .n')).every(el=>el.scrollWidth<=el.clientWidth+2)"), (width, tab)
+    assert not errors, errors
+    browser.close()
+    print("환율 복구·통화·수수료·장바구니·분류·정렬·화면 크기 검사 통과")
+
