@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>명일방주 결제 계산기 · 빌리빌리 서버</title>
-<meta name="description" content="명일방주 빌리빌리(중국) 서버 패키지와 오리지늄을 원화로 환산해 1뽑당 가격과 재료 가치를 비교해요. CNY·TWD·HKD·USD 결제 수수료 반영.">
-<meta property="og:title" content="명일방주 결제 계산기 · 빌리빌리 서버">
-<meta property="og:description" content="패키지 1뽑당 원화 가격, 결제 통화별 비교, 아이템 이성 가치표">
+<title>명일방주 환율 계산기 · 빌리빌리 서버</title>
+<meta name="description" content="명일방주 빌리빌리 서버에서 1위안이 몇 원인지 통화별로 비교하고 패키지의 1뽑당 원화 가격을 확인하세요.">
+<meta property="og:title" content="명일방주 환율 계산기 · 빌리빌리 서버">
+<meta property="og:description" content="빌리빌리 서버 1위안당 원화 환율과 패키지 1뽑당 가격 비교">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yoasad123.github.io/ark/">
 <meta name="theme-color" content="#ffffff">
@@ -19,27 +19,18 @@
 <body>
 <main>
   <header class="mast">
-    <h1>명일방주 결제 계산기<small>빌리빌리 서버</small></h1>
-    <div class="import"><button class="rf" id="fab" aria-label="캡처 추가" title="게임 상점에서 패키지 구성품을 펼친 화면을 올려 주세요"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-4.5-4.5L5 21"/></svg><span class="ft2">캡처 추가</span></button><button id="manual">＋ 직접 추가</button><button class="at" id="rdr2" title="켜 두면 캡처하고 돌아오기만 해도 인식해요">자동 인식</button></div>
+    <h1>명일방주 환율 계산기<small>빌리빌리 서버</small></h1>
+    <div class="import"><button class="rf" id="fab" aria-label="스샷 추가" title="게임 상점에서 패키지 구성품을 펼친 화면을 올려 주세요"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-4.5-4.5L5 21"/></svg><span class="ft2">스샷 추가</span></button><button class="at" id="rdr2" title="켜 두면 캡처하고 돌아오기만 해도 인식해요">자동 인식</button></div>
     <div class="tools"><button id="hlp" aria-label="사용법"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.24Q12 12.5 12 14M12 17h.01"/></svg><span>사용법</span></button><button class="rf" id="th" aria-label="다크 모드 전환"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
   </header>
   <div class="workspace">
     <aside>
       <section class="quote">
         <div class="rates">
-          <div class="cap"><div class="rateTabs" role="group" aria-label="환율 기준"><button id="gameRate" aria-pressed="true">게임 ¥1당 원화</button><button id="unit" aria-pressed="false">시장 환율</button></div><div class="date"><span id="crl"></span><button class="rfs" id="rf" aria-label="환율 새로고침"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg></button></div></div>
+          <div class="cap"><span><b>1위안당 원화</b> · 1트럭 기준 · 수수료 제외</span><div class="date"><span id="crl"></span><button class="rfs" id="rf" aria-label="환율 새로고침"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg></button></div></div>
           <div class="cml"><span>알리페이</span><span>페이팔</span></div>
           <div id="cur" role="group" aria-label="결제 통화 선택"></div>
-          <div id="rateNote"></div>
-          <div class="rateOptions"><button id="pay"></button><button id="compareToggle" aria-expanded="false" aria-controls="single">금액별 비교</button></div>
-          <div id="feeNote"></div>
-          <div id="single" hidden>
-            <div class="singleTop"><label>¥ <input id="yuan" aria-label="비교할 위안 금액" inputmode="decimal" maxlength="9" value="648" autocomplete="off"></label><button id="truck">1트럭 ¥648</button><button id="closeCompare" aria-label="비교 닫기">×</button></div>
-            <div id="quotes" class="compare" role="group" aria-label="수수료 포함 금액 비교"></div>
-            <div id="breakdown" aria-live="polite"></div>
-            <div id="reminder"></div>
-          </div>
-          <button id="returnList" hidden>상품으로 돌아가기 ↓</button>
+          <div class="rateOptions"><button id="pay"></button><span id="feeNote"></span></div>
         </div>
       </section>
     </aside>
@@ -48,7 +39,6 @@
       <div class="ph"><h2>오리지늄</h2><button id="search" hidden aria-label="현재 분류에서 상품 검색" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button><div class="seg" id="mode"><button data-m="g">헤드헌팅</button><button data-m="a">재료 포함</button></div><div class="seg" id="ots"><button data-ot="b">일반</button><button data-ot="f">초회</button></div></div>
       <div id="findBox" hidden><input type="search" placeholder="상품명 또는 구성품 검색" aria-label="상품명 또는 구성품 검색" id="find"><button id="endFind">닫기</button></div>
       <div id="list"></div>
-      <p id="guide">가격을 누르면 통화별 결제액을 비교할 수 있어요.</p>
     </section>
   </div>
   <p class="ft"><span>환율 · <a href="https://www.exchangerate-api.com/" target="_blank" rel="noopener">ExchangeRate-API</a> · <a href="https://github.com/fawazahmed0/exchange-api" target="_blank" rel="noopener">fawazahmed0</a> · <a href="https://frankfurter.dev/" target="_blank" rel="noopener">Frankfurter</a> 중앙값</span><span>패키지·이성 가치 · <a href="https://ark.yituliu.cn/" target="_blank" rel="noopener">一图流</a> <span id="pkt"></span></span><span>예상 금액은 실제 청구액과 다를 수 있어요</span></p>

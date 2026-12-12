@@ -544,8 +544,8 @@ function vcell(x, m) {
   if (!st.rate) return NA;
   const E = evl(x, m);
   if (isNaN(E.c)) return NA;
-  if (m === 'a') return `<i>${priceButton(x.p)}${E.tot>0?`<small>가치 ${fmt(E.tot)}원</small>`:''}</i><i class="p">${E.pu>0?fP(E.pu):NA}</i><i class="${PL(E.r)}">${isNaN(E.r)?NA:tpct(E.r)}</i>`;
-  return `<i>${priceButton(x.p)}</i><i class="p">${E.pu>0?fP(E.pu):NA}</i><i class="${GOOD(E.r)?'gn':''}">${isNaN(E.u)?NA:fmt(E.u)+'원'}${isNaN(E.r)||!tlab(E.r)?'':`<small class="${PL(E.r)}">${tlab(E.r)}</small>`}</i>`
+  if (m === 'a') return `<i>${wonPrice(x.p)}${E.tot>0?`<small>가치 ${fmt(E.tot)}원</small>`:''}</i><i class="p">${E.pu>0?fP(E.pu):NA}</i><i class="${PL(E.r)}">${isNaN(E.r)?NA:tpct(E.r)}</i>`;
+  return `<i>${wonPrice(x.p)}</i><i class="p">${E.pu>0?fP(E.pu):NA}</i><i class="${GOOD(E.r)?'gn':''}">${isNaN(E.u)?NA:fmt(E.u)+'원'}${isNaN(E.r)||!tlab(E.r)?'':`<small class="${PL(E.r)}">${tlab(E.r)}</small>`}</i>`
 }
 
 function row(n, s, v, extra = '', ch = '', op = false) {
@@ -646,21 +646,21 @@ function vEntries() {
 }
 // https://arknights.wiki.gg/wiki/Shop#Outfit
 const outfits = [
-  [15, '기본 일러스트', '전투 이펙트 유지'],
-  [18, '전투 이펙트 변경', '스킬·공격 연출 변경'],
-  [21, '움직이는 일러스트', '동적 일러스트 적용'],
-  [24, '전용 연출과 대사', '동적 일러스트 · 획득 및 등장 연출 · 전용 대사'],
-  [27, '추가 일러스트', '24개 구성에 교체 가능한 일러스트 추가']
+  [15, '기본 스킨', '전투 이펙트는 그대로'],
+  [18, '전투 이펙트 변경', ''],
+  [21, '라투디', ''],
+  [24, '라투디 + 전용 더빙', '획득·등장 애니메이션'],
+  [27, '라투디 + 일러스트 전환', '획득·등장 애니메이션 · 전용 더빙']
 ];
 
 function outfitValues(query) {
-  const rows = outfits.filter(row => [...row, '스킨', '时装'].join(' ').includes(query));
+  const rows = outfits.filter(row => [...row, '스킨', '时装'].join(' ').includes(query.replace(/live\s*2d/gi, '라투디')));
   if (!rows.length) return '';
   return `<div class="skins"><div class="vth"><span>스킨 · 순오리지늄</span><span>뽑기 환산</span><span>원화 가치</span></div>
     ${rows.map(([n,title,desc])=>`<div class="vr">
-      <div class="n"><b>${n}개</b> ${title}<small>${desc}</small></div>
+      <div class="n"><b>${n}개</b> ${title}${desc?`<small>${desc}</small>`:''}</div>
       <span class="s">${fP(n*.3)}뽑</span><span class="w">${fmt(cost(648)*n/185)}원</span></div>`).join('')}
-    <p class="ds">1트럭 단가로 환산한 값입니다. 세부 연출은 스킨마다 다릅니다. <a href="https://arknights.wiki.gg/wiki/Shop#Outfit" target="_blank" rel="noopener">가격 기준</a></p></div>`;
+    <p class="ds">1트럭 기준 · 일부 스킨은 구성이 달라요. <a href="https://arknights.wiki.gg/wiki/Shop#Outfit" target="_blank" rel="noopener">가격 기준</a></p></div>`;
 }
 
 function vlist() {
@@ -715,117 +715,28 @@ const bill = (p, c) => (FX[c]?.[1] || '¥') + amt(p, c).toLocaleString('ko-KR', 
   minimumFractionDigits: FX[c]?.[3] || 0,
   maximumFractionDigits: 2
 });
-let marketView = false;
 const currencyNames = {cny:'위안', twd:'대만달러', hkd:'홍콩달러', usd:'미국달러'};
 
-function quotePrice() {
-  const value = $('#yuan').value.trim();
-  return /^\d{1,6}(\.\d{0,2})?$/.test(value) && +value >= 1 ? +value : 0;
-}
-
-function renderQuote() {
-  const price = quotePrice(),
-    ready = !!(price && st.rate),
-    current = st.cur;
-  $('#gameRate').setAttribute('aria-pressed', !marketView);
-  $('#unit').setAttribute('aria-pressed', marketView);
+function renderRates() {
+  const current = st.cur;
   $('#cur').innerHTML = currencies.map(c => {
-    const rate = st.rate && (marketView ? marketRate(c) : baseWon(648, c) / 648);
+    const rate = st.rate && baseWon(648, c) / 648;
     return `<button data-c="${c}" aria-pressed="${c===current}" class="${c===current?'on':''}">
       <b>${c.toUpperCase()}</b><small>${currencyNames[c]}</small>
       <strong>${rate ? fmtR(rate)+'원' : '—'}</strong></button>`;
   }).join('');
-  $('#rateNote').textContent = (marketView ? '외화 1단위당 원화' : '1트럭 ¥648 기준') + ' · 수수료 제외';
   $('#pay').innerHTML = payLine();
-  const opened = !$('#single').hidden;
   const extra = current === 'cny'
     ? (isU() ? '알리페이 3% 면제 적용' : '알리페이 ¥200 초과 시 3% 추가')
     : current !== 'usd' && st.pay.p.pp === 'p' ? '페이팔 USD 환전 1% 추가' : '';
-  $('#feeNote').textContent = opened ? '' : extra;
-  document.querySelectorAll('[data-quote]').forEach(b => b.setAttribute('aria-pressed', opened && +b.dataset.quote === price));
-  if (!opened) {
-    $('#quotes').replaceChildren();
-    return;
-  }
-  $('#quotes').innerHTML = ready ? currencies.map(c =>
-    `<button data-c="${c}" aria-pressed="${c===current}"><span>${c.toUpperCase()}</span><b>${fmt(krw(price,c))}원</b><small>${bill(price,c)}</small></button>`
-  ).join('') : '';
-  const base = ready && Math.round(baseWon(price,current));
-  $('#breakdown').innerHTML = ready
-    ? `<span>환산액 ${fmt(base)}원 + 수수료 ${fmt(Math.round(cost(price))-base)}원</span><b id="estimate">${fmt(cost(price))}원</b>`
-    : price ? '환율을 확인해 주세요' : '1위안 이상의 금액을 입력해 주세요';
-  const pp = ['twd', 'hkd'].includes(current);
-  let note = '';
-  if (ready && pp) {
-    const diff = paypalDifference(price);
-    note = st.pay.p.pp === 'p' ? `페이팔 USD 환전 포함 · 약 ${fmt(diff)}원 추가` : `페이팔에서 <b>${current.toUpperCase()} 사용</b> 선택 · USD 환전 시 약 ${fmt(diff)}원 추가`;
-  } else if (ready && current === 'cny' && price > 200) {
-    note = isU() ? '알리페이 3% 면제 적용' : '알리페이 수수료 3% 포함';
-  }
-  $('#reminder').innerHTML = note;
+  $('#feeNote').textContent = extra;
 }
 
 function paypalDifference(price) {
   return Math.round(krw(price, st.cur, 'p')) - Math.round(krw(price, st.cur, 'c'));
 }
-let returnTo = null;
-
-function choosePrice(price, source) {
-  $('#yuan').value = price;
-  $('#single').hidden = false;
-  $('#compareToggle').setAttribute('aria-expanded', true);
-  renderQuote();
-  const el = $('.quote');
-  if (source && (el.getBoundingClientRect().top < 0 || el.getBoundingClientRect().bottom > innerHeight)) {
-    returnTo = source?.closest('[data-x]')?.dataset.x || null;
-    $('#returnList').hidden = false;
-    el.scrollIntoView({
-      block: 'start'
-    });
-  }
-}
-$('#returnList').onclick = () => {
-  const row = returnTo && Array.from(document.querySelectorAll('[data-x]')).find(r => r.dataset.x === returnTo);
-  const target = row?.querySelector('.price') || $('.price[aria-pressed=true]') || $('.jn .on');
-  $('#returnList').hidden = true;
-  target?.focus({
-    preventScroll: true
-  });
-  target?.scrollIntoView({
-    block: 'center'
-  });
-};
-$('#yuan').oninput = () => {
-  $('#yuan').value = $('#yuan').value.replace(/,/g, '');
-  renderQuote();
-};
-$('#yuan').onfocus = e => e.target.select();
-$('#yuan').onkeydown = e => {
-  if (e.key === 'Enter') e.target.blur()
-};
-$('#truck').onclick = () => choosePrice(648);
-$('#unit').onclick = () => setRateView(true);
-$('#gameRate').onclick = () => setRateView(false);
-function setRateView(market) {
-  marketView = market;
-  renderQuote();
-}
-$('#compareToggle').onclick = () => {
-  if ($('#single').hidden) {
-    choosePrice(quotePrice() || 648);
-    $('#yuan').focus();
-  } else {
-    $('#single').hidden = true;
-    $('#returnList').hidden = true;
-    $('#compareToggle').setAttribute('aria-expanded', false);
-    renderQuote();
-    $('#compareToggle').focus();
-  }
-};
-$('#closeCompare').onclick = () => $('#compareToggle').click();
-
-function priceButton(price) {
-  return `<button class="price" data-quote="${price}" aria-label="${fmt(cost(price))}원, ¥${price} 통화별 비교" title="통화별 결제액 비교">${fmt(cost(price))}원</button>`;
+function wonPrice(price) {
+  return `<span class="price">${fmt(cost(price))}원</span>`;
 }
 
 function originiumTable() {
@@ -838,7 +749,7 @@ function originiumTable() {
     return `<tr>
       <td><div class="product"><img src="${ICON('至纯源石')}" width="34" height="34" alt="">
         <span><b>${stones}개${name?'<span class="truckLabel"> · 1트럭</span>':''}</b><small>¥${price}<span class="normalBill">${FX[st.cur]?' ('+bill(price,st.cur)+')':a3m(price)}</span></small></span></div></td>
-      <td>${priceButton(price)}<small class="mobileBill">${FX[st.cur]?bill(price,st.cur):a3m(price)}</small></td><td>${fP(pulls)}</td>
+      <td>${wonPrice(price)}<small class="mobileBill">${FX[st.cur]?bill(price,st.cur):a3m(price)}</small></td><td>${fP(pulls)}</td>
       <td>${fmt(cost(price)/pulls)}원</td><td>${adb(key)}</td>
     </tr>`;
   }).join('');
@@ -875,7 +786,7 @@ $('#find').oninput = filterProducts;
 $('#find').onkeydown = e => {
   if (e.key === 'Escape') toggleSearch(false)
 };
-$('#manual').onclick = () => openSheet(null);
+
 
 function category(pack) {
   if (!pack.id.startsWith('y')) return 'u';
@@ -968,7 +879,7 @@ function render() {
   $('#mode').style.display = tab === 'o' || tab === 'v' ? 'none' : '';
   $('#ots').style.display = tab === 'o' && r ? '' : 'none';
   document.querySelectorAll('#ots button').forEach(b => b.classList.toggle('on', b.dataset.ot === st.ot));
-  document.title = (tab === 'o' ? '' : TABN[tab] + ' · ') + '명일방주 결제 계산기 · 빌리빌리 서버';
+  document.title = (tab === 'o' ? '' : TABN[tab] + ' · ') + '명일방주 환율 계산기 · 빌리빌리 서버';
   if (tab === 'o' && r) h += originiumTable();
   else if (tab === 'v') h += vtab();
   else if (r) {
@@ -984,11 +895,11 @@ function render() {
   }
   $('#jn').innerHTML = r ? Object.entries(SEC).map(([g]) => `<button data-j="${g}" class="${g===tab?'on':''}">${TABN[g]}</button>`).join('') : '';
   $('#list').innerHTML = h;
-  $('#guide').hidden = tab === 'v' || !r;
+
   $('#search').hidden = ['o', 'v'].includes(tab) || !r;
   if ($('#search').hidden && filterOpen) toggleSearch(false);
   else if (filterOpen) filterProducts();
-  renderQuote();
+  renderRates();
   document.querySelectorAll('main .seg button,.jn button').forEach(b => b.setAttribute('aria-pressed', b.classList.contains('on')));
   cartB();
   if (!$('#sbg').hidden && $('#sheet .cartTitle')) $('#sheet').innerHTML = cartHTML();
@@ -996,13 +907,13 @@ function render() {
 
 function openHelp() {
   const topics = [
-    ['환율과 수수료', '<b>게임 ¥1당 원화</b>는 1트럭(¥648)의 통화별 판매가를 원화로 바꿔 648로 나눈 값입니다. <b>시장 환율</b>은 각 외화 1단위의 원화 값입니다. 두 환율 모두 수수료를 제외합니다.<br>상품 가격과 장바구니에는 수수료가 포함됩니다. 원화 가격을 누르면 해당 상품의 통화별 결제액과 수수료를 볼 수 있어요.'],
+    ['1위안당 원화', '1트럭(¥648)의 통화별 가격을 원화로 바꿔 648로 나눕니다. <b>환율은 수수료 제외</b>, 상품 가격과 장바구니는 수수료 포함입니다.'],
     ['알리페이와 페이팔', '<b>알리페이 · CNY</b>는 한 번에 ¥200을 초과하면 3%를 더합니다. 면제 대상이면 수수료 설정에서 적용하세요.<br><b>페이팔 · TWD, HKD, USD</b>는 위안 가격에 각각 4.61(올림), 1.15, 0.15를 곱합니다. 대만달러나 홍콩달러로 결제할 때 USD 환전을 선택하면 1%를 더합니다.'],
     ['카드 수수료와 청구액', '<b>트래블</b>은 해당 통화의 환율 우대와 해외 결제 수수료 면제 기준입니다. <b>신용·체크</b>는 브랜드·카드사 수수료에 환율 차이 약 1%를 더합니다. 실제 환율은 카드사마다 다릅니다.<br>수수료율을 알면 <b>직접 입력</b>을 선택하세요. 결제 내역이 있으면 <b>청구액으로 계산</b>에서 위안 또는 결제 외화와 청구된 원화를 입력하세요. 건당 고정 수수료는 별도로 계산합니다.'],
     ['1뽑과 1트럭', '<b>1뽑</b>은 합성옥 600개 또는 헤드헌팅 허가증 1장입니다. 순오리지늄 1개는 합성옥 180개로 <b>0.3뽑</b>입니다. 커널 허가증은 제외합니다.<br><b>1트럭</b>은 일반 ¥648 상품으로, 순오리지늄 185개(55.5뽑)입니다. 일반 오리지늄 중 뽑기 효율이 가장 좋아 비교 기준으로 씁니다. 초회 보너스는 금액별 한 번만 적용됩니다.'],
     ['헤드헌팅과 재료 포함', '<b>헤드헌팅</b>은 뽑기 재화만 비교합니다. <b>재료 포함</b>은 육성 재료의 가치까지 더하되 뽑기 수는 그대로 둡니다. 트럭 대비 <b>+20%</b>라면 같은 금액으로 얻는 가치가 20% 높다는 뜻입니다. 차이가 3% 이상이면 <span class="gn">이득은 빨강</span>, <span class="ls">손해는 파랑</span>으로 표시합니다.<br>재료는 一图流의 이성 가치와 순오리지늄 1개당 이성 135를 기준으로 환산합니다. 작전기록 경험치 1은 용문폐 1로 계산합니다.'],
     ['장바구니와 구매 한도', '상품별로 한 건씩 결제한 금액을 더합니다. 담은 상품은 이 브라우저에 저장됩니다. 하단의 <b>비우기</b>로 지울 수 있습니다.<br>월간 한도는 이번 달에 구매하지 않은 상태를 기준으로 합니다. 먼슬리 카드는 잔여일이 없을 때 최대 3장(90일)입니다. 신입·복귀 상품은 각 전용 탭에서만 보입니다.'],
-    ['내 패키지 만들기', '상점에서 패키지를 눌러 <b>구성품 이름과 수량이 보이는 화면</b>을 캡처하세요. 캡처 추가, 끌어놓기, 붙여넣기(Ctrl+V)를 지원합니다. 자동 인식을 켜면 이 페이지로 돌아올 때 클립보드의 새 이미지를 읽습니다.<br><b>직접 추가</b>로 이름, 위안 가격, 구성품을 입력할 수도 있습니다. 내 패키지에서 상품을 펼치면 수정하거나 삭제할 수 있습니다.']
+    ['스샷으로 패키지 추가', '상점에서 <b>구성품 이름과 수량이 보이는 화면</b>을 캡처해 스샷 추가로 올리거나 붙여넣으세요. 잘못 읽은 이름, 가격, 구성품과 수량은 인식 결과에서 고칠 수 있어요. 저장 후에는 내 패키지에서 수정하거나 삭제할 수 있어요.<br>자동 인식을 켜면 이 페이지로 돌아올 때 클립보드의 새 이미지를 읽어요.']
   ];
   const sheet = $('#sheet');
   sheet.innerHTML = `<div class="nm">사용법<button class="shx" aria-label="닫기">×</button></div>
@@ -1578,21 +1489,17 @@ function toast(t, ms = 1800) {
 
 /* ---------- edit sheet ---------- */
 function openSheet(id) {
-  const p = id ? findP(id) : {
-    name: '',
-    price: '',
-    items: {}
-  };
+  const p = findP(id);
   if (!p) return;
   $('#sheet').onclick = null;
   $('#sheet').onchange = null;
   const lines = Object.entries(p.items);
   const ln = ([a, b] = ['', '']) => `<div class="ln"><input list="ivl" aria-label="구성품" value="${kn(a)}" placeholder="구성품 검색"><input inputmode="numeric" aria-label="수량" value="${b}" placeholder="수량"><button aria-label="이 줄 지우기">×</button></div>`;
-  $('#sheet').innerHTML = `<div class="nm">${id?'패키지 수정':'패키지 직접 추가'}<button class="shx" aria-label="닫기">×</button></div>
+  $('#sheet').innerHTML = `<div class="nm">패키지 수정<button class="shx" aria-label="닫기">×</button></div>
   <input class="packName" aria-label="패키지 이름" placeholder="패키지 이름" value="${p.name?pn(p.name):''}"><div class="ln"><span>¥</span><input inputmode="numeric" id="pp" placeholder="게임 가격" aria-label="가격 위안" value="${p.price}" style="width:100%;text-align:left"></div>
   <div id="lns">${lines.length?lines.map(ln).join(''):ln()}</div><button class="add" id="al">＋ 구성품 추가</button>
   <datalist id="ivl">${NAMES.map(n=>`<option value="${kn(n)}" label="${esc(n)}">`).join('')}</datalist>
-  <div class="sb"><button class="d" id="del" ${id?'':'hidden'}>삭제</button><button id="cx">취소</button><button class="p" id="ok">저장</button></div>`;
+  <div class="sb"><button class="d" id="del">삭제</button><button id="cx">취소</button><button class="p" id="ok">저장</button></div>`;
   openS();
   $('#al').onclick = () => {
     $('#lns').insertAdjacentHTML('beforeend', ln());
@@ -1635,26 +1542,10 @@ function openSheet(id) {
       items[n] = (items[n] || 0) + c;
     }
     if (!Object.keys(items).length) return toast('구성품을 하나 이상 입력해 주세요');
-    if (id) {
-      setP(id, {
-        price,
-        items,
-        ...(name !== pnR(p.name) ? {
-          name
-        } : {})
-      });
-      save();
-      closeSheet();
-      render();
-    } else {
-      st.custom.push({
-        id: newPackId(),
-        name,
-        price,
-        items
-      });
-      showCustom();
-    }
+    setP(id, {price, items, ...(name !== pnR(p.name) ? {name} : {})});
+    save();
+    closeSheet();
+    render();
   };
 }
 let PKM = {};
@@ -1783,7 +1674,7 @@ function openPay(mo = PRT) {
     h += `${sg('kind',[['t','트래블 0%'],['c','신용·체크'],['m','직접 입력']],P.kind)}
   ${P.kind==='c'?`${feeSelect('br','국제 브랜드',Object.entries(BRN),P.br)}${feeSelect('sv','카드사 수수료',SVO,P.sv)}<div class="ds">예상 수수료 ${feeP(rt)}%${P.sv==='f'?' + 건당 $0.5':''} · 카드사 환율 차이 약 1% 포함</div>`:''}
   ${P.kind==='m'?`<div class="dl r1"><span>수수료</span><span class="fi"><input id="pfee" aria-label="카드 수수료율" inputmode="decimal" autocomplete="off" placeholder="0" value="${P.fee||''}">%</span></div><div class="ds" id="ferr"></div><label class="ds" style="display:block;margin-top:8px"><input type="checkbox" id="fixedFee" ${P.fixed?'checked':''}> 건당 $0.5 추가</label>`:''}
-  ${rt==='a'?`<div class="lb">¥200 초과 3% 면제 프로모션</div>${sg('u',[['0','미적용'],['1','적용']],P.u?'1':'0')}${P.u?'':'<div class="ds">¥200 초과 결제 시 +3%</div>'}`:st.cur==='usd'?'':(()=>{const r=st.rate,c=FX[st.cur][2],price=$('#single').hidden?648:quotePrice()||648,n=amt(price),us=r?n*r.USD/r[c]*PPF:0,ls=r?paypalDifference(price):0;return`<div class="lb">통화 옵션<button class="qm" aria-expanded="false" type="button" aria-label="통화 옵션 설명">?</button><div class="qp" role="tooltip"><b>사용 가능한 통화 옵션 (¥${price} 기준)</b><div class="qo on"><i></i><span>${c} 사용 · ${FX[st.cur][1]}${n.toLocaleString()}</span><small>권장</small></div><div class="qo"><i></i><span>USD 사용 · US$${us.toFixed(2)}</span><small class="r">약 ${fmt(ls)}원 손해</small></div></div></div>${sg('pp',[['c',c+' 사용'],['p','USD 사용 · 페이팔 환전 +1%']],P.pp)}<div class="ds">결제 전에 <b>${c} 사용</b>을 선택했는지 확인하세요</div>`})()}`
+  ${rt==='a'?`<div class="lb">¥200 초과 3% 면제 프로모션</div>${sg('u',[['0','미적용'],['1','적용']],P.u?'1':'0')}${P.u?'':'<div class="ds">¥200 초과 결제 시 +3%</div>'}`:st.cur==='usd'?'':(()=>{const r=st.rate,c=FX[st.cur][2],price=648,n=amt(price),us=r?n*r.USD/r[c]*PPF:0,ls=r?paypalDifference(price):0;return`<div class="lb">통화 옵션<button class="qm" aria-expanded="false" type="button" aria-label="통화 옵션 설명">?</button><div class="qp" role="tooltip"><b>사용 가능한 통화 옵션 (¥${price} 기준)</b><div class="qo on"><i></i><span>${c} 사용 · ${FX[st.cur][1]}${n.toLocaleString()}</span><small>권장</small></div><div class="qo"><i></i><span>USD 사용 · US$${us.toFixed(2)}</span><small class="r">약 ${fmt(ls)}원 손해</small></div></div></div>${sg('pp',[['c',c+' 사용'],['p','USD 사용 · 페이팔 환전 +1%']],P.pp)}<div class="ds">결제 전에 <b>${c} 사용</b>을 선택했는지 확인하세요</div>`})()}`
   } else h += `<div class="dl"><span>가격${st.cur==='cny'?'':`<span class="useg">${[['y','¥'],['f',FX[st.cur][1]]].map(([k,t])=>`<button data-cu="${k}" aria-pressed="${CALC.u===k}" class="${CALC.u===k?'on':''}">${t}</button>`).join('')}</span>`}</span><span class="fi">${st.cur!=='cny'&&CALC.u==='f'?FX[st.cur][1]:'¥'}<input id="ca" aria-label="가격" inputmode="decimal" autocomplete="off" value="${esc(CALC.a)}"></span></div>
   <div class="dl"><span>청구된 원화</span><span class="fi"><input id="ck" aria-label="청구된 원화" inputmode="numeric" autocomplete="off" value="${esc(CALC.k)}">원</span></div>
   <div class="dl"><span>결제한 날</span><span class="fi"><input id="cd" aria-label="결제한 날" type="date" max="${TODAY()}" value="${esc(CALC.d)}" style="width:140px!important"></span></div>
@@ -1930,13 +1821,12 @@ async function calcFee(id, button) {
   const sym = c === 'cny' ? '¥' : FX[c][1],
     ex = a * m * (a3 ? 1.03 : 1) * (pp ? PPF : 1),
     df = Math.round(k0) - Math.round(ex + fixed);
-  show(`<div class="cres">${c==='cny'?'':`<div><span>결제 금액</span><b>${sym}${a.toLocaleString(undefined,{minimumFractionDigits:FX[c][3],maximumFractionDigits:FX[c][3]})}</b></div>`}<div><span>그날 환율</span><b>${sym}1 = ${m.toFixed(2)}원</b></div><div><span>카드 수수료 제외${a3?' (알리페이 3% 포함)':''}${pp?' (페이팔 환전 1% 포함)':''}</span><b>${fmt(ex)}원</b></div>${fixed?`<div><span>건당 수수료 $0.5</span><b>${fmt(fixed)}원</b></div>`:''}<div><span>청구된 원화</span><b>${fmt(k0)}원</b></div><div><span>차이${fixed?' (정액 제외)':''}</span><b>${df===0?'':df>0?'+':'−'}${fmt(Math.abs(df))}원</b></div><div class="cfx"><span>카드 수수료</span><b>${Math.max(0,p)}%${fixed?' + $0.5':''}</b></div></div>${p<0?'<div class="ds">시장 환율보다 낮게 청구돼 0%로 계산해요</div>':''}<button class="applyBoth" id="capply">알리페이와 페이팔에 모두 적용</button>`, Math.max(0, p))
+  show(`<div class="cres">${c==='cny'?'':`<div><span>결제 금액</span><b>${sym}${a.toLocaleString(undefined,{minimumFractionDigits:FX[c][3],maximumFractionDigits:FX[c][3]})}</b></div>`}<div><span>그날 환율</span><b>${sym}1 = ${m.toFixed(2)}원</b></div><div><span>카드 수수료 제외${a3?' (알리페이 3% 포함)':''}${pp?' (페이팔 환전 1% 포함)':''}</span><b>${fmt(ex)}원</b></div>${fixed?`<div><span>건당 수수료 $0.5</span><b>${fmt(fixed)}원</b></div>`:''}<div><span>청구된 원화</span><b>${fmt(k0)}원</b></div><div><span>차이${fixed?' (정액 제외)':''}</span><b>${df===0?'':df>0?'+':'−'}${fmt(Math.abs(df))}원</b></div><div class="cfx"><span>카드 수수료</span><b>${Math.max(0,p)}%${fixed?' + $0.5':''}</b></div></div>${p<0?'<div class="ds">환산액보다 적게 청구돼 0%로 계산해요</div>':''}<button class="applyBoth" id="capply">알리페이와 페이팔에 모두 적용</button>`, Math.max(0, p))
 }
 $('#rf').onclick = () => fetchRate(1);
 $('#pay').onclick = () => openPay('s');
 
 function goTab(g, push) {
-  $('#returnList').hidden = true;
   if (filterOpen) toggleSearch(false);
   if (push && location.hash !== '#' + g) history.pushState(null, '', '#' + g);
   st.tab = g;
@@ -1948,7 +1838,6 @@ function syncHash() {
   const h = location.hash.slice(1) || st.tab;
   if (h && h !== st.tab) {
     if (filterOpen) toggleSearch(false);
-    $('#returnList').hidden = true;
     st.tab = h;
     save();
     render()
@@ -1983,7 +1872,7 @@ $('#th').onclick = () => {
   setTheme(d);
   sv('dark', d)
 };
-$('#cur').onclick = $('#quotes').onclick = e => {
+$('#cur').onclick = e => {
   const group = e.currentTarget;
   const b = e.target.closest('[data-c]');
   if (b) {
@@ -2047,12 +1936,6 @@ $('#list').onclick = e => {
 $('#cartb').onclick = openCart;
 $('#resetCart').onclick = clearCart;
 $('#list').addEventListener('click', e => {
-  const price = e.target.closest('[data-quote]');
-  if (price) {
-    e.stopPropagation();
-    choosePrice(price.dataset.quote, price);
-    return
-  }
   const btn = e.target.closest('[data-ck],[data-rm]');
   if (!btn && !e.target.closest('.row .ad')) return;
   e.stopPropagation();

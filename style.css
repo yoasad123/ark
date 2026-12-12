@@ -1234,21 +1234,17 @@ main {
 }
 
 h1 {
-  display: flex;
-  align-items: center;
-  font-size: 23px;
-  gap: 12px;
+  font-size: 22px;
   letter-spacing: -.045em
 }
 
 h1 small {
-  font-size: 14px;
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: -.01em;
-  color: var(--s);
-  border-left: 1px solid var(--g);
-  margin-left: 15px;
-  padding-left: 15px
+  letter-spacing: 0;
+  color: var(--s)
 }
 
 .tools {
@@ -1301,30 +1297,8 @@ h1 small {
 /* 수수료를 제외한 환율 */
 .quote { margin-bottom: 30px; scroll-margin-top: 12px }
 .cap { margin-bottom: 8px }
-.rateTabs, .rateOptions, .singleTop, #breakdown {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.rateTabs button, .date {
-  color: var(--s);
-  font-size: 13px;
-  font-weight: 500;
-}
-.rateTabs {
-  background: var(--l);
-  gap: 0;
-  padding: 3px;
-  border-radius: 11px;
-}
-.rateTabs button { min-height: 32px; padding: 0 10px; border-radius: 9px }
-
-.rateTabs button[aria-pressed=true] {
-  color: var(--t);
-  font-weight: 700;
-  background: var(--b);
-  box-shadow: 0 1px 4px #0000000d
-}
+.cap, .date { font-size: 13px; color: var(--s) }
+.cap b { color: var(--t); font-size: 15px }
 .date {
   margin-left: auto;
   gap: 4px
@@ -1380,14 +1354,8 @@ h1 small {
   font-size: clamp(13px, 3.7vw, 17px);
   font-weight: 700;
 }
-#feeNote { font-size: 12px; color: var(--s); margin: 8px 2px 0 }
-#feeNote:empty { display: none }
-#rateNote {
-  margin: 8px 2px 12px;
-  color: var(--s);
-  font-size: 12px;
-}
-.rateOptions { justify-content: space-between; gap: 4px }
+#feeNote { font-size: 12px; color: var(--s) }
+.rateOptions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px }
 #pay {
   gap: 6px;
   background: var(--l);
@@ -1404,56 +1372,6 @@ h1 small {
   text-decoration: none;
   font-size: 12px;
 }
-#compareToggle, #truck {
-  min-height: 38px;
-  color: var(--a);
-  white-space: nowrap;
-  font-size: 13px;
-  font-weight: 600;
-}
-#compareToggle::after { content: ' ⌄' }
-#compareToggle[aria-expanded=true]::after { content: ' ⌃' }
-#single { margin-top: 16px }
-.singleTop label {
-  background: var(--l);
-  border-radius: 10px;
-  padding: 10px 12px;
-  font-size: 17px;
-  font-weight: 650;
-}
-#yuan {
-  width: 10ch;
-  color: inherit;
-  font: inherit;
-  border: none;
-  background: transparent;
-}
-#closeCompare { margin-left: auto; font-size: 22px; width: 36px; color: var(--s) }
-#quotes small { display: block; margin-top: 4px; color: var(--s); font-weight: 500; overflow-wrap: anywhere }
-#breakdown {
-  margin-top: 12px;
-  justify-content: space-between;
-  color: var(--s);
-  font-size: 13px;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-#estimate { font-size: 16px; color: var(--t) }
-#reminder {
-  font-size: 12.5px;
-  line-height: 1.6;
-  color: var(--s);
-  padding: 6px 2px 0
-}
-
-#reminder:empty {
-  display: none
-}
-
-#reminder b {
-  color: var(--t)
-}
-
 /* 상품 비교 */
 .jn { gap: 6px; flex-wrap: wrap }
 .jn button {
@@ -1594,18 +1512,7 @@ h1 small {
   font-weight: 650
 }
 
-.price {
-  font-weight: 550;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: var(--g);
-  padding: 6px 0
-}
-
-.price[aria-pressed=true] {
-  color: var(--a);
-  text-decoration-color: currentColor
-}
+.price { font-weight: 550 }
 
 .ad {
   margin-left: auto;
@@ -1787,19 +1694,6 @@ h1 small {
   overflow-wrap: anywhere
 }
 
-#guide {
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--s);
-  margin: 14px 0 20px
-}
-
-.import {
-  border-top: 1px solid var(--g);
-  padding: 12px 0;
-  gap: 20px
-}
-
 .import button {
   font-size: 14px
 }
@@ -1910,7 +1804,6 @@ h1 small {
   }
 
   .jn button:not(.on):hover,
-  .price:hover,
   .tools button:hover,
   .import button:hover {
     color: var(--a)
@@ -1932,24 +1825,10 @@ h1 small {
   font-style: normal
 }
 
-.mast .import {
-  order: 3;
-  width: 100%;
-  padding: 10px 0 0;
-  gap: 18px
-}
-
+.mast .import { margin-left: auto; padding: 0; border: 0; gap: 12px }
+.mast .tools { margin-left: 14px; gap: 8px }
 .mast #rdr2 { margin-left: auto }
-
-#guide:empty {
-  display: none
-}
-
-#guide {
-  border-top: 1px solid var(--g);
-  padding-top: 14px;
-  margin-top: 0
-}
+#fab { padding: 0 12px; border-radius: 22px; background: var(--ab) }
 
 .ph {
   margin-bottom: 12px
@@ -1992,6 +1871,7 @@ h1 small {
 @media(max-width:760px) {
   main { padding: 0 20px 104px }
   .mast { padding: 17px 0 }
+  .mast .import { order: 3; width: 100%; padding-top: 8px }
   h1 {
     font-size: 21px
   }
@@ -2008,6 +1888,7 @@ h1 small {
   }
 
   .mast .tools {
+    margin-left: 0;
     gap: 3px
   }
 
@@ -2037,16 +1918,10 @@ h1 small {
     gap: 8px
   }
 
-  h1 small {
-    display: block;
-    margin: 2px 0 0;
-    padding: 0;
-    border: none;
-    font-size: 12px;
-    letter-spacing: 0
-  }
+  h1 small { font-size: 12px }
 
-  .rateTabs button { padding: 0 8px }
+  .cap, .date { font-size: 12px }
+  .cap b { font-size: 13px }
   .quote { margin-bottom: 22px }
   .cap { margin-bottom: 2px }
   #pay { font-size: 12px; padding: 6px 8px; gap: 4px }
@@ -2210,10 +2085,6 @@ h1 small {
     font-size: 12px
   }
 
-  #guide {
-    font-size: 12px
-  }
-
   #resetCart {
     padding: 0 12px
   }
@@ -2340,21 +2211,12 @@ h1 small {
 
 
 
-#returnList {
-  color: var(--a);
-  width: 100%;
-  border-top: 1px solid var(--g);
-  padding-top: 10px;
-  margin-top: 9px;
-  font-size: 13px;
-  font-weight: 600
-}
-
 .skins .vr {
   padding: 13px 0
 }
 
 .skins a {
+  white-space: nowrap;
   color: var(--a);
   text-underline-offset: 2px
 }
