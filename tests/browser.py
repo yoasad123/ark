@@ -30,6 +30,10 @@ with sync_playwright() as p:
     wait = page.wait_for_function
     wait("document.querySelector('#crl').textContent.includes('실패')")
     offline = False
+    click("#hlp")
+    assert "합성옥 600" in page.inner_text(".help")
+    click("#pok")
+    wait("!history.state?.sh")
     click("#rf")
     wait("st.rate && PKREADY")
     assert "0.3" in page.inner_text(".og")

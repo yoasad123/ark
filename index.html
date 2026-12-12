@@ -441,13 +441,8 @@ function openHelp(){$('#sheet').innerHTML=`<div class="nm">설명<button class="
   <h3>카드 수수료</h3><p><b>신용·체크</b> 브랜드 수수료(비자 1.1% · 마스터 1%) + 카드사 해외 이용 수수료. 환전 환율(전신환매도율)은 카드사마다 다르며 시장 환율보다 약 1% 높음.</p>
   <p><b>트래블 카드</b> 환율 우대 · 해외 결제 수수료 면제.</p>
   <h3>¥1 가격</h3><p>수수료를 포함한 ¥1당 원화. 결제 금액에 따라 수수료가 달라져 1트럭(¥648) 1회 결제 기준으로 계산.</p>
-  </div><div class="sb"><button class="p" id="pok" ${P?'':'disabled'}>${P?'완료':'금액과 날짜를 입력해 주세요'}</button></div>`;
-  $('#sheet').onchange=e=>{
-    const key=e.target.dataset.field;
-    if(!P||!key)return;
-    P[key]=key==='sv'&&e.target.value!=='f'?+e.target.value:e.target.value;
-    save();render();openPay('s');$('#fee-'+key).focus({preventScroll:true});
-  };openS();$('#pok').onclick=closeSheet;$('#sheet').onclick=e=>{if(e.target.closest('.shx'))closeSheet()}}
+  </div><div class="sb"><button class="p" id="pok">닫기</button></div>`;
+  $('#sheet').onchange=null;openS();$('#pok').onclick=closeSheet;$('#sheet').onclick=e=>{if(e.target.closest('.shx'))closeSheet()}}
 
 const med=a=>{a=a.filter(x=>x>0).sort((x,y)=>x-y);const n=a.length;return n?(n%2?a[n>>1]:(a[n/2-1]+a[n/2])/2):0};
 const J=u=>fetch(u,AbortSignal.timeout?{signal:AbortSignal.timeout(8000)}:{}).then(r=>r.ok?r.json():null).catch(()=>null);
