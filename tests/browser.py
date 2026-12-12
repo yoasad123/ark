@@ -54,6 +54,17 @@ with sync_playwright() as p:
     click("[data-c=twd]")
     click("#pay")
     click("[data-kind=m]")
+    page.wait_for_timeout(300)
+    tip = page.locator(".qm")
+    tip.hover()
+    anchor = tip.bounding_box()
+    for _ in range(4):
+        page.mouse.move(1,1)
+        assert page.is_hidden("#fxTip")
+        tip.hover()
+        assert page.is_visible("#fxTip") and tip.bounding_box()==anchor
+    page.keyboard.press("Escape")
+    assert page.is_hidden("#fxTip") and page.is_visible("#pfee")
     for invalid in ["2..35","abc","-1","20.1",""]:
         page.fill("#pfee",invalid)
         assert page.is_disabled("#pok") and page.inner_text("#ferr")
@@ -82,6 +93,23 @@ with sync_playwright() as p:
     click("#pok")
     wait("!history.state?.sh")
     click("[data-j=v]")
+    click("[data-vg=육성권]")
+    assert page.locator(".vr").count()>=9
+    for term in ("3마","2정권","특훈 장치"):
+        page.fill("#vq",term)
+        assert page.locator(".vr").count()==3, term
+    click("[data-vg=칩]")
+    assert "칩셋 8개 + 칩 5개" in page.inner_text("#vl")
+    click("[data-vg=재료]")
+    click("[data-tier=ticket]")
+    page.locator(".vr").filter(has_text="특급 재료 수령권").locator("summary").first.click()
+    click('.tierLink[data-tier="4"]')
+    assert page.locator(".vr").count()==21
+    for tier, count in enumerate([6,6,21,21,6],1):
+        click(f'.tierTabs [data-tier="{tier}"]')
+        assert page.locator(".vr").count()==count
+    click("[data-vg=경험치]")
+    assert "경험치 1 = 용문폐 1" in page.inner_text("#vl")
     click("[data-vg=꾸미기]")
     assert page.locator(".skins .vr").count()==5
     assert "8.1뽑" in page.inner_text(".skins")

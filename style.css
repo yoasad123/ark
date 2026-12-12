@@ -806,7 +806,7 @@ body:has(#sbg:not([hidden])) .viewport { overflow: hidden }
 }
 
 .vgs button {
-  padding: 6px 11px;
+  padding: 7px 9px;
   border-radius: 16px;
   background: var(--l);
   font-size: 13px;
@@ -899,29 +899,17 @@ body:has(#sbg:not([hidden])) .viewport { overflow: hidden }
 }
 
 .qp {
-  display: none;
-  position: absolute;
-  left: 0;
-  top: 24px;
-  z-index: 5;
-  width: 268px;
+  position: fixed;
+  z-index: 10;
+  width: min(310px, calc(100vw - 16px));
   padding: 12px;
+  border: 1px solid var(--g);
   border-radius: 12px;
   background: var(--b);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, .18);
+  box-shadow: 0 6px 24px rgba(0,0,0,.15);
+  color: var(--t);
   font-size: 12px;
-  color: var(--t)
-}
-
-.qm:focus-visible+.qp,
-.qp.on {
-  display: block
-}
-
-@media(hover:hover) {
-  .qm:hover+.qp {
-    display: block
-  }
+  pointer-events: none
 }
 
 .qp b {
@@ -1550,14 +1538,13 @@ h1 small {
 .ca:not(:only-child) {
   font: 500 19px/1 Arial, sans-serif;
 }
+.og td .ad:has(.ca:only-child), .row[data-x] .ad:has(.ca:only-child) { background: transparent }
 .ca:only-child {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-  font-size: 13px;
-  background: var(--ab);
+  margin-left: auto;
+  background: var(--l);
+  color: var(--s);
+  font: 500 17px/1 sans-serif;
+  border-radius: 50%;
 }
 .qty {
   font-size: 14px;
@@ -2244,16 +2231,22 @@ h1 small {
   display: none
 }
 
+.vr summary {
+  position: relative;
+  padding-right: 14px
+}
 .vr summary:after {
-  content: '⌄';
-  margin-left: 6px;
-  color: var(--s)
+  content: '';
+  position: absolute;
+  right: 2px;
+  top: 6px;
+  width: 6px;
+  height: 6px;
+  border: solid var(--s);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg)
 }
-
-.vr details[open] summary:after {
-  content: '⌃'
-}
-
+.vr details[open] > summary:after { transform: rotate(225deg); top: 9px }
 .vr details small {
   line-height: 1.6
 }
@@ -2300,18 +2293,6 @@ h1 small {
 
 #lns {
   margin-top: 18px
-}
-
-#sheet .lb:has(.qm) {
-  flex-wrap: wrap
-}
-
-#sheet .qp {
-  position: static;
-  width: 100%;
-  z-index: auto;
-  border: 1px solid var(--g);
-  box-shadow: none
 }
 
 @media(max-width:480px) {
@@ -2364,3 +2345,42 @@ h1 small {
   .rateOptions { margin-top: 6px }
   .cartb { margin-block: 5px calc(6px + env(safe-area-inset-bottom)) }
 }
+
+.tierTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 12px;
+  border-top: 1px solid var(--g);
+  padding-top: 8px
+}
+.tierTabs button, .tierLink {
+  color: var(--s);
+  font-size: 13px;
+  padding: 8px;
+  font-weight: 600;
+  border-radius: 9px
+}
+.tierTabs [aria-pressed=true] { background: var(--ab); color: var(--a) }
+.tierLink { color: var(--a); padding-inline: 0 }
+.browseMaterials { margin-top: 15px }
+.vh small { font-weight: 400; font-size: 12px }
+.skins .stoneCost {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  vertical-align: middle;
+  margin-right: 6px
+}
+.skins .stoneCost img { width: 18px; height: 18px }
+.vr .n details[open] > small { margin-top: 6px; line-height: 1.65 }
+@media(max-width:480px) {
+  .tierTabs { gap: 0; justify-content: space-between }
+  .tierTabs button { padding-inline: 5px; font-size: 12px }
+  .vgs { gap: 5px }
+  .vgs button { font-size: 12px }
+  .vh small { display: block; margin-top: 4px }
+  #feeNote { font-size: 11px }
+}
+
+.vr .archive > summary { font-size: 12px; color: var(--a); margin-top: 5px }

@@ -580,7 +580,7 @@ const segs = a => {
 const adb = k => {
   const n = CART[k] || 0,
     name = PKM[k]?.nm || esc(cItem(k)?.nm || '상품');
-  return `<i class="ad">${n?`<button class="ca" data-rm="${k}" aria-label="${name} 하나 빼기">−</button><span class="qty">${n}</span>`:''}<button class="ca${n?' on':''}" data-ck="${k}" ${n>=purchaseLimit(k)?`disabled title="${limitText(k)}"`:""} aria-label="${name} 담기${n?', 현재 '+n+'개':''}">${n?'+':'담기'}</button></i>`;
+  return `<i class="ad">${n?`<button class="ca" data-rm="${k}" aria-label="${name} 하나 빼기">−</button><span class="qty">${n}</span>`:''}<button class="ca${n?' on':''}" data-ck="${k}" ${n>=purchaseLimit(k)?`disabled title="${limitText(k)}"`:""} aria-label="${name} 담기${n?', 현재 '+n+'개':''}">＋</button></i>`;
 };
 const a3m = p => ali3(p) ? '<span class="a3"> +3%</span>' : '';
 const md = d => `${d.getMonth()+1}/${d.getDate()}`;
@@ -618,10 +618,41 @@ const VGN = {
   '이성': '이성 회복',
   '꾸미기': '스킨'
 };
-let VQ = '';
+let VQ = '', tierFilter = 'all';
+let pastPacks = [];
+const tiers = new Map(Object.entries(MATERIALS).flatMap(([tier,names])=>names.map(n=>[n,tier])));
+const tickets = {'高级材料提货券':'3','特级材料提货券':'4','稀有材料提货券':'5'};
+const training = {};
+for (const [star,prefix,level] of [[4,'专业',70],[5,'资深',80],[6,'高级资深',90]]) {
+  const add = (suffix,label,note,order) => {
+    training[prefix+'干员'+suffix] = {title:star+'성 '+label, note, order:order*10+star};
+  };
+  add('特训邀请函','정예화권','미정예·1정 → 2정 1레벨',0);
+  add('特训装置','특훈 장치',`2정 → 최대 ${level}레벨`,1);
+  add('技巧集','스킬 컬렉션','2정 · 스킬 7레벨 이상 → 스킬 1개 마스터리 3단계',2);
+}
+const chipGuide = {
+  '自助芯片组印刻仪':'직군 1개 선택 · 칩셋 8개 + 칩 5개',
+  '自助芯片印刻仪':'직군 1개 선택 · 칩 5개',
+  '芯片助剂':'칩셋 2개와 합성 → 듀얼 칩 1개'
+};
+const classNames = '뱅가드, 가드, 디펜더, 스나이퍼, 캐스터, 메딕, 서포터, 스페셜리스트';
+function materialGroup(n) {
+  return tiers.get(n) || (tickets[n] ? 'ticket' : 'other');
+}
+function itemNote(n) {
+  if (training[n]) return training[n].note;
+  if (chipGuide[n]) return chipGuide[n];
+  if (tickets[n]) return `T${tickets[n]} 정예 재료 중 1개 선택`;
+  if (tiers.has(n)) return 'T'+tiers.get(n);
+  if (/作战记录/.test(n)) return '경험치 '+fmt(EXPN[n]);
+  return '';
+}
+
 
 function vItems() {
-  const U = new Set();
+  const U = new Set([...tiers.keys(), ...Object.keys(tickets), ...Object.keys(training),
+    ...Object.keys(chipGuide), ...Object.keys(EXPN), ...Object.keys(IV).filter(n=>CLR.test(n))]);
   BASEP.forEach(d => Object.keys(d[5]).forEach(n => U.add(n)));
   Object.values(ADD).forEach(o => Object.keys(o).forEach(n => U.add(n)));
   return Object.keys(IV).filter(n => U.has(n) && KR[n] && !KERN(n) && ivOf(n) > 0 && !(ICO[n] && NOICO.has(ICO[n])))
@@ -647,7 +678,7 @@ function vEntries() {
           k,
           ns: [],
           kr: CLN[m[2]],
-          zh: '○○' + m[2],
+          zh: m[2],
           rep: n
         };
         E.push(seen[k])
@@ -656,7 +687,7 @@ function vEntries() {
     } else E.push({
       k: n,
       ns: [n],
-      kr: KR[n],
+      kr: training[n]?.title || KR[n],
       zh: n,
       rep: n
     })
@@ -665,11 +696,11 @@ function vEntries() {
 }
 // https://arknights.wiki.gg/wiki/Shop#Outfit
 const outfits = [
-  [15, '기본 스킨', '기존 전투 효과 유지'],
-  [18, '전용 전투 효과', ''],
-  [21, 'Live 2D', ''],
-  [24, 'Live 2D · 전용 음성', '획득 및 등장 애니메이션'],
-  [27, 'Live 2D · 일러스트 전환', '전용 음성 · 획득 및 등장 애니메이션']
+  [15, '일러스트 · 전투 의상 변경', '공격·스킬 이펙트 유지'],
+  [18, '공격·스킬 이펙트 변경', ''],
+  [21, 'Live 2D', '로비 일러스트에 모션 추가'],
+  [24, 'Live 2D · 전용 음성', '획득·등장 애니메이션 추가'],
+  [27, 'Live 2D · 일러스트 전환', '전용 음성 · 획득·등장 애니메이션']
 ];
 
 function outfitValues(query) {
@@ -678,43 +709,93 @@ function outfitValues(query) {
   if (!rows.length) return '';
   return `<div class="skins"><div class="vth"><span>스킨 · 순오리지늄</span><span>뽑기 환산</span><span>원화 가치</span></div>
     ${rows.map(([n,title,desc])=>`<div class="vr">
-      <div class="n"><b>${n}개</b> ${title}${desc?`<small>${desc}</small>`:''}</div>
+      <div class="n"><b class="stoneCost"><img src="${ICON('至纯源石')}" alt="순오리지늄 " width="18" height="18">${n}</b> ${title}${desc?`<small>${desc}</small>`:''}</div>
       <span class="s">${fP(n*.3)}뽑</span><span class="w">${fmt(cost(648)*n/185)}원</span></div>`).join('')}
-    <p class="ds">1트럭 기준 환산액입니다. 스킨별 구성은 다를 수 있습니다. <a href="https://arknights.wiki.gg/wiki/Shop#Outfit" target="_blank" rel="noopener">가격 기준</a></p></div>`;
+    <p class="ds">1트럭 기준 · 일부 스킨은 구성이 다릅니다. <a href="https://arknights.wiki.gg/wiki/Shop#Outfit" target="_blank" rel="noopener">가격 기준</a></p></div>`;
+}
+
+function tierTabs() {
+  const options = [['all','전체'],['ticket','수령권'],...Object.keys(MATERIALS).map(t=>[t,'T'+t]),['other','기타']];
+  return `<div class="tierTabs" role="group" aria-label="재료 등급">${options.map(([t,label])=>
+    `<button data-tier="${t}" aria-pressed="${tierFilter===t}">${label}</button>`).join('')}</div>`;
+}
+
+function valueInfo(e, current, past, custom) {
+  const n = e.rep, tier = tickets[n];
+  const unique = map => [...new Set(e.ns.flatMap(k => map.get(k) || []))];
+  const live = unique(current), old = unique(past).filter(p=>!live.includes(p));
+  const zh = e.ns.length > 1 ? '' : `<span class="zh" lang="zh-CN">${esc(e.zh)}</span>`;
+  const title = `${esc(e.kr)}${n==='龙门币'?' 1만':''} ${zh}`;
+  const note = itemNote(n);
+  const more = [];
+  if (training[n]) more.push(KR[n]);
+  if (n.includes('技巧集')) more.push('훈련 중인 스킬은 선택할 수 없습니다.');
+  if (chipGuide[n] && n.startsWith('自助')) more.push(classNames);
+  if (tier) more.push(`<button class="tierLink" data-tier="${tier}">T${tier} 재료 목록 · ${MATERIALS[tier].length}종 보기 →</button>`);
+  if (live.length) more.push('판매 중 · '+live.join(' · '));
+  const mine = unique(custom);
+  if (mine.length) more.push('내 패키지 · '+mine.join(' · '));
+  if (old.length) more.push('판매 종료 · '+old.slice(0,4).join(' · '));
+  const archive = old.length > 4 ? `<details class="archive"><summary>이전 패키지 ${old.length-4}종 더 보기</summary><small>${old.slice(4).join(' · ')}</small></details>` : '';
+  const label = title + (note ? `<small>${note}</small>` : '');
+  return more.length ? `<details><summary>${label}</summary><small>${more.join('<br>')}</small>${archive}</details>` : label;
 }
 
 function vlist() {
-  const r = st.rate;
-  if (!r) return '';
-  const wps = WPS(),
-    q = VQ.trim().toLowerCase(),
-    P = packs(),
-    inP = {};
-  P.forEach(k => Object.keys(k.items).forEach(n => (inP[n] = inP[n] || []).push(pn(k.name))));
-  const it = vEntries().filter(e => (VG === 'all' || GRP(e.rep) === VG) && (!q || e.kr.toLowerCase().includes(q) || e.ns.some(n => KR[n].toLowerCase().includes(q) || n.includes(q))));
+  if (!st.rate) return '';
+  const wps = WPS(), q = VQ.trim().toLowerCase();
+  const index = packs => {
+    const map = new Map();
+    for (const p of packs) for (const n of Object.keys(p.items)) {
+      if (!map.has(n)) map.set(n, []);
+      map.get(n).push(CHIP8.test(p.name) ? '직군 칩 패키지' : pn(p.name));
+    }
+    return map;
+  };
+  const visible = packs();
+  const current = index(visible.filter(p=>p.id.startsWith('y')));
+  const custom = index(visible.filter(p=>!p.id.startsWith('y')));
+  const past = index(pastPacks);
+  const it = vEntries().filter(e => {
+    const n=e.rep, group=GRP(n);
+    if (VG!=='all' && group!==VG) return false;
+    if (VG==='재료' && tierFilter!=='all' && materialGroup(n)!==tierFilter) return false;
+    if (!q) return true;
+    const names=[e.kr,itemNote(n),...e.ns,...e.ns.map(k=>KR[k])];
+    if (n.includes('技巧集')) names.push('3마 스킬 10레벨 3단계');
+    if (n.includes('特训装置')) names.push('만렙권');
+    if (n.includes('特训邀请函')) names.push('2정권');
+    return names.join(' ').toLowerCase().includes(q);
+  });
   let h = '';
   for (const g of VGRP) {
-    const A = it.filter(e => GRP(e.rep) === g).sort((a, b) => ivOf(b.rep) - ivOf(a.rep));
+    const A = it.filter(e => GRP(e.rep) === g).sort((a, b) => {
+      if (g==='육성권') return (training[a.rep]?.order??99)-(training[b.rep]?.order??99);
+      if (g==='재료') {
+        const rank = n => tickets[n] ? 6 : Number(tiers.get(n)||0);
+        if (rank(a.rep)!==rank(b.rep)) return rank(b.rep)-rank(a.rep);
+      }
+      return ivOf(b.rep)-ivOf(a.rep);
+    });
     if (!A.length) continue;
-    h += `<div class="vh">${VGN[g]}${g==='가챠'?' <small>1트럭 1뽑 가격으로 환산 · 커널 헤드헌팅 허가증 제외</small>':''}</div>`;
+    const hints = {'가챠':'1트럭 기준 · 커널 제외','경험치':'경험치 1 = 용문폐 1','용문폐':'용문폐 1만 = 이성 36','육성권':'성급별 전용 · 사용 전 육성 상태에 따라 절약량이 달라집니다.'};
+    const heading = `<div class="vh">${VGN[g]}${hints[g]?` <small>${hints[g]}</small>`:''}</div>`;
+    let rows = '';
     for (const e of A) {
-      const n = e.rep,
-        u = n === '龙门币' ? 10000 : 1,
-        gc = PULL[n] != null,
-        sv = ivOf(n) * u,
-        w = gc ? PULL[n] * 450 * wps : sv * wps,
-        ps = [...new Set(e.ns.flatMap(x => inP[x] || []))],
-        nt = EXPN[n] && !/作战记录/.test(n) ? '재료·용문폐·경험치 포함' : e.ns.length > 1 ? `8개 직군 동일` : '';
-      const icon = ICON(n) ? `<img src="${ICON(n)}" loading="lazy" width="24" height="24" alt="" onerror="this.remove()">` : '';
-      const label = `${esc(e.kr)}${u>1?' 1만':''} <span class="zh" lang="zh-CN">${esc(e.zh)}</span>`;
-      const info = ps.length ? `<details><summary>${label}</summary><small>${ps.join(' · ')}</small></details>` : label;
-      h += `<div class="vr">${icon}<div class="n">${info}${nt?`<small>${nt}</small>`:''}</div>
-          <span class="s">${gc?'—':sv<10?sv.toFixed(2):fP(sv)}</span><span class="w">${w<100?w.toFixed(1):fmt(w)}원</span></div>`;
+      const n = e.rep, gc = PULL[n] != null;
+      const sv = ivOf(n) * (n==='龙门币'?10000:1);
+      const w = gc ? PULL[n] * 450 * wps : sv * wps;
+      const icon = ICON(n) ? `<img src="${ICON(n)}" loading="lazy" width="24" height="24" alt="" onerror="this.style.visibility='hidden'">` : '<span style="flex:0 0 24px"></span>';
+      rows += `<div class="vr">${icon}<div class="n">${valueInfo(e,current,past,custom)}</div>
+        <span class="s">${gc?'—':sv<10?sv.toFixed(2):fP(sv)}</span><span class="w">${w<100?w.toFixed(1):fmt(w)}원</span></div>`;
     }
+    if (VG==='all' && !q && g==='재료') {
+      h += '<button class="tierLink browseMaterials" data-tier="all">재료·기타 · 수령권 및 T1~T5 보기 →</button>';
+    } else h += heading + rows;
   }
   const skins = VG === '꾸미기' || (VG === 'all' && q) ? outfitValues(q) : '';
-  const heading = h ? '<div class="vth"><span>아이템 · 포함 패키지 보기</span><span>이성</span><span>원화</span></div>' : '';
-  return (skins + heading + h) || '<p class="hint">검색 결과가 없습니다.</p>'
+  const heading = h ? '<div class="vth"><span>아이템 · 상세 보기</span><span>이성</span><span>원화</span></div>' : '';
+  return (VG==='재료'?tierTabs():'') + ((skins + heading + h) || '<p class="hint">검색 결과가 없습니다.</p>');
 }
 
 function vtab() {
@@ -725,7 +806,7 @@ function vtab() {
     gs = VGRP.filter(g => g === '꾸미기' || E.some(e => GRP(e.rep) === g));
   return `<div class="bx">이성 1 ≈ <span class="hi">${wps.toFixed(2)}원</span> <small>(1트럭 기준)</small></div>
   <input class="vq" id="vq" type="search" placeholder="아이템 이름 검색 · 한국어 / 中文" aria-label="아이템 검색" value="${esc(VQ)}">
-  <div class="vgs">${[['all','전체'],...gs.map(g=>[g,VGN[g].replace(/ \(.*\)$/,'')])].map(([g,t])=>`<button data-vg="${g}" class="${VG===g?'on':''}">${t}</button>`).join('')}</div>
+  <div class="vgs">${[['all','전체'],...gs.map(g=>[g,VGN[g].replace(/ \(.*\)$/,'')])].map(([g,t])=>`<button data-vg="${g}" aria-pressed="${VG===g}" class="${VG===g?'on':''}">${t}</button>`).join('')}</div>
   <div id="vl">${vlist()}</div>`
 }
 
@@ -748,7 +829,8 @@ function renderRates() {
   $('#pay').innerHTML = payLine();
   const extra = current === 'cny'
     ? (isU() ? '알리페이 3% 면제 적용' : '알리페이 ¥200 초과 시 3% 추가')
-    : current !== 'usd' && st.pay.p.pp === 'p' ? '페이팔 USD 환전 1% 추가' : '';
+    : current === 'usd' ? '' : st.pay.p.pp === 'p' ? '페이팔 환전 · USD 청구 (+1%)'
+    : `페이팔 · 결제 전 ${current.toUpperCase()} 사용 확인`;
   $('#feeNote').textContent = extra;
 }
 
@@ -775,7 +857,7 @@ function originiumTable() {
       <td>${fmt(cost(price)/pulls)}원</td><td>${adb(key)}</td>
     </tr>`;
   }).join('');
-  return `<table class="og"><thead><tr><th>상품</th><th>가격</th><th>뽑</th><th>1뽑</th><th>수량</th></tr></thead><tbody>${rows}</tbody></table>`;
+  return `<table class="og"><thead><tr><th>상품</th><th>가격</th><th>뽑</th><th>1뽑</th><th aria-label="수량"></th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 let filterOpen = false;
@@ -913,7 +995,7 @@ function render() {
       },
       sb = (k, t) => `<button data-so="${k}" class="${so===k?'on':''}">${t}${so===k?`<span class="ar">${UP[k]^st.sd?'↑':'↓'}</span>`:''}</button>`;
     h += `<div class="bx">1트럭 기준 1뽑 <span class="hi">${fmt(UT())}원</span> · ${m==='a'?'재료 포함 효율':'뽑기 효율'} 비교</div>`;
-    h += `<div class="row thg"><div class="n">상품</div><div class="v"><i>${sb('p','가격')}</i><i class="p">${sb('n','뽑')}</i><i>${sb('e',m==='a'?'효율':'1뽑')}</i><i class="ad">수량</i></div></div>` + SEC[tab].map(one).join('') + '<p id="empty" hidden>해당 분류에 일치하는 상품이 없습니다.</p>';
+    h += `<div class="row thg"><div class="n">상품</div><div class="v"><i>${sb('p','가격')}</i><i class="p">${sb('n','뽑')}</i><i>${sb('e',m==='a'?'효율':'1뽑')}</i><i class="ad" aria-label="수량"></i></div></div>` + SEC[tab].map(one).join('') + '<p id="empty" hidden>해당 분류에 일치하는 상품이 없습니다.</p>';
   }
   $('#jn').innerHTML = r ? Object.entries(SEC).map(([g]) => `<button data-j="${g}" class="${g===tab?'on':''}">${TABN[g]}</button>`).join('') : '';
   $('#list').innerHTML = h;
@@ -930,12 +1012,14 @@ function render() {
 function openHelp() {
   const topics = [
     ['1위안당 원화', '1트럭(¥648)의 통화별 가격을 원화로 바꿔 648로 나눕니다. <b>환율은 수수료 제외</b>, 상품 가격과 장바구니는 수수료 포함입니다.'],
-    ['알리페이와 페이팔', '<b>알리페이 · CNY</b>는 한 번에 ¥200을 초과하면 3%를 더합니다. 면제 대상이면 수수료 설정에서 적용하세요.<br><b>페이팔 · TWD, HKD, USD</b>는 위안 가격에 각각 4.61(올림), 1.15, 0.15를 곱합니다. 대만달러나 홍콩달러로 결제할 때 USD 환전을 선택하면 1%를 더합니다.'],
+    ['페이팔 통화 옵션', 'TWD·HKD 결제 시 <b>사용 가능한 통화 옵션</b>을 매번 확인하세요. USD가 선택돼 있다면 <b>TWD 사용</b> 또는 <b>HKD 사용</b>으로 변경하세요.<br>• 카드사 환전 — 선택한 통화로 카드에 청구<br>• 페이팔 환전 — USD로 바꿔 청구 (환전 수수료 1% 반영)<br>처음부터 USD로 정한 상품에는 이 환전이 없습니다.'],
+    ['통화별 가격', '게임 가격에 TWD는 4.61(올림), HKD는 1.15, USD는 0.15를 곱합니다. 알리페이(CNY)는 건당 ¥200 초과 시 3%가 추가됩니다. 면제 대상이면 수수료 설정에서 변경하세요.'],
     ['카드 수수료와 청구액', '<b>트래블</b>은 해당 통화의 환율 우대와 해외 결제 수수료 면제 기준입니다. <b>신용·체크</b>는 브랜드·카드사 수수료에 환율 차이 약 1%를 더합니다. 실제 환율은 카드사마다 다릅니다.<br>수수료율을 알면 <b>직접 입력</b>을 선택하세요. 결제 내역이 있으면 <b>청구액으로 계산</b>에서 위안 또는 결제 외화와 청구된 원화를 입력하세요. 건당 고정 수수료는 별도로 계산합니다.'],
     ['1뽑과 1트럭', '<b>1뽑</b>은 합성옥 600개 또는 헤드헌팅 허가증 1장입니다. 순오리지늄 1개는 합성옥 180개로 <b>0.3뽑</b>입니다. 커널 허가증은 제외합니다.<br><b>1트럭</b>은 일반 ¥648 상품으로, 순오리지늄 185개(55.5뽑)입니다. 일반 오리지늄 중 뽑기 효율이 가장 좋아 비교 기준으로 씁니다. 초회 보너스는 금액별 한 번만 적용됩니다.'],
-    ['헤드헌팅과 재료 포함', '<b>헤드헌팅</b>은 뽑기 재화만 비교합니다. <b>재료 포함</b>은 육성 재료의 가치까지 더하되 뽑기 수는 그대로 둡니다. 1트럭 대비 효율이 <b>+20%</b>라면 같은 금액으로 얻는 가치가 20% 높다는 뜻입니다. 차이가 3% 이상이면 <span class="gn">이득은 빨강</span>, <span class="ls">손해는 파랑</span>으로 표시합니다.<br>재료는 一图流의 이성 가치와 순오리지늄 1개당 이성 135를 기준으로 환산합니다. 작전기록 경험치 1은 용문폐 1로 계산합니다.'],
+    ['헤드헌팅과 재료 포함', '<b>헤드헌팅</b>은 뽑기 재화만 비교합니다. <b>재료 포함</b>은 육성 재료의 가치까지 더하되 뽑기 수는 그대로 둡니다. 1트럭 대비 효율이 <b>+20%</b>라면 같은 금액으로 얻는 가치가 20% 높다는 뜻입니다. 차이가 3% 이상이면 <span class="gn">이득은 빨강</span>, <span class="ls">손해는 파랑</span>으로 표시합니다. 재료별 환산 기준은 가치표에서 확인할 수 있습니다.'],
     ['장바구니와 구매 한도', '상품별로 한 건씩 결제한 금액을 더합니다. 담은 상품은 이 브라우저에 저장됩니다. 하단의 <b>비우기</b>로 지울 수 있습니다.<br>월간 한도는 이번 달에 구매하지 않은 상태를 기준으로 합니다. 먼슬리 카드는 잔여일이 없을 때 최대 3장(90일)입니다. 신입 패키지의 30일은 일반 카드의 90일 한도에 포함되지 않습니다. 신입·복귀 상품은 각 전용 탭에서만 보입니다.'],
-    ['스크린샷으로 패키지 추가', '상점에서 <b>구성품 이름과 수량이 보이는 화면</b>을 캡처한 뒤 <b>스크린샷 추가</b>를 선택하거나 이미지를 붙여넣으세요. 인식 결과에서 이름, 가격, 구성품과 수량을 수정할 수 있습니다. 저장한 항목은 <b>내 패키지</b>에서 관리합니다.<br>자동 인식을 켜면 이 페이지로 돌아올 때 클립보드의 새 이미지를 읽습니다.']
+    ['스크린샷으로 패키지 추가', '상점에서 <b>구성품 이름과 수량이 보이는 화면</b>을 캡처한 뒤 <b>스크린샷 추가</b>를 선택하거나 이미지를 붙여넣으세요. 인식 결과에서 이름, 가격, 구성품과 수량을 수정할 수 있습니다. 저장한 항목은 <b>내 패키지</b>에서 관리합니다.<br>자동 인식을 켜면 이 창이 활성화된 동안 2초마다, 창으로 돌아올 때도 클립보드에서 새 이미지를 확인합니다.'],
+    ['저장 및 외부 연결', '통화·수수료 설정, 장바구니와 내 패키지는 이 브라우저에 저장됩니다. 스크린샷은 기기에서 인식합니다. 사이트 자체 방문자 분석이나 추적 쿠키는 없습니다.<br>GitHub Pages는 보안 목적으로 IP를 기록합니다. 환율·상품·글꼴·인식 도구는 외부에서 불러옵니다. 청구액 계산 시 환율 조회에 날짜를 사용하며, 결제 금액은 전송하지 않습니다.']
   ];
   const sheet = $('#sheet');
   sheet.innerHTML = `<div class="nm">사용법<button class="shx" aria-label="닫기">×</button></div>
@@ -1635,6 +1719,7 @@ function openS() {
 function hideSheet() {
   if ($('#sbg').hidden) return;
   feeRequest++;
+  $('#sheet').onscroll = null;
   feeDraft = null;
   $('#sbg').hidden = true;
   $('main').inert = $('#cartbar').inert = false;
@@ -1654,7 +1739,13 @@ $('#sbg').onclick = e => {
 };
 addEventListener('keydown', e => {
   if ($('#sbg').hidden) return;
-  if (e.key === 'Escape') return closeSheet();
+  if (e.key === 'Escape') {
+    const tip = $('#fxTip');
+    if (!tip || tip.hidden) return closeSheet();
+    tip.hidden = true;
+    $('#sheet .qm').setAttribute('aria-expanded','false');
+    return;
+  }
   if (e.key !== 'Tab') return;
   const sheet = $('#sheet'),
     items = [...sheet.querySelectorAll('input,select,button,a[href]')].filter(el => !el.disabled && el.getClientRects().length);
@@ -1692,6 +1783,40 @@ function feeSelect(key, label, options, current) {
 }
 let PRT = 's', feeDraft = null;
 
+function paypalOptions(P, sg) {
+  const [,symbol,c] = FX[st.cur];
+  const price = 648, n = amt(price);
+  const usd = st.rate ? (n * st.rate.USD / st.rate[c] * PPF).toFixed(2) : '—';
+  const diff = st.rate ? '약 ' + fmt(paypalDifference(price,P)) + '원 추가' : '—';
+  return `<div class="lb">통화 옵션<button class="qm" type="button" aria-label="통화 옵션 설명" aria-expanded="false" aria-describedby="fxTip">?</button>
+    <div class="qp" id="fxTip" role="tooltip" hidden><b>사용 가능한 통화 옵션 · ¥648 기준</b>
+    <div class="qo on"><i></i><span>${c} 사용 · ${symbol}${n.toLocaleString()}</span><small>권장</small></div>
+    <div class="qo"><i></i><span>USD 사용 · US$${usd}</span><small class="r">${diff}</small></div></div></div>
+    ${sg('pp',[['c','카드사 환전 · '+c],['p','페이팔 환전 · USD +1%']],P.pp)}
+    <div class="ds">결제 전 통화 옵션을 확인하세요. USD가 기본이면 <b>${c} 사용</b>으로 바꾸세요.</div>`;
+}
+
+// 시트 높이와 스크롤 영역에 영향을 주지 않는 설명 레이어
+function bindTip() {
+  const trigger = $('#sheet .qm'), tip = $('#fxTip');
+  if (!trigger || !tip) return;
+  const toggle = open => {
+    tip.hidden = !open;
+    trigger.setAttribute('aria-expanded', String(open));
+    if (!open) return;
+    const rect = trigger.getBoundingClientRect();
+    tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, rect.left - 28)) + 'px';
+    const above = rect.top - tip.offsetHeight - 8;
+    tip.style.top = Math.max(4, above >= 4 ? above : rect.bottom + 8) + 'px';
+  };
+  trigger.onpointerenter = e => { if (e.pointerType === 'mouse') toggle(true); };
+  trigger.onpointerleave = e => { if (e.pointerType === 'mouse') toggle(false); };
+  trigger.onfocus = () => { if (trigger.matches(':focus-visible')) toggle(true); };
+  trigger.onblur = () => toggle(false);
+  trigger.onclick = e => toggle(e.pointerType === 'mouse' || tip.hidden);
+  $('#sheet').onscroll = () => toggle(false);
+}
+
 function openPay(mo = PRT) {
   PRT = mo;
   feeRequest++;
@@ -1710,7 +1835,7 @@ function openPay(mo = PRT) {
     h += `<div class="ds scope">${rt==='a'?'알리페이 CNY에 적용':'페이팔 TWD·HKD·USD에 공통 적용'}</div>${sg('kind',[['t','트래블 0%'],['c','신용·체크'],['m','직접 입력']],P.kind)}
   ${P.kind==='c'?`${feeSelect('br','국제 브랜드',Object.entries(BRN),P.br)}${feeSelect('sv','카드사 수수료',SVO,P.sv)}<div class="ds">예상 수수료 ${feeP(rt,P)}%${P.sv==='f'?' + 건당 $0.5':''} · 카드사 환율 차이 약 1% 포함</div>`:''}
   ${P.kind==='m'?`<div class="dl r1"><span>수수료</span><span class="fi"><input id="pfee" aria-label="카드 수수료율" inputmode="decimal" autocomplete="off" aria-describedby="ferr" value="${P.fee||0}">%</span></div><div class="ds" id="ferr" role="status"></div><label class="ds" style="display:block;margin-top:8px"><input type="checkbox" id="fixedFee" ${P.fixed?'checked':''}> 건당 $0.5 추가</label>`:''}
-  ${rt==='a'?`<div class="lb">¥200 초과 3% 면제 프로모션</div>${sg('u',[['0','미적용'],['1','적용']],P.u?'1':'0')}${P.u?'':'<div class="ds">¥200 초과 결제 시 +3%</div>'}`:st.cur==='usd'?'':(()=>{const r=st.rate,c=FX[st.cur][2],price=648,n=amt(price),us=r?n*r.USD/r[c]*PPF:0,ls=r?paypalDifference(price,P):0;return`<div class="lb">통화 옵션<button class="qm" aria-expanded="false" type="button" aria-label="통화 옵션 설명">?</button><div class="qp" role="tooltip"><b>사용 가능한 통화 옵션 (¥${price} 기준)</b><div class="qo on"><i></i><span>${c} 사용 · ${FX[st.cur][1]}${n.toLocaleString()}</span><small>권장</small></div><div class="qo"><i></i><span>USD 사용 · US$${us.toFixed(2)}</span><small class="r">약 ${fmt(ls)}원 추가</small></div></div></div>${sg('pp',[['c',c+' 사용'],['p','USD 사용 · 페이팔 환전 +1%']],P.pp)}<div class="ds">페이팔에서 선택한 통화와 일치해야 합니다.</div>`})()}`
+  ${rt==='a'?`<div class="lb">¥200 초과 3% 면제 프로모션</div>${sg('u',[['0','미적용'],['1','적용']],P.u?'1':'0')}${P.u?'':'<div class="ds">¥200 초과 결제 시 +3%</div>'}`:st.cur==='usd'?'':paypalOptions(P,sg)}`
   } else h += `<div class="dl"><span>가격${st.cur==='cny'?'':`<span class="useg">${[['y','¥'],['f',FX[st.cur][1]]].map(([k,t])=>`<button data-cu="${k}" aria-pressed="${CALC.u===k}" class="${CALC.u===k?'on':''}">${t}</button>`).join('')}</span>`}</span><span class="fi">${st.cur!=='cny'&&CALC.u==='f'?FX[st.cur][1]:'¥'}<input id="ca" aria-label="가격" inputmode="decimal" autocomplete="off" value="${esc(CALC.a)}"></span></div>
   <div class="dl"><span>청구된 원화</span><span class="fi"><input id="ck" aria-label="청구된 원화" inputmode="numeric" autocomplete="off" value="${esc(CALC.k)}">원</span></div>
   <div class="dl"><span>결제한 날</span><span class="fi"><input id="cd" aria-label="결제한 날" type="date" max="${TODAY()}" value="${esc(CALC.d)}" style="width:140px!important"></span></div>
@@ -1731,6 +1856,7 @@ function openPay(mo = PRT) {
     });
   };
   openS();
+  bindTip();
   $('#sheet').onclick = async e => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -1742,10 +1868,7 @@ function openPay(mo = PRT) {
       render();
       return closeSheet();
     }
-    if (b.classList.contains('qm')) {
-      b.setAttribute('aria-expanded', b.nextElementSibling.classList.toggle('on'));
-      return
-    }
+    if (b.classList.contains('qm')) return;
     const d = b.dataset;
     if (d.pt) {
       if (P && $('#pok').disabled) return $('#pfee').focus();
@@ -1963,13 +2086,22 @@ $('#list').addEventListener('input', e => {
   }
 });
 $('#list').onclick = e => {
-  const vg = e.target.closest('[data-vg]');
+  const vg = e.target.closest('[data-vg],[data-tier]');
   if (vg) {
-    VG = vg.dataset.vg;
+    VG = vg.dataset.vg || '재료';
+    tierFilter = vg.dataset.tier || 'all';
     VQ = '';
     $('#vq').value = '';
-    document.querySelectorAll('.vgs button').forEach(b => b.classList.toggle('on', b === vg));
+    document.querySelectorAll('.vgs button').forEach(b => {
+      b.classList.toggle('on', b.dataset.vg === VG);
+      b.setAttribute('aria-pressed', b.dataset.vg === VG);
+    });
     $('#vl').innerHTML = vlist();
+    if (vg.dataset.tier) {
+      const tab = $('#vl [aria-pressed=true]');
+      tab?.focus({preventScroll:true});
+      if (vg.classList.contains('tierLink')) tab?.scrollIntoView({block:'center'});
+    }
     return
   }
   const so = e.target.closest('[data-so]');
@@ -2076,6 +2208,9 @@ async function fetchPacks() {
       });
       return [p.id, p.officialName, Math.round(p.price), p.saleType, p.end, it, p.start]
     });
+    // 판매 종료 기록은 가치표에서만 조회한다. 현재 판매 목록이나 저장 카트에 합치지 않는다.
+    pastPacks = A.filter(p=>p[6]>0 && p[4]>p[6] && p[4]<n && !/测试|模板/.test(p[1]))
+      .sort((a,b)=>b[4]-a[4]).map(p=>({name:p[1],items:p[5]}));
     const L = A.filter(p => n <= p[4]);
     if (L.length) {
       BASEP = L;
