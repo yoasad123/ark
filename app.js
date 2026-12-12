@@ -292,6 +292,7 @@ function cartHTML() {
   const totals = ['cny', 'twd', 'hkd', 'usd'].map(code => [code, Math.round(cartTotal(L, code))]);
   const w = totals.find(([code]) => code === c)[1],
     low = Math.min(...totals.map(([, v]) => v));
+  const base = Math.round(L.reduce((sum, x) => sum + baseWon(x.p, c) * x.q, 0));
   const pulls = L.reduce((total, item) => total + item.pu * item.q, 0);
   const convert = (c === 'twd' || c === 'hkd') && st.pay.p.pp === 'p';
   const options = totals.map(([code, v]) => `<button data-cart-cur="${code}" aria-pressed="${code===c}">
@@ -307,7 +308,9 @@ function cartHTML() {
     }).join('')}
     <div class="ctt">${pulls>0?`<div><span>헤드헌팅 합계</span><b>${fP(pulls)}뽑</b></div>`:""}<div><span>게임 가격</span><b>¥${y.toLocaleString()}</b></div>
     ${FX[c]?`<div><span>${c.toUpperCase()} ${convert?'상품 합계':'결제'}</span><b>${sym}${fx(f)}</b></div>`:''}
-    ${convert?`<div><span>페이팔 환전 +1%</span><b>약 US$${(f*st.rate.USD/st.rate[FX[c][2]]*PPF).toFixed(2)}</b></div>`:''}
+    ${convert?`<div><span>USD 환전 후 (1% 포함)</span><b>약 US$${(f*st.rate.USD/st.rate[FX[c][2]]*PPF).toFixed(2)}</b></div>`:''}
+    <div><span>수수료 전</span><b>${fmt(base)}원</b></div>
+    <div><span>수수료 합계</span><b>${fmt(w-base)}원</b></div>
     <div class="tt"><span>예상 총 결제 금액</span><b>약 ${fmt(w)}원</b></div></div>
     <div class="compare" role="group" aria-label="장바구니 결제 통화">${options}</div>
     <div class="ds">${w>low?`가장 낮은 금액과 ${fmt(w-low)}원 차이 · `:''}상품별 결제 수수료 포함</div>
@@ -482,12 +485,18 @@ const fixK = (rt = RT(st.cur)) => hasFixed(rt) && st.rate ? 0.5 * st.rate.KRW / 
 const isU = () => !!st.pay.a.u;
 const ali3 = (p, c = st.cur) => !FX[c] && p > 200 && !isU();
 
+function marketRate(c) {
+  return st.rate.KRW / (FX[c] ? st.rate[FX[c][2]] : 1);
+}
+
+function baseWon(p, c) {
+  return amt(p, c) * marketRate(c);
+}
+
 function krw(p, cu = st.cur, pp = st.pay.p.pp) {
-  const r = st.rate;
-  if (!r) return NaN;
-  const f = FX[cu],
-    rt = RT(cu);
-  let v = f ? amt(p, cu) * r.KRW / r[f[2]] : p * r.KRW;
+  if (!st.rate) return NaN;
+  const f = FX[cu], rt = RT(cu);
+  let v = baseWon(p, cu);
   if (ali3(p, cu)) v *= 1.03;
   if (f && cu !== 'usd' && pp === 'p') v *= PPF;
   return v * (1 + feeP(rt) / 100) + fixK(rt)
@@ -552,7 +561,7 @@ const segs = a => {
 const adb = k => {
   const n = CART[k] || 0,
     name = PKM[k]?.nm || esc(cItem(k)?.nm || '상품');
-  return `<i class="ad">${n?`<button class="ca" data-rm="${k}" aria-label="${name} 하나 빼기">−</button><span class="qty">${n}</span>`:''}<button class="ca${n?' on':''}" data-ck="${k}" ${n>=purchaseLimit(k)?`disabled title="${limitText(k)}"`:""} aria-label="${name} 담기${n?', 현재 '+n+'개':''}">+</button></i>`;
+  return `<i class="ad">${n?`<button class="ca" data-rm="${k}" aria-label="${name} 하나 빼기">−</button><span class="qty">${n}</span>`:''}<button class="ca${n?' on':''}" data-ck="${k}" ${n>=purchaseLimit(k)?`disabled title="${limitText(k)}"`:""} aria-label="${name} 담기${n?', 현재 '+n+'개':''}">${n?'+':'담기'}</button></i>`;
 };
 const a3m = p => ali3(p) ? '<span class="a3"> +3%</span>' : '';
 const md = d => `${d.getMonth()+1}/${d.getDate()}`;
@@ -706,7 +715,8 @@ const bill = (p, c) => (FX[c]?.[1] || '¥') + amt(p, c).toLocaleString('ko-KR', 
   minimumFractionDigits: FX[c]?.[3] || 0,
   maximumFractionDigits: 2
 });
-let unitView = false;
+let marketView = false;
+const currencyNames = {cny:'위안', twd:'대만달러', hkd:'홍콩달러', usd:'미국달러'};
 
 function quotePrice() {
   const value = $('#yuan').value.trim();
@@ -717,19 +727,33 @@ function renderQuote() {
   const price = quotePrice(),
     ready = !!(price && st.rate),
     current = st.cur;
-  $('#estimate').textContent = ready ? fmt(cost(price)) + '원' : '—';
-  $('#basis').textContent = !price ? '1위안 이상 입력' : ready ? '¥1당 ' + fmtR(cost(price) / price) + '원' : rateFailed ? '환율 연결 실패' : '환율 확인 중';
+  $('#gameRate').setAttribute('aria-pressed', !marketView);
+  $('#unit').setAttribute('aria-pressed', marketView);
   $('#cur').innerHTML = currencies.map(c => {
-    const active = c === current;
-    const amount = ready ? (unitView ? fmtR(krw(price, c) / price) : fmt(krw(price, c))) + '원' : '—';
-    return `<button data-c="${c}" aria-pressed="${active}" class="${active?'on':''}">
-      <span>${c==='cny'?'알리페이':'페이팔'}</span><b>${c.toUpperCase()}</b>
-      <small>${price?bill(price,c):'—'}</small><strong>${amount}</strong>
-    </button>`;
+    const rate = st.rate && (marketView ? marketRate(c) : baseWon(648, c) / 648);
+    return `<button data-c="${c}" aria-pressed="${c===current}" class="${c===current?'on':''}">
+      <b>${c.toUpperCase()}</b><small>${currencyNames[c]}</small>
+      <strong>${rate ? fmtR(rate)+'원' : '—'}</strong></button>`;
   }).join('');
-  $('#unit').textContent = unitView ? '¥1당 원화' : '결제 총액';
-  $('#unit').setAttribute('aria-pressed', unitView);
+  $('#rateNote').textContent = (marketView ? '외화 1단위당 원화' : '1트럭 ¥648 기준') + ' · 수수료 제외';
   $('#pay').innerHTML = payLine();
+  const opened = !$('#single').hidden;
+  const extra = current === 'cny'
+    ? (isU() ? '알리페이 3% 면제 적용' : '알리페이 ¥200 초과 시 3% 추가')
+    : current !== 'usd' && st.pay.p.pp === 'p' ? '페이팔 USD 환전 1% 추가' : '';
+  $('#feeNote').textContent = opened ? '' : extra;
+  document.querySelectorAll('[data-quote]').forEach(b => b.setAttribute('aria-pressed', opened && +b.dataset.quote === price));
+  if (!opened) {
+    $('#quotes').replaceChildren();
+    return;
+  }
+  $('#quotes').innerHTML = ready ? currencies.map(c =>
+    `<button data-c="${c}" aria-pressed="${c===current}"><span>${c.toUpperCase()}</span><b>${fmt(krw(price,c))}원</b><small>${bill(price,c)}</small></button>`
+  ).join('') : '';
+  const base = ready && Math.round(baseWon(price,current));
+  $('#breakdown').innerHTML = ready
+    ? `<span>환산액 ${fmt(base)}원 + 수수료 ${fmt(Math.round(cost(price))-base)}원</span><b id="estimate">${fmt(cost(price))}원</b>`
+    : price ? '환율을 확인해 주세요' : '1위안 이상의 금액을 입력해 주세요';
   const pp = ['twd', 'hkd'].includes(current);
   let note = '';
   if (ready && pp) {
@@ -739,7 +763,6 @@ function renderQuote() {
     note = isU() ? '알리페이 3% 면제 적용' : '알리페이 수수료 3% 포함';
   }
   $('#reminder').innerHTML = note;
-  document.querySelectorAll('[data-quote]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.quote === price));
 }
 
 function paypalDifference(price) {
@@ -749,10 +772,11 @@ let returnTo = null;
 
 function choosePrice(price, source) {
   $('#yuan').value = price;
-  unitView = false;
+  $('#single').hidden = false;
+  $('#compareToggle').setAttribute('aria-expanded', true);
   renderQuote();
   const el = $('.quote');
-  if (el.getBoundingClientRect().top < 0 && source) {
+  if (source && (el.getBoundingClientRect().top < 0 || el.getBoundingClientRect().bottom > innerHeight)) {
     returnTo = source?.closest('[data-x]')?.dataset.x || null;
     $('#returnList').hidden = false;
     el.scrollIntoView({
@@ -780,10 +804,25 @@ $('#yuan').onkeydown = e => {
   if (e.key === 'Enter') e.target.blur()
 };
 $('#truck').onclick = () => choosePrice(648);
-$('#unit').onclick = () => {
-  unitView = !unitView;
-  renderQuote()
+$('#unit').onclick = () => setRateView(true);
+$('#gameRate').onclick = () => setRateView(false);
+function setRateView(market) {
+  marketView = market;
+  renderQuote();
+}
+$('#compareToggle').onclick = () => {
+  if ($('#single').hidden) {
+    choosePrice(quotePrice() || 648);
+    $('#yuan').focus();
+  } else {
+    $('#single').hidden = true;
+    $('#returnList').hidden = true;
+    $('#compareToggle').setAttribute('aria-expanded', false);
+    renderQuote();
+    $('#compareToggle').focus();
+  }
 };
+$('#closeCompare').onclick = () => $('#compareToggle').click();
 
 function priceButton(price) {
   return `<button class="price" data-quote="${price}" aria-label="${fmt(cost(price))}원, ¥${price} 통화별 비교" title="통화별 결제액 비교">${fmt(cost(price))}원</button>`;
@@ -803,7 +842,7 @@ function originiumTable() {
       <td>${fmt(cost(price)/pulls)}원</td><td>${adb(key)}</td>
     </tr>`;
   }).join('');
-  return `<table class="og"><thead><tr><th>상품</th><th>가격</th><th>뽑</th><th>1뽑</th><th>담기</th></tr></thead><tbody>${rows}</tbody></table>`;
+  return `<table class="og"><thead><tr><th>상품</th><th>가격</th><th>뽑</th><th>1뽑</th><th>수량</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 let filterOpen = false;
@@ -941,7 +980,7 @@ function render() {
       },
       sb = (k, t) => `<button data-so="${k}" class="${so===k?'on':''}">${t}${so===k?`<span class="ar">${UP[k]^st.sd?'↑':'↓'}</span>`:''}</button>`;
     h += `<div class="bx">1트럭 기준 1뽑 <span class="hi">${fmt(UT())}원</span></div>`;
-    h += `<div class="row thg"><div class="n">상품</div><div class="v"><i>${sb('p','가격')}</i><i class="p">${sb('n','뽑')}</i><i>${sb('e',m==='a'?'트럭 대비':'1뽑')}</i><i class="ad">담기</i></div></div>` + SEC[tab].map(one).join('') + '<p id="empty" hidden>이 분류에 일치하는 상품이 없어요.</p>';
+    h += `<div class="row thg"><div class="n">상품</div><div class="v"><i>${sb('p','가격')}</i><i class="p">${sb('n','뽑')}</i><i>${sb('e',m==='a'?'트럭 대비':'1뽑')}</i><i class="ad">수량</i></div></div>` + SEC[tab].map(one).join('') + '<p id="empty" hidden>이 분류에 일치하는 상품이 없어요.</p>';
   }
   $('#jn').innerHTML = r ? Object.entries(SEC).map(([g]) => `<button data-j="${g}" class="${g===tab?'on':''}">${TABN[g]}</button>`).join('') : '';
   $('#list').innerHTML = h;
@@ -957,7 +996,7 @@ function render() {
 
 function openHelp() {
   const topics = [
-    ['상품 가격과 결제 통화', '표에서 <b>원화 가격</b>을 누르거나 게임 가격에 위안을 입력하세요. 통화를 바꾸면 상품 가격과 장바구니가 함께 바뀝니다. <b>결제 총액 ⇄</b>을 누르면 수수료를 포함한 ¥1당 원화가 표시됩니다.'],
+    ['환율과 수수료', '<b>게임 ¥1당 원화</b>는 1트럭(¥648)의 통화별 판매가를 원화로 바꿔 648로 나눈 값입니다. <b>시장 환율</b>은 각 외화 1단위의 원화 값입니다. 두 환율 모두 수수료를 제외합니다.<br>상품 가격과 장바구니에는 수수료가 포함됩니다. 원화 가격을 누르면 해당 상품의 통화별 결제액과 수수료를 볼 수 있어요.'],
     ['알리페이와 페이팔', '<b>알리페이 · CNY</b>는 한 번에 ¥200을 초과하면 3%를 더합니다. 면제 대상이면 수수료 설정에서 적용하세요.<br><b>페이팔 · TWD, HKD, USD</b>는 위안 가격에 각각 4.61(올림), 1.15, 0.15를 곱합니다. 대만달러나 홍콩달러로 결제할 때 USD 환전을 선택하면 1%를 더합니다.'],
     ['카드 수수료와 청구액', '<b>트래블</b>은 해당 통화의 환율 우대와 해외 결제 수수료 면제 기준입니다. <b>신용·체크</b>는 브랜드·카드사 수수료에 환율 차이 약 1%를 더합니다. 실제 환율은 카드사마다 다릅니다.<br>수수료율을 알면 <b>직접 입력</b>을 선택하세요. 결제 내역이 있으면 <b>청구액으로 계산</b>에서 위안 또는 결제 외화와 청구된 원화를 입력하세요. 건당 고정 수수료는 별도로 계산합니다.'],
     ['1뽑과 1트럭', '<b>1뽑</b>은 합성옥 600개 또는 헤드헌팅 허가증 1장입니다. 순오리지늄 1개는 합성옥 180개로 <b>0.3뽑</b>입니다. 커널 허가증은 제외합니다.<br><b>1트럭</b>은 일반 ¥648 상품으로, 순오리지늄 185개(55.5뽑)입니다. 일반 오리지늄 중 뽑기 효율이 가장 좋아 비교 기준으로 씁니다. 초회 보너스는 금액별 한 번만 적용됩니다.'],
@@ -1744,7 +1783,7 @@ function openPay(mo = PRT) {
     h += `${sg('kind',[['t','트래블 0%'],['c','신용·체크'],['m','직접 입력']],P.kind)}
   ${P.kind==='c'?`${feeSelect('br','국제 브랜드',Object.entries(BRN),P.br)}${feeSelect('sv','카드사 수수료',SVO,P.sv)}<div class="ds">예상 수수료 ${feeP(rt)}%${P.sv==='f'?' + 건당 $0.5':''} · 카드사 환율 차이 약 1% 포함</div>`:''}
   ${P.kind==='m'?`<div class="dl r1"><span>수수료</span><span class="fi"><input id="pfee" aria-label="카드 수수료율" inputmode="decimal" autocomplete="off" placeholder="0" value="${P.fee||''}">%</span></div><div class="ds" id="ferr"></div><label class="ds" style="display:block;margin-top:8px"><input type="checkbox" id="fixedFee" ${P.fixed?'checked':''}> 건당 $0.5 추가</label>`:''}
-  ${rt==='a'?`<div class="lb">¥200 초과 3% 면제 프로모션</div>${sg('u',[['0','미적용'],['1','적용']],P.u?'1':'0')}${P.u?'':'<div class="ds">¥200 초과 결제 시 +3%</div>'}`:st.cur==='usd'?'':(()=>{const r=st.rate,c=FX[st.cur][2],price=quotePrice()||648,n=amt(price),us=r?n*r.USD/r[c]*PPF:0,ls=r?paypalDifference(price):0;return`<div class="lb">통화 옵션<button class="qm" aria-expanded="false" type="button" aria-label="통화 옵션 설명">?</button><div class="qp" role="tooltip"><b>사용 가능한 통화 옵션 (¥${price} 기준)</b><div class="qo on"><i></i><span>${c} 사용 · ${FX[st.cur][1]}${n.toLocaleString()}</span><small>권장</small></div><div class="qo"><i></i><span>USD 사용 · US$${us.toFixed(2)}</span><small class="r">약 ${fmt(ls)}원 손해</small></div></div></div>${sg('pp',[['c',c+' 사용'],['p','USD 사용 · 페이팔 환전 +1%']],P.pp)}<div class="ds">결제 전에 <b>${c} 사용</b>을 선택했는지 확인하세요</div>`})()}`
+  ${rt==='a'?`<div class="lb">¥200 초과 3% 면제 프로모션</div>${sg('u',[['0','미적용'],['1','적용']],P.u?'1':'0')}${P.u?'':'<div class="ds">¥200 초과 결제 시 +3%</div>'}`:st.cur==='usd'?'':(()=>{const r=st.rate,c=FX[st.cur][2],price=$('#single').hidden?648:quotePrice()||648,n=amt(price),us=r?n*r.USD/r[c]*PPF:0,ls=r?paypalDifference(price):0;return`<div class="lb">통화 옵션<button class="qm" aria-expanded="false" type="button" aria-label="통화 옵션 설명">?</button><div class="qp" role="tooltip"><b>사용 가능한 통화 옵션 (¥${price} 기준)</b><div class="qo on"><i></i><span>${c} 사용 · ${FX[st.cur][1]}${n.toLocaleString()}</span><small>권장</small></div><div class="qo"><i></i><span>USD 사용 · US$${us.toFixed(2)}</span><small class="r">약 ${fmt(ls)}원 손해</small></div></div></div>${sg('pp',[['c',c+' 사용'],['p','USD 사용 · 페이팔 환전 +1%']],P.pp)}<div class="ds">결제 전에 <b>${c} 사용</b>을 선택했는지 확인하세요</div>`})()}`
   } else h += `<div class="dl"><span>가격${st.cur==='cny'?'':`<span class="useg">${[['y','¥'],['f',FX[st.cur][1]]].map(([k,t])=>`<button data-cu="${k}" aria-pressed="${CALC.u===k}" class="${CALC.u===k?'on':''}">${t}</button>`).join('')}</span>`}</span><span class="fi">${st.cur!=='cny'&&CALC.u==='f'?FX[st.cur][1]:'¥'}<input id="ca" aria-label="가격" inputmode="decimal" autocomplete="off" value="${esc(CALC.a)}"></span></div>
   <div class="dl"><span>청구된 원화</span><span class="fi"><input id="ck" aria-label="청구된 원화" inputmode="numeric" autocomplete="off" value="${esc(CALC.k)}">원</span></div>
   <div class="dl"><span>결제한 날</span><span class="fi"><input id="cd" aria-label="결제한 날" type="date" max="${TODAY()}" value="${esc(CALC.d)}" style="width:140px!important"></span></div>
@@ -1930,7 +1969,7 @@ $('#jn').onclick = e => {
 const setTheme = d => {
   document.documentElement.classList.toggle('dark', d);
   const tc = document.querySelector('meta[name=theme-color]');
-  if (tc) tc.content = d ? '#10141c' : '#f3f6fb';
+  if (tc) tc.content = d ? '#16181c' : '#ffffff';
   const t = $('#th');
   if (t) t.innerHTML = d ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>' : TH0
 };
@@ -1944,13 +1983,14 @@ $('#th').onclick = () => {
   setTheme(d);
   sv('dark', d)
 };
-$('#cur').onclick = e => {
+$('#cur').onclick = $('#quotes').onclick = e => {
+  const group = e.currentTarget;
   const b = e.target.closest('[data-c]');
   if (b) {
     st.cur = b.dataset.c;
     save();
     render();
-    $('#cur .on').focus({
+    group.querySelector('[aria-pressed=true]').focus({
       preventScroll: true
     })
   }
