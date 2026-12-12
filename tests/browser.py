@@ -54,8 +54,29 @@ with sync_playwright() as p:
     click("[data-c=twd]")
     click("#pay")
     click("[data-kind=m]")
+    for invalid in ["2..35","abc","-1","20.1",""]:
+        page.fill("#pfee",invalid)
+        assert page.is_disabled("#pok") and page.inner_text("#ferr")
+        assert js("feeP()===0")
     page.fill("#pfee","1.25")
+    assert js("feeP()===0 && feeDraft.fee===1.25")
+    assert js("document.querySelector('.qo .r').textContent.includes(fmt(paypalDifference(648, feeDraft)))")
+    page.keyboard.press("Escape")
+    wait("!history.state?.sh")
+    assert js("feeP()===0")
+    click("#pay")
+    click("[data-kind=m]")
+    page.fill("#pfee","2.35")
+    click(".shx")
+    wait("!history.state?.sh")
+    assert js("feeP()===0")
+    click("#pay")
+    click("[data-kind=m]")
+    page.fill("#pfee","1,25")
+    click("#pok")
+    wait("!history.state?.sh")
     assert js("feeP()===1.25")
+    click("#pay")
     assert "184.44원" in page.inner_text("#cur .on")
     click("[data-kind=t]")
     click("#pok")
@@ -138,6 +159,7 @@ with sync_playwright() as p:
     click("#pok")
     wait("!history.state?.sh")
     click("#cartb")
+    assert "TWD → USD" in page.inner_text(".compare")
     assert "US$4.01" in page.inner_text(".ctt")
     click("#cok")
     wait("!history.state?.sh")
@@ -149,11 +171,11 @@ with sync_playwright() as p:
     click("[data-kind=c]")
     page.keyboard.press("Shift+Tab")
     assert js("document.activeElement.closest('#sheet') !== null && document.querySelector('main').inert")
-    assert js("feeP()") == 2.35
-    assert js("document.querySelector('.qo .r').textContent.includes(fmt(Math.round(cost(648)*1.01)-Math.round(cost(648))))")
+    assert js("feeP('p',feeDraft)") == 2.35
+    assert js("document.querySelector('.qo .r').textContent.includes(fmt(Math.round(119520*1.0235*1.01)-Math.round(119520*1.0235)))")
     page.select_option("#fee-br", "m")
     page.select_option("#fee-sv", "f")
-    assert js("feeP()===2 && Math.abs(fixK()-700)<.01")
+    assert js("feeP('p',feeDraft)===2 && hasFixed('p',feeDraft) && feeP()===0")
     click("[data-pt=c]")
     page.fill("#ca", "30")
     page.fill("#ck", "6371")
@@ -194,6 +216,15 @@ with sync_playwright() as p:
     click("[data-j=all]")
     assert js("Array.from(document.querySelectorAll('[data-x]')).every(el=>!['n','r','u'].includes(PKM[el.dataset.x].g))")
     assert js("['n','r'].every(g=>Object.values(PKM).some(x=>x.g===g))")
+    assert js("tpct(.004)==='+0.4%' && tpct(-.004)==='−0.4%' && tpct(-.0001)==='0%'")
+    assert js("receiptNumber('1,200.5')===1200.5 && isNaN(receiptNumber('1,2,3'))")
+    click("[data-so=e]")
+    assert js("st.sd && document.activeElement.dataset.so==='e'")
+    click("[data-m=a]")
+    assert js("!st.sd && st.so==='e'")
+    click("[data-m=g]")
+    assert js("st.sd")
+    click("[data-so=e]")
     for name, maximum in [("每月寻访组合包",1),("每月芯片自选组合包",2),("每月资金组合包",3),
                           ("每月作战记录组合包",3),("每月材料自选组合包",3),("月卡",3)]:
         key = js("name=>Object.values(PKM).find(x=>x.name===name).id", name)
@@ -207,6 +238,19 @@ with sync_playwright() as p:
         click("#cok")
         wait("!history.state?.sh")
         assert page.is_enabled(plus)
+    click("[data-j=r]")
+    kernel = js("Object.values(PKM).find(x=>x.name==='归航中坚寻访礼包').id")
+    if not js("k=>CART[k]",kernel):
+        click(f"[data-ck={kernel}]")
+    click("[data-j=n]")
+    newbie = js("Object.values(PKM).find(x=>x.name==='新人月卡组合包').id")
+    click(f"[data-ck={newbie}]")
+    click("[data-j=mo]")
+    click(plus)
+    click("#cartb")
+    assert "120일" in page.inner_text(".ctt") and "커널 헤드헌팅" in page.inner_text(".ctt")
+    click("#cok")
+    wait("!history.state?.sh")
     js("localStorage.cart=JSON.stringify({[Object.values(PKM).find(x=>x.name==='每月寻访组合包').id]:4})")
     page.reload()
     wait("st.rate && PKREADY")
@@ -255,6 +299,10 @@ with sync_playwright() as p:
     click("[data-ck=o30]")
     for width in [320, 375, 390, 391, 430, 441, 480, 481, 560, 561, 768, 1280]:
         page.set_viewport_size({"width": width, "height": 812})
+        assert js("""() => {
+            const port=document.querySelector('.viewport');
+            return port.scrollWidth<=port.clientWidth && port.getBoundingClientRect().bottom<=document.querySelector('#cartbar').getBoundingClientRect().top;
+        }"""), width
         assert js("Math.abs(document.querySelector('h1').getBoundingClientRect().top-document.querySelector('.tools').getBoundingClientRect().top)<14"), width
         click("#th")
         click("[data-j=all]")
@@ -288,6 +336,11 @@ with sync_playwright() as p:
             click(f"[data-j={tab}]")
             assert js("document.documentElement.scrollWidth<=innerWidth")
             assert js("Array.from(document.querySelectorAll('.row .n')).every(el=>el.scrollWidth<=el.clientWidth+2)"), (width, tab)
+    # OCR 라이브러리 로딩 실패 시 다음 업로드에서 새 요청을 보낸다.
+    for _ in range(2):
+        with page.expect_request("**/tesseract.min.js"):
+            page.set_input_files("#file", {"name":"test.png", "mimeType":"image/png", "buffer":b""})
+        wait("!SCANNING && tess===null")
     assert not errors, errors
     browser.close()
     print("환율 복구·통화·수수료·장바구니·분류·정렬·화면 크기 검사 통과")

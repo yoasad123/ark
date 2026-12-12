@@ -41,7 +41,7 @@ const NOTE = {
   '月卡': '30일 누적 · 최대 90일',
   '新人组合包2023': '',
   '新人适应补给包': '가입 후 14일 한정',
-  '新人月卡组合包': '먼슬리 카드 30일 포함',
+  '新人月卡组合包': '30일 추가 · 90일 한도 제외',
   '新人特训组合包': '',
   '归航中坚寻访礼包': '커널 헤드헌팅'
 };
@@ -126,6 +126,7 @@ let st = {
   mode: ld('mode', 'g'),
   tab: (location.hash.slice(1) || ld('tab', 'o')),
   ot: ld('ot', 'b'),
+  sorts: ld('sorts', {}),
   so: ld('so', 'e'),
   custom: ld('custom', []),
   sd: ld('sd', false),
@@ -138,6 +139,8 @@ const save = () => {
   ['cur', 'mode', 'custom', 'ov', 'hide'].forEach(k => sv(k, st[k]));
   sv('tab', st.tab);
   sv('ot', st.ot);
+  st.sorts[st.mode] = {so: st.so, sd: st.sd};
+  sv('sorts', st.sorts);
   sv('so', st.so);
   sv('sd', st.sd)
 };
@@ -161,7 +164,9 @@ function cItem(k) {
   return x && {
     nm: q && q.gen ? '직군 칩 패키지' : pnR(x.name),
     p: x.price,
-    pu: value(x.items, 'g')
+    pu: value(x.items, 'g'),
+    kernel: Object.entries(x.items).reduce((n, [item, qty]) => n + (KERN(item) && item.includes('寻访凭证') ? qty * (item.includes('十连') ? 10 : 1) : 0), 0),
+    pass: x.name === '月卡' ? 'regular' : x.name === '新人月卡组合包' ? 'extra' : null
   }
 }
 
@@ -236,6 +241,11 @@ addEventListener('storage', e => {
   render();
 });
 
+function cartCurrency(code) {
+  const convert = ['twd','hkd'].includes(code) && st.pay.p.pp === 'p';
+  return code.toUpperCase() + (convert ? ' → USD' : '');
+}
+
 function cartB() {
   const bar = $('#cartbar'),
     items = cartL(),
@@ -248,7 +258,7 @@ function cartB() {
   action.setAttribute('aria-label', undo ? '장바구니 비우기 취소' : '장바구니 비우기');
   if (!bar.hidden && !undo) {
     const count = items.reduce((a, x) => a + x.q, 0);
-    $('#cartb').innerHTML = `<span>장바구니 ${count}개 · ${st.cur.toUpperCase()}</span><b>약 ${fmt(cartTotal(items,st.cur))}원</b>`;
+    $('#cartb').innerHTML = `<span>장바구니 ${count}개 · ${cartCurrency(st.cur)}</span><b>약 ${fmt(cartTotal(items,st.cur))}원</b>`;
   }
 }
 
@@ -294,9 +304,12 @@ function cartHTML() {
     low = Math.min(...totals.map(([, v]) => v));
   const base = Math.round(L.reduce((sum, x) => sum + baseWon(x.p, c) * x.q, 0));
   const pulls = L.reduce((total, item) => total + item.pu * item.q, 0);
+  const kernel = L.reduce((n,x) => n + (x.kernel || 0) * x.q, 0);
+  const regular = L.filter(x=>x.pass==='regular').reduce((n,x)=>n+x.q*30,0);
+  const extra = L.some(x=>x.pass==='extra') ? 30 : 0;
   const convert = (c === 'twd' || c === 'hkd') && st.pay.p.pp === 'p';
   const options = totals.map(([code, v]) => `<button data-cart-cur="${code}" aria-pressed="${code===c}">
-    <span>${code.toUpperCase()}</span><b>${fmt(v)}원</b></button>`).join('');
+    <span>${cartCurrency(code)}</span><b>${fmt(v)}원</b></button>`).join('');
   return `<div class="nm cartTitle">장바구니<button class="shx" aria-label="닫기">×</button></div>
     ${L.map(x=>{
       const name=esc(x.nm),limit=limitText(x.k);
@@ -306,9 +319,12 @@ function cartHTML() {
         <span class="q">${x.q}</span><button class="qb" data-cq="${x.k}" data-d="1" aria-label="${name} 더하기" ${x.q>=purchaseLimit(x.k)?'disabled':''}>+</button>
         <em>${fmt(krw(x.p)*x.q)}원</em></div>`;
     }).join('')}
-    <div class="ctt">${pulls>0?`<div><span>헤드헌팅 합계</span><b>${fP(pulls)}뽑</b></div>`:""}<div><span>게임 내 가격</span><b>¥${y.toLocaleString()}</b></div>
+    <div class="ctt">${pulls>0?`<div><span>일반 헤드헌팅</span><b>${fP(pulls)}뽑</b></div>`:""}
+    ${kernel ? `<div><span>커널 헤드헌팅</span><b>${kernel}회</b></div>` : ''}
+    ${extra ? `<div><span>먼슬리 카드</span><b>${regular+extra}일 (신입 30일 포함)</b></div>` : ''}
+    <div><span>게임 내 가격</span><b>¥${y.toLocaleString()}</b></div>
     ${FX[c]?`<div><span>${c.toUpperCase()} ${convert?'상품 합계':'결제'}</span><b>${sym}${fx(f)}</b></div>`:''}
-    ${convert?`<div><span>USD 환전 후 (1% 포함)</span><b>약 US$${(f*st.rate.USD/st.rate[FX[c][2]]*PPF).toFixed(2)}</b></div>`:''}
+    ${convert?`<div><span>USD 청구액 (환전 1% 포함)</span><b>약 US$${(f*st.rate.USD/st.rate[FX[c][2]]*PPF).toFixed(2)}</b></div>`:''}
     <div><span>수수료 전</span><b>${fmt(base)}원</b></div>
     <div><span>수수료 합계</span><b>${fmt(w-base)}원</b></div>
     <div class="tt"><span>예상 총 결제 금액</span><b>약 ${fmt(w)}원</b></div></div>
@@ -472,13 +488,11 @@ const SVO = [
   ['f', '체크 건당 $0.5']
 ];
 const RT = cu => FX[cu] ? 'p' : 'a';
-const feeP = (rt = RT(st.cur)) => {
-  const P = st.pay[rt];
+const feeP = (rt = RT(st.cur), P = st.pay[rt]) => {
   return P.kind === 't' ? 0 : P.kind === 'c' ? +((BRF[P.br] || 0) + (P.sv === 'f' ? 0 : +P.sv || 0) + TTS).toFixed(2) : Math.min(20, Math.max(0, +P.fee || 0))
 };
 
-function hasFixed(rt) {
-  const p = st.pay[rt];
+function hasFixed(rt, p = st.pay[rt]) {
   return p.kind === 'c' ? p.sv === 'f' : p.kind === 'm' && !!p.fixed;
 }
 const fixK = (rt = RT(st.cur)) => hasFixed(rt) && st.rate ? 0.5 * st.rate.KRW / st.rate.USD : 0;
@@ -534,8 +548,13 @@ function evl(x, m) {
     r: c > 0 && tot > 0 ? tot / c - 1 : NaN
   }
 }
-const tpct = r => isNaN(r) ? '—' : (r >= 0 ? '+' : '−') + Math.round(Math.abs(r) * 100) + '%',
-  tlab = r => Math.abs(r) < .03 ? '' : '트럭 ' + tpct(r),
+const tpct = r => {
+  if (!Number.isFinite(r)) return '—';
+  const pct = Math.abs(r) * 100;
+  if (pct < .05) return '0%';
+  return (r > 0 ? '+' : '−') + (pct < 1 ? pct.toFixed(1) : Math.round(pct)) + '%';
+};
+const tlab = r => Math.abs(r) < .03 ? '' : '효율 ' + tpct(r),
   GOOD = r => r >= .03,
   PL = r => r >= .03 ? 'gn' : r <= -.03 ? 'ls' : '';
 const NA = '<span class="na">—</span>';
@@ -567,7 +586,7 @@ const a3m = p => ali3(p) ? '<span class="a3"> +3%</span>' : '';
 const md = d => `${d.getMonth()+1}/${d.getDate()}`;
 const TABN = {
   o: '오리지늄',
-  all: '전체',
+  all: '공통',
   a: '한정',
   mc: '월정액',
   mo: '월간',
@@ -733,8 +752,10 @@ function renderRates() {
   $('#feeNote').textContent = extra;
 }
 
-function paypalDifference(price) {
-  return Math.round(krw(price, st.cur, 'p')) - Math.round(krw(price, st.cur, 'c'));
+function paypalDifference(price, settings = st.pay.p) {
+  const amount = baseWon(price, st.cur) * (1 + feeP('p', settings) / 100);
+  const fixed = hasFixed('p', settings) ? .5 * marketRate('usd') : 0;
+  return Math.round(amount * PPF + fixed) - Math.round(amount + fixed);
 }
 function wonPrice(price) {
   return `<span class="price">${fmt(cost(price))}원</span>`;
@@ -876,7 +897,7 @@ function render() {
       history.replaceState(history.state, '', '#o')
     }
   }
-  $('.ph h2').textContent = tab === 'o' ? '오리지늄' : tab === 'v' ? '아이템 가치표' : tab === 'all' ? '전체 패키지' : tab === 'u' ? TABN.u : TABN[tab] + ' 패키지';
+  $('.ph h2').textContent = tab === 'o' ? '오리지늄' : tab === 'v' ? '아이템 가치표' : tab === 'all' ? '공통 패키지' : tab === 'u' ? TABN.u : TABN[tab] + ' 패키지';
   $('#mode').style.display = tab === 'o' || tab === 'v' ? 'none' : '';
   $('#ots').style.display = tab === 'o' && r ? '' : 'none';
   document.querySelectorAll('#ots button').forEach(b => b.classList.toggle('on', b.dataset.ot === st.ot));
@@ -891,8 +912,8 @@ function render() {
         e: m === 'a' ? 0 : 1
       },
       sb = (k, t) => `<button data-so="${k}" class="${so===k?'on':''}">${t}${so===k?`<span class="ar">${UP[k]^st.sd?'↑':'↓'}</span>`:''}</button>`;
-    h += `<div class="bx">1트럭 기준 1뽑 <span class="hi">${fmt(UT())}원</span></div>`;
-    h += `<div class="row thg"><div class="n">상품</div><div class="v"><i>${sb('p','가격')}</i><i class="p">${sb('n','뽑')}</i><i>${sb('e',m==='a'?'트럭 대비':'1뽑')}</i><i class="ad">수량</i></div></div>` + SEC[tab].map(one).join('') + '<p id="empty" hidden>해당 분류에 일치하는 상품이 없습니다.</p>';
+    h += `<div class="bx">1트럭 기준 1뽑 <span class="hi">${fmt(UT())}원</span> · ${m==='a'?'재료 포함 효율':'뽑기 효율'} 비교</div>`;
+    h += `<div class="row thg"><div class="n">상품</div><div class="v"><i>${sb('p','가격')}</i><i class="p">${sb('n','뽑')}</i><i>${sb('e',m==='a'?'효율':'1뽑')}</i><i class="ad">수량</i></div></div>` + SEC[tab].map(one).join('') + '<p id="empty" hidden>해당 분류에 일치하는 상품이 없습니다.</p>';
   }
   $('#jn').innerHTML = r ? Object.entries(SEC).map(([g]) => `<button data-j="${g}" class="${g===tab?'on':''}">${TABN[g]}</button>`).join('') : '';
   $('#list').innerHTML = h;
@@ -912,8 +933,8 @@ function openHelp() {
     ['알리페이와 페이팔', '<b>알리페이 · CNY</b>는 한 번에 ¥200을 초과하면 3%를 더합니다. 면제 대상이면 수수료 설정에서 적용하세요.<br><b>페이팔 · TWD, HKD, USD</b>는 위안 가격에 각각 4.61(올림), 1.15, 0.15를 곱합니다. 대만달러나 홍콩달러로 결제할 때 USD 환전을 선택하면 1%를 더합니다.'],
     ['카드 수수료와 청구액', '<b>트래블</b>은 해당 통화의 환율 우대와 해외 결제 수수료 면제 기준입니다. <b>신용·체크</b>는 브랜드·카드사 수수료에 환율 차이 약 1%를 더합니다. 실제 환율은 카드사마다 다릅니다.<br>수수료율을 알면 <b>직접 입력</b>을 선택하세요. 결제 내역이 있으면 <b>청구액으로 계산</b>에서 위안 또는 결제 외화와 청구된 원화를 입력하세요. 건당 고정 수수료는 별도로 계산합니다.'],
     ['1뽑과 1트럭', '<b>1뽑</b>은 합성옥 600개 또는 헤드헌팅 허가증 1장입니다. 순오리지늄 1개는 합성옥 180개로 <b>0.3뽑</b>입니다. 커널 허가증은 제외합니다.<br><b>1트럭</b>은 일반 ¥648 상품으로, 순오리지늄 185개(55.5뽑)입니다. 일반 오리지늄 중 뽑기 효율이 가장 좋아 비교 기준으로 씁니다. 초회 보너스는 금액별 한 번만 적용됩니다.'],
-    ['헤드헌팅과 재료 포함', '<b>헤드헌팅</b>은 뽑기 재화만 비교합니다. <b>재료 포함</b>은 육성 재료의 가치까지 더하되 뽑기 수는 그대로 둡니다. 트럭 대비 <b>+20%</b>라면 같은 금액으로 얻는 가치가 20% 높다는 뜻입니다. 차이가 3% 이상이면 <span class="gn">이득은 빨강</span>, <span class="ls">손해는 파랑</span>으로 표시합니다.<br>재료는 一图流의 이성 가치와 순오리지늄 1개당 이성 135를 기준으로 환산합니다. 작전기록 경험치 1은 용문폐 1로 계산합니다.'],
-    ['장바구니와 구매 한도', '상품별로 한 건씩 결제한 금액을 더합니다. 담은 상품은 이 브라우저에 저장됩니다. 하단의 <b>비우기</b>로 지울 수 있습니다.<br>월간 한도는 이번 달에 구매하지 않은 상태를 기준으로 합니다. 먼슬리 카드는 잔여일이 없을 때 최대 3장(90일)입니다. 신입·복귀 상품은 각 전용 탭에서만 보입니다.'],
+    ['헤드헌팅과 재료 포함', '<b>헤드헌팅</b>은 뽑기 재화만 비교합니다. <b>재료 포함</b>은 육성 재료의 가치까지 더하되 뽑기 수는 그대로 둡니다. 1트럭 대비 효율이 <b>+20%</b>라면 같은 금액으로 얻는 가치가 20% 높다는 뜻입니다. 차이가 3% 이상이면 <span class="gn">이득은 빨강</span>, <span class="ls">손해는 파랑</span>으로 표시합니다.<br>재료는 一图流의 이성 가치와 순오리지늄 1개당 이성 135를 기준으로 환산합니다. 작전기록 경험치 1은 용문폐 1로 계산합니다.'],
+    ['장바구니와 구매 한도', '상품별로 한 건씩 결제한 금액을 더합니다. 담은 상품은 이 브라우저에 저장됩니다. 하단의 <b>비우기</b>로 지울 수 있습니다.<br>월간 한도는 이번 달에 구매하지 않은 상태를 기준으로 합니다. 먼슬리 카드는 잔여일이 없을 때 최대 3장(90일)입니다. 신입 패키지의 30일은 일반 카드의 90일 한도에 포함되지 않습니다. 신입·복귀 상품은 각 전용 탭에서만 보입니다.'],
     ['스크린샷으로 패키지 추가', '상점에서 <b>구성품 이름과 수량이 보이는 화면</b>을 캡처한 뒤 <b>스크린샷 추가</b>를 선택하거나 이미지를 붙여넣으세요. 인식 결과에서 이름, 가격, 구성품과 수량을 수정할 수 있습니다. 저장한 항목은 <b>내 패키지</b>에서 관리합니다.<br>자동 인식을 켜면 이 페이지로 돌아올 때 클립보드의 새 이미지를 읽습니다.']
   ];
   const sheet = $('#sheet');
@@ -987,13 +1008,20 @@ async function fetchRate(u) {
 let tess;
 
 function loadTess() {
-  return tess || (tess = new Promise((ok, no) => {
-    const s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
-    s.onload = () => ok(Tesseract.createWorker('chi_sim+eng'));
-    s.onerror = no;
-    document.head.appendChild(s)
-  }))
+  if (!tess) {
+    tess = new Promise((resolve, reject) => {
+      if (window.Tesseract) return resolve();
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+      script.onload = resolve;
+      script.onerror = () => { script.remove(); reject(new Error('OCR')); };
+      document.head.appendChild(script);
+    }).then(() => Tesseract.createWorker('chi_sim+eng')).catch(error => {
+      tess = null;
+      throw error;
+    });
+  }
+  return tess;
 }
 const NAMES = Array.from(new Set([...Object.keys(IV), ...Object.keys(PULL)])).sort((a, b) => b.length - a.length);
 const nz = s => s.replace(/[·・.。'’"“”:：\s]/g, '');
@@ -1285,7 +1313,7 @@ async function scan(files) {
     if (R.length) openResult(R);
     else toast('패키지 구성품이 보이는 화면을 올려 주세요.');
   } catch (e) {
-    toast('이미지를 인식할 수 없습니다.')
+    toast(tess ? '이미지를 인식할 수 없습니다.' : '인식 도구를 불러올 수 없습니다. 다시 시도해 주세요.', 3500)
   }
   fab.classList.remove('busy');
   SCANNING = false;
@@ -1561,7 +1589,7 @@ function chipsD(x) {
       g = PULL[n] != null,
       w = k ? 0 : g ? (PULL[n] || 0) * c * ut : ivOf(n) * c * wps,
       ic = ICON(n);
-    return `<i class="dt">${ic?`<img src="${ICON(n)}" width="18" height="18" alt="" onerror="this.remove()">`:'<span class="ipx"></span>'}<span>${gn(n)} <b>${cnt(c)}</b></span><em>${k?'뽑 제외':fmt(w)+'원'}</em></i>`
+    return `<i class="dt">${ic?`<img src="${ICON(n)}" width="18" height="18" alt="" onerror="this.remove()">`:'<span class="ipx"></span>'}<span>${gn(n)} <b>${cnt(c)}</b></span><em>${k?'커널 전용':st.mode==='g'&&!g?'효율 제외':fmt(w)+'원'}</em></i>`
   }).join('');
   return `${x.cn?`<div class="original">${x.cn}</div>`:''}<div class="dg">${it}</div>${st.mode==='a'||(x.id&&x.id[0]!=='y')?`<div class="sm">${st.mode==='a'?`가치 <b>${fmt(E.tot)}원</b> · ${parts(E)}`:''}${x.id&&x.id[0]!=='y'?` <button class="ed" data-e="${x.id}">수정</button>`:''}</div>`:''}`
 }
@@ -1606,6 +1634,8 @@ function openS() {
 
 function hideSheet() {
   if ($('#sbg').hidden) return;
+  feeRequest++;
+  feeDraft = null;
   $('#sbg').hidden = true;
   $('main').inert = $('#cartbar').inert = false;
   LAST?.focus({
@@ -1650,12 +1680,17 @@ const num = v => {
   const n = +String(v).replace(/[,\s]/g, '');
   return Number.isFinite(n) ? n : 0
 };
+// 청구서에서 복사한 천 단위 쉼표는 허용하되 잘못된 구분자는 거부한다.
+function receiptNumber(value) {
+  const s = String(value).trim();
+  return /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(s) ? num(s) : NaN;
+}
 let feeRequest = 0;
 
 function feeSelect(key, label, options, current) {
   return `<label class="lb" for="fee-${key}">${label}</label><select class="choice" id="fee-${key}" data-field="${key}">${options.map(([v,t])=>`<option value="${v}" ${v==current?'selected':''}>${t}</option>`).join('')}</select>`;
 }
-let PRT = 's';
+let PRT = 's', feeDraft = null;
 
 function openPay(mo = PRT) {
   PRT = mo;
@@ -1669,13 +1704,13 @@ function openPay(mo = PRT) {
     CALC.c = st.cur;
     if (st.cur === 'cny') CALC.u = 'y'
   }
-  const P = mo === 'c' ? null : st.pay[rt];
+  const P = mo === 'c' ? null : feeDraft;
   let h = `<div class="nm">${rt==='a'?'알리페이':'페이팔'} 수수료<small>${st.cur.toUpperCase()}</small><button class="shx" aria-label="닫기">×</button></div><div class="seg ptab">${[['s','수수료 설정'],['c','청구액으로 계산']].map(([k,t])=>`<button data-pt="${k}" aria-pressed="${mo===k}" class="${mo===k?'on':''}">${t}</button>`).join('')}</div>`;
   if (P) {
-    h += `${sg('kind',[['t','트래블 0%'],['c','신용·체크'],['m','직접 입력']],P.kind)}
-  ${P.kind==='c'?`${feeSelect('br','국제 브랜드',Object.entries(BRN),P.br)}${feeSelect('sv','카드사 수수료',SVO,P.sv)}<div class="ds">예상 수수료 ${feeP(rt)}%${P.sv==='f'?' + 건당 $0.5':''} · 카드사 환율 차이 약 1% 포함</div>`:''}
-  ${P.kind==='m'?`<div class="dl r1"><span>수수료</span><span class="fi"><input id="pfee" aria-label="카드 수수료율" inputmode="decimal" autocomplete="off" placeholder="0" value="${P.fee||''}">%</span></div><div class="ds" id="ferr"></div><label class="ds" style="display:block;margin-top:8px"><input type="checkbox" id="fixedFee" ${P.fixed?'checked':''}> 건당 $0.5 추가</label>`:''}
-  ${rt==='a'?`<div class="lb">¥200 초과 3% 면제 프로모션</div>${sg('u',[['0','미적용'],['1','적용']],P.u?'1':'0')}${P.u?'':'<div class="ds">¥200 초과 결제 시 +3%</div>'}`:st.cur==='usd'?'':(()=>{const r=st.rate,c=FX[st.cur][2],price=648,n=amt(price),us=r?n*r.USD/r[c]*PPF:0,ls=r?paypalDifference(price):0;return`<div class="lb">통화 옵션<button class="qm" aria-expanded="false" type="button" aria-label="통화 옵션 설명">?</button><div class="qp" role="tooltip"><b>사용 가능한 통화 옵션 (¥${price} 기준)</b><div class="qo on"><i></i><span>${c} 사용 · ${FX[st.cur][1]}${n.toLocaleString()}</span><small>권장</small></div><div class="qo"><i></i><span>USD 사용 · US$${us.toFixed(2)}</span><small class="r">약 ${fmt(ls)}원 손해</small></div></div></div>${sg('pp',[['c',c+' 사용'],['p','USD 사용 · 페이팔 환전 +1%']],P.pp)}<div class="ds">결제 전에 <b>${c} 사용</b>을 선택했는지 확인하세요</div>`})()}`
+    h += `<div class="ds scope">${rt==='a'?'알리페이 CNY에 적용':'페이팔 TWD·HKD·USD에 공통 적용'}</div>${sg('kind',[['t','트래블 0%'],['c','신용·체크'],['m','직접 입력']],P.kind)}
+  ${P.kind==='c'?`${feeSelect('br','국제 브랜드',Object.entries(BRN),P.br)}${feeSelect('sv','카드사 수수료',SVO,P.sv)}<div class="ds">예상 수수료 ${feeP(rt,P)}%${P.sv==='f'?' + 건당 $0.5':''} · 카드사 환율 차이 약 1% 포함</div>`:''}
+  ${P.kind==='m'?`<div class="dl r1"><span>수수료</span><span class="fi"><input id="pfee" aria-label="카드 수수료율" inputmode="decimal" autocomplete="off" aria-describedby="ferr" value="${P.fee||0}">%</span></div><div class="ds" id="ferr" role="status"></div><label class="ds" style="display:block;margin-top:8px"><input type="checkbox" id="fixedFee" ${P.fixed?'checked':''}> 건당 $0.5 추가</label>`:''}
+  ${rt==='a'?`<div class="lb">¥200 초과 3% 면제 프로모션</div>${sg('u',[['0','미적용'],['1','적용']],P.u?'1':'0')}${P.u?'':'<div class="ds">¥200 초과 결제 시 +3%</div>'}`:st.cur==='usd'?'':(()=>{const r=st.rate,c=FX[st.cur][2],price=648,n=amt(price),us=r?n*r.USD/r[c]*PPF:0,ls=r?paypalDifference(price,P):0;return`<div class="lb">통화 옵션<button class="qm" aria-expanded="false" type="button" aria-label="통화 옵션 설명">?</button><div class="qp" role="tooltip"><b>사용 가능한 통화 옵션 (¥${price} 기준)</b><div class="qo on"><i></i><span>${c} 사용 · ${FX[st.cur][1]}${n.toLocaleString()}</span><small>권장</small></div><div class="qo"><i></i><span>USD 사용 · US$${us.toFixed(2)}</span><small class="r">약 ${fmt(ls)}원 추가</small></div></div></div>${sg('pp',[['c',c+' 사용'],['p','USD 사용 · 페이팔 환전 +1%']],P.pp)}<div class="ds">페이팔에서 선택한 통화와 일치해야 합니다.</div>`})()}`
   } else h += `<div class="dl"><span>가격${st.cur==='cny'?'':`<span class="useg">${[['y','¥'],['f',FX[st.cur][1]]].map(([k,t])=>`<button data-cu="${k}" aria-pressed="${CALC.u===k}" class="${CALC.u===k?'on':''}">${t}</button>`).join('')}</span>`}</span><span class="fi">${st.cur!=='cny'&&CALC.u==='f'?FX[st.cur][1]:'¥'}<input id="ca" aria-label="가격" inputmode="decimal" autocomplete="off" value="${esc(CALC.a)}"></span></div>
   <div class="dl"><span>청구된 원화</span><span class="fi"><input id="ck" aria-label="청구된 원화" inputmode="numeric" autocomplete="off" value="${esc(CALC.k)}">원</span></div>
   <div class="dl"><span>결제한 날</span><span class="fi"><input id="cd" aria-label="결제한 날" type="date" max="${TODAY()}" value="${esc(CALC.d)}" style="width:140px!important"></span></div>
@@ -1684,15 +1719,12 @@ function openPay(mo = PRT) {
   $('#sheet').onchange = e => {
     if (e.target.id === 'fixedFee') {
       P.fixed = e.target.checked;
-      save();
-      render();
+      refreshDifference();
       return
     }
     const key = e.target.dataset.field;
     if (!P || !key) return;
     P[key] = key === 'sv' && e.target.value !== 'f' ? +e.target.value : e.target.value;
-    save();
-    render();
     openPay('s');
     $('#fee-' + key).focus({
       preventScroll: true
@@ -1702,21 +1734,32 @@ function openPay(mo = PRT) {
   $('#sheet').onclick = async e => {
     const b = e.target.closest('button');
     if (!b) return;
-    if ((P && b.id === 'pok') || b.classList.contains('shx')) return closeSheet();
+    if (b.classList.contains('shx')) return closeSheet();
+    if (P && b.id === 'pok') {
+      if (b.disabled) return;
+      st.pay[rt] = {...P};
+      save();
+      render();
+      return closeSheet();
+    }
     if (b.classList.contains('qm')) {
       b.setAttribute('aria-expanded', b.nextElementSibling.classList.toggle('on'));
       return
     }
     const d = b.dataset;
-    if (d.pt) return openPay(d.pt);
+    if (d.pt) {
+      if (P && $('#pok').disabled) return $('#pfee').focus();
+      return openPay(d.pt);
+    }
     if (d.cu) {
       if (d.cu === CALC.u) return;
-      const v = num(CALC.a),
+      const v = receiptNumber(CALC.a),
         R = {
           twd: 4.61,
           hkd: 1.15,
           usd: .15
         } [st.cur];
+      if (CALC.a && !Number.isFinite(v)) return $('#ca').focus();
       const next = CALC.other ?? (v > 0 ? String(d.cu === 'f' ? amt(v) : Math.round(v / R)) : '');
       CALC.other = CALC.a;
       CALC.a = next;
@@ -1725,7 +1768,8 @@ function openPay(mo = PRT) {
     }
     if (!P && (b.id === 'pok' || b.id === 'capply') && !$('#pok').disabled) {
       const both = b.id === 'capply';
-      const fixed = hasFixed(rt);
+      const fixed = hasFixed(rt, feeDraft);
+      st.pay[rt] = {...feeDraft};
       for (const k of both ? ['a', 'p'] : [rt]) Object.assign(st.pay[k], {
         kind: 'm',
         fee: CALC.p,
@@ -1738,28 +1782,33 @@ function openPay(mo = PRT) {
       return;
     }
     if (!P) return;
+    if (!d.kind && $('#pok').disabled) return $('#pfee').focus();
+    if (d.kind === P.kind) return;
     if (d.kind) P.kind = d.kind;
     else if (d.pp) P.pp = d.pp;
     else if (d.u) P.u = d.u === '1';
     else return;
-    save();
-    render();
-    openPay()
+    openPay();
+    const field = d.kind ? 'kind' : d.pp ? 'pp' : 'u';
+    $('#sheet [aria-pressed=true][data-' + field + ']')?.focus({preventScroll:true});
   };
+  function refreshDifference() {
+    const label = $('#sheet .qo .r');
+    if (label) label.textContent = st.rate && !$('#pok').disabled
+      ? `약 ${fmt(paypalDifference(648, P))}원 추가` : '—';
+  }
   const fi = $('#pfee');
   if (fi) {
     fi.oninput = () => {
-      const v = parseFloat(fi.value.replace(',', '.')) || 0;
-      P.fee = Math.min(20, Math.max(0, v));
-      $('#ferr').textContent = v > 20 ? '최대 20%까지' : '';
-      save();
-      render();
+      const raw = fi.value.trim().replace(',', '.');
+      const valid = /^(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw) && Number(raw) <= 20;
+      $('#pok').disabled = !valid;
+      fi.setAttribute('aria-invalid', !valid);
+      $('#ferr').textContent = valid ? '' : '0~20% 사이의 숫자를 입력해 주세요.';
+      if (valid) P.fee = Number(raw);
+      refreshDifference();
     };
     fi.onfocus = () => fi.select();
-    fi.onblur = () => {
-      fi.value = P.fee || '';
-      $('#ferr').textContent = ''
-    }
   }
   if (P) return;
   let tm;
@@ -1790,10 +1839,10 @@ async function calcFee(id, button) {
     $('#cr').innerHTML = h;
     button.disabled = p === undefined;
     if (!button.disabled) CALC.p = p;
-    button.textContent = button.disabled ? (h === '계산 중…' ? h : '입력 내용을 확인해 주세요') : `${CALC.c==='cny'?'알리페이':'페이팔'}에 ${p}%${hasFixed(RT(CALC.c))?' + 건당 $0.5':''} 적용`;
+    button.textContent = button.disabled ? (h === '계산 중…' ? h : '입력 내용을 확인해 주세요') : `${CALC.c==='cny'?'알리페이':'페이팔'}에 ${p}%${hasFixed(RT(CALC.c), feeDraft)?' + 건당 $0.5':''} 적용`;
   };
-  const y = num(CALC.a),
-    k0 = num(CALC.k),
+  const y = receiptNumber(CALC.a),
+    k0 = receiptNumber(CALC.k),
     c = CALC.c;
   if (!(y > 0) || !(k0 > 0)) return show('결제 금액과 원화 청구액을 입력해 주세요.');
   if (!/^\d{4}-\d\d-\d\d$/.test(CALC.d)) return show('결제일을 입력해 주세요.');
@@ -1805,16 +1854,17 @@ async function calcFee(id, button) {
   const d1 = new Date(Date.parse(CALC.d) + 864e5).toISOString().slice(0, 10),
     today = CALC.d === T;
   const o = usdMed(await Promise.all([CALC.d < T ? FZ(CALC.d) : null, d1 < T ? FZ(d1) : null, FR(CALC.d), today ? ER() : null, today ? FZ('latest') : null]), 0);
+  if (id !== feeRequest || !feeDraft) return;
   const C = c.toUpperCase(),
     m = o && (C === 'USD' ? o.KRW : o[C] ? o.KRW / o[C] : 0);
   if (!m) return show('결제일의 환율을 조회할 수 없습니다.');
-  const fixed = hasFixed(RT(c)) ? o.KRW * .5 : 0;
+  const fixed = hasFixed(RT(c), feeDraft) ? o.KRW * .5 : 0;
   if (k0 <= fixed) return show('청구액이 건당 수수료를 초과해야 합니다.');
   const ar = (k0 - fixed) / a;
   let x = ar / m;
-  const a3 = c === 'cny' && y > 200 && !isU();
+  const a3 = c === 'cny' && y > 200 && !feeDraft.u;
   if (a3) x /= 1.03;
-  const pp = c !== 'cny' && c !== 'usd' && st.pay.p.pp === 'p';
+  const pp = c !== 'cny' && c !== 'usd' && feeDraft.pp === 'p';
   if (pp) x /= PPF;
   const raw = (x - 1) * 100,
     p = Math.abs(raw) < .15 ? 0 : +raw.toFixed(1);
@@ -1825,7 +1875,10 @@ async function calcFee(id, button) {
   show(`<div class="cres">${c==='cny'?'':`<div><span>결제 금액</span><b>${sym}${a.toLocaleString(undefined,{minimumFractionDigits:FX[c][3],maximumFractionDigits:FX[c][3]})}</b></div>`}<div><span>결제일 환율</span><b>${sym}1 = ${m.toFixed(2)}원</b></div><div><span>카드 수수료 제외${a3?' (알리페이 3% 포함)':''}${pp?' (페이팔 환전 1% 포함)':''}</span><b>${fmt(ex)}원</b></div>${fixed?`<div><span>건당 수수료 $0.5</span><b>${fmt(fixed)}원</b></div>`:''}<div><span>청구된 원화</span><b>${fmt(k0)}원</b></div><div><span>차이${fixed?' (정액 제외)':''}</span><b>${df===0?'':df>0?'+':'−'}${fmt(Math.abs(df))}원</b></div><div class="cfx"><span>카드 수수료</span><b>${Math.max(0,p)}%${fixed?' + $0.5':''}</b></div></div>${p<0?'<div class="ds">청구액이 환산액보다 낮아 수수료를 0%로 적용합니다.</div>':''}<button class="applyBoth" id="capply">알리페이와 페이팔에 모두 적용</button>`, Math.max(0, p))
 }
 $('#rf').onclick = () => fetchRate(1);
-$('#pay').onclick = () => openPay('s');
+$('#pay').onclick = () => {
+  feeDraft = {...st.pay[RT(st.cur)]};
+  openPay('s');
+};
 
 function goTab(g, push) {
   if (filterOpen) toggleSearch(false);
@@ -1851,10 +1904,7 @@ $('#jn').onclick = e => {
   const b = e.target.closest('[data-j]');
   if (!b) return;
   goTab(b.dataset.j, 1);
-  b.scrollIntoView && $('#jn').querySelector('.on')?.scrollIntoView({
-    inline: 'nearest',
-    block: 'nearest'
-  })
+  $('#jn .on')?.focus({preventScroll:true});
 };
 const setTheme = d => {
   document.documentElement.classList.toggle('dark', d);
@@ -1896,7 +1946,12 @@ $('#ots').onclick = e => {
 $('#mode').onclick = e => {
   const m = e.target.dataset.m;
   if (m) {
+    if (st.mode === m) return;
+    st.sorts[st.mode] = {so: st.so, sd: st.sd};
     st.mode = m;
+    const order = st.sorts[m];
+    st.so = order?.so || 'e';
+    st.sd = order?.sd || false;
     save();
     render()
   }
@@ -1926,7 +1981,9 @@ $('#list').onclick = e => {
       st.sd = false
     }
     save();
-    return render()
+    render();
+    $('#list [data-so].on')?.focus({preventScroll:true});
+    return;
   }
   const b = e.target.closest('[data-e]');
   if (b) return openSheet(b.dataset.e);
@@ -1956,12 +2013,7 @@ $('#list').addEventListener('click', e => {
   active?.focus({
     preventScroll: true
   });
-  if (active && !bar.hidden) {
-    const target = active.getBoundingClientRect(),
-      dock = bar.getBoundingClientRect();
-    if (target.left < dock.right && target.right > dock.left && target.bottom > dock.top - 8)
-      window.scrollBy(0, target.bottom - dock.top + 12);
-  }
+  active?.scrollIntoView({block:'nearest', inline:'nearest'});
 }, true);
 $('#fab').onclick = () => $('#file').click();
 $('#rdr2').onclick = () => setRadar(!RADAR);

@@ -17,17 +17,18 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="viewport">
 <main>
   <header class="mast">
     <h1>명일방주 환율 계산기<small>빌리빌리 서버</small></h1>
-    <div class="import"><button class="rf" id="fab" aria-label="스크린샷 추가" title="게임 상점에서 패키지 구성품을 펼친 화면을 올려 주세요"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-4.5-4.5L5 21"/></svg><span class="ft2">스크린샷 추가</span></button><button class="at" id="rdr2" title="페이지로 돌아오면 클립보드의 새 이미지를 자동으로 인식합니다.">자동 인식</button></div>
+    <div class="import"><button class="rf" id="fab" aria-label="스크린샷 추가" title="게임 상점에서 패키지 구성품을 펼친 화면을 올려 주세요"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-4.5-4.5L5 21"/></svg><span class="ft2">스크린샷 추가</span></button><button class="at" id="rdr2" title="페이지로 돌아오면 클립보드의 새 이미지를 자동으로 인식합니다.">클립보드 자동 인식</button></div>
     <div class="tools"><button id="hlp" aria-label="사용법"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.24Q12 12.5 12 14M12 17h.01"/></svg><span>사용법</span></button><button class="rf" id="th" aria-label="다크 모드 전환"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
   </header>
   <div class="workspace">
     <aside>
       <section class="quote">
         <div class="rates">
-          <div class="cap"><span><b>1위안당 원화</b> · 1트럭 기준 · 수수료 제외</span><div class="date"><span id="crl"></span><button class="rfs" id="rf" aria-label="환율 새로고침"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg></button></div></div>
+          <div class="cap"><span><b>1위안당 원화</b> · 1트럭(¥648) · 수수료 제외</span><div class="date"><span id="crl"></span><button class="rfs" id="rf" aria-label="환율 새로고침"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg></button></div></div>
           <div class="cml"><span>알리페이</span><span>페이팔</span></div>
           <div id="cur" role="group" aria-label="결제 통화 선택"></div>
           <div class="rateOptions"><button id="pay"></button><span id="feeNote"></span></div>
@@ -43,6 +44,7 @@
   </div>
   <p class="ft"><span>환율 · <a href="https://www.exchangerate-api.com/" target="_blank" rel="noopener">ExchangeRate-API</a> · <a href="https://github.com/fawazahmed0/exchange-api" target="_blank" rel="noopener">fawazahmed0</a> · <a href="https://frankfurter.dev/" target="_blank" rel="noopener">Frankfurter</a> 중앙값</span><span>패키지·이성 가치 · <a href="https://ark.yituliu.cn/" target="_blank" rel="noopener">一图流</a> <span id="pkt"></span></span><span>예상 금액은 실제 청구액과 다를 수 있습니다.</span></p>
 </main>
+</div>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <div class="toast" id="toast" role="status"></div>
 <div class="cartb" id="cartbar" hidden>
