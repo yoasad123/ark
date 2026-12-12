@@ -107,8 +107,8 @@ const fmtR = v => v.toLocaleString('ko-KR', {
   maximumFractionDigits: 2
 });
 
-function chips(items, gen) {
-  return Object.entries(items).map(([n, c]) => [gen && /双芯片$/.test(n) ? '직군 듀얼 칩' : gen && /芯片$/.test(n) ? '직군 칩' : kn(n), n, c]).map(([k, n, c]) => ICON(n) ? `<i title="${kn(n)}"><img src="${ICON(n)}" loading="lazy" width="18" height="18" alt="" onerror="this.remove()">${k} <b>${cnt(c)}</b></i>` : `<i class="t"><span class="ipx"></span>${k} <b>${cnt(c)}</b></i>`).join('')
+function chips(items) {
+  return Object.entries(items).map(([n, c]) => [kn(n), n, c]).map(([k, n, c]) => ICON(n) ? `<i title="${kn(n)}"><img src="${ICON(n)}" loading="lazy" width="18" height="18" alt="" onerror="this.remove()">${k} <b>${cnt(c)}</b></i>` : `<i class="t"><span class="ipx"></span>${k} <b>${cnt(c)}</b></i>`).join('')
 }
 
 const PULL = {
@@ -160,9 +160,8 @@ function cItem(k) {
     }
   }
   const x = findP(k);
-  const q = PKM[k];
   return x && {
-    nm: q && q.gen ? '직군 칩 패키지' : pnR(x.name),
+    nm: pnR(x.name),
     p: x.price,
     pu: value(x.items, 'g'),
     kernel: Object.entries(x.items).reduce((n, [item, qty]) => n + (KERN(item) && item.includes('寻访凭证') ? qty * (item.includes('十连') ? 10 : 1) : 0), 0),
@@ -194,7 +193,7 @@ function purchaseLimit(k) {
   if (/^o[0-9]+f$/.test(k)) return 1;
   const x = PKM[k];
   if (!x || x.g === 'u') return Infinity;
-  if (x.g === 'n' || x.g === 'r') return 1;
+  if (x.g === 'n' || x.g === 'r' || x.limited) return 1;
   if (x.name === '月卡') return 3;
   return MONTHLY[x.name] ?? Infinity;
 }
@@ -369,20 +368,48 @@ const ADD = {
   }
 };
 
+// 가격 자료의 상시 칩 8종 중 실제 한정 판매 중인 직군만 사용한다.
+const decemberSale = {start:1796184000000,end:1797364800000};
+let chipSales = ld('chipSales',[{...decemberSale,name:'术师芯片礼包',price:30}]);
+function chipSchedule(data) {
+  return (data?.recommendList || []).flatMap(row=>{
+    const sale = row.templateParam?.normalGiftParam;
+    if (!sale || !CHIP8.test(sale.giftPackageName) || !(sale.price>0 && sale.showEndTs>sale.showStartTs)) return [];
+    return [{name:sale.giftPackageName,price:sale.price,start:sale.showStartTs*1000,end:(sale.showEndTs+1)*1000}];
+  });
+}
+async function refreshChipSales() {
+  const now = Date.now();
+  if (chipSales.some(s=>s.start<=now && now<s.end) || now-ld('chipChecked',0)<6*3600000) return;
+  const data = await J('https://cdn.jsdelivr.net/gh/Kengxxiao/ArknightsGameData@master/zh_CN/gamedata/excel/shop_client_table.json');
+  if (!data?.recommendList?.length) return;
+  chipSales = chipSchedule(data).filter(s=>s.end>Date.now());
+  sv('chipSales',chipSales);
+  sv('chipChecked',now);
+  render();
+}
 function packs() {
   const now = Date.now();
-  return BASEP.filter(d => !st.hide.includes('y' + d[0]) && !(d[3] === 'lmd' && d[4] > 4e12) && !(d[4] && d[4] < now)).map(d => ({
+  return BASEP.flatMap(d => {
+    if (st.hide.includes('y'+d[0]) || (d[3]==='lmd' && d[4]>4e12)) return [];
+    const chip = CHIP8.test(d[1]);
+    const sale = chip ? chipSales.find(s=>s.name===d[1] && s.start<=now && now<s.end)
+      : d[1]==='月夜梦城资金箱' ? decemberSale : null;
+    if ((chip && !sale) || (sale ? now<sale.start || now>=sale.end : d[4] && d[4]<now)) return [];
+    return {
     id: 'y' + d[0],
     name: d[1],
-    price: d[2],
+    price: sale?.price ?? d[2],
+    limited: !!sale,
     items: {
       ...d[5],
       ...(ADD[d[1]] || {})
     },
     type: d[3],
-    end: d[4],
+    end: sale?.end ?? d[4],
     ...(st.ov['y' + d[0]] || {})
-  })).concat(st.custom)
+    };
+  }).concat(st.custom)
 }
 const findP = id => packs().find(x => x.id === id);
 
@@ -748,7 +775,7 @@ function vlist() {
     const map = new Map();
     for (const p of packs) for (const n of Object.keys(p.items)) {
       if (!map.has(n)) map.set(n, []);
-      map.get(n).push(CHIP8.test(p.name) ? '직군 칩 패키지' : pn(p.name));
+      map.get(n).push(pn(p.name));
     }
     return map;
   };
@@ -872,6 +899,7 @@ function filterProducts() {
     if (!row.hidden) count++;
   }
   if ($('#empty')) $('#empty').hidden = count > 0;
+  if ($('.festival')) $('.festival').hidden = !!query;
 }
 
 function toggleSearch(open) {
@@ -917,27 +945,23 @@ function compareProducts(a, b) {
 
 function productSections(mode) {
   const products = [];
-  let hasChip = false;
   for (const pack of packs()) {
-    const gen = pack.id.startsWith('y') && CHIP8.test(pack.name);
-    if (gen && hasChip) continue;
-    if (gen) hasChip = true;
     const g = category(pack),
       name = pack.name;
-    const cn = gen ? '芯片礼包' : pnR(name) !== name ? name : '';
+    const cn = name === '新人组合包2023' ? '新人组合包' : pnR(name) !== name ? name : '';
     const product = {
       id: pack.id,
       name,
       g,
-      gen,
+      limited: pack.limited,
       p: pack.price,
       items: pack.items,
-      nm: gen ? '직군 칩 패키지' : pn(name),
-      cn: cn ? `<span lang="zh-CN">${esc(cn)}</span>` : '',
+      nm: pn(name),
+      cn: cn ? `<span class="shopName" lang="zh-CN">${esc(cn)}</span>` : '',
       sp: sub(pack.price) + a3m(pack.price),
       e: pack.end && pack.end < 4e12 ? md(new Date(pack.end)) + '까지' : '',
-      d: gen ? '' : g === 'mo' && MONTHLY[name] ? `매달 ${MONTHLY[name]}회` : NOTE[name],
-      ch: chips(pack.items, gen),
+      d: g === 'mo' && MONTHLY[name] ? `매달 ${MONTHLY[name]}회` : NOTE[name],
+      ch: chips(pack.items),
       pu: value(pack.items, 'g')
     };
     product.r = st.rate ? evl(product, mode).r : NaN;
@@ -950,7 +974,7 @@ function productSections(mode) {
   };
   for (const group of ['all', 'a', 'mo', 'w', 'p', 'n', 'r', 'u']) {
     const list = products.filter(x => group === 'all' ? !['n', 'r', 'u'].includes(x.g) : x.g === group);
-    if (list.length) sections[group] = list;
+    if (list.length || (group==='a' && pastPacks.length)) sections[group] = list;
   }
   sections.v = [];
   return sections;
@@ -969,7 +993,7 @@ function render() {
   const m = st.mode,
     SEC = productSections(m);
   enforceLimits();
-  const one = x => row(x.nm, segs([x.sp, x.e, x.d ? `<span class="nt">${x.d}</span>` : '']), vcell(x, m) + adb(x.id), `data-x="${x.id}" aria-expanded="${OPEN.has(x.id)}"`, (OPEN.has(x.id) && r ? chipsD(x) : x.ch) || '', OPEN.has(x.id));
+  const one = x => row(x.nm, x.cn + segs([x.sp, x.e, x.d ? `<span class="nt">${x.d}</span>` : '']), vcell(x, m) + adb(x.id), `data-x="${x.id}" aria-expanded="${OPEN.has(x.id)}"`, (OPEN.has(x.id) && r ? chipsD(x) : x.ch) || '', OPEN.has(x.id));
   let h = r ? '' : `<div class="bx">${rateFailed?'환율을 불러올 수 없습니다. 연결 상태를 확인한 뒤 새로고침해 주세요.':'환율 조회 중…'}</div>`;
   let tab = st.tab === 'mc' ? 'mo' : st.tab;
   if (!Object.hasOwn(SEC, tab)) {
@@ -996,6 +1020,7 @@ function render() {
       sb = (k, t) => `<button data-so="${k}" class="${so===k?'on':''}">${t}${so===k?`<span class="ar">${UP[k]^st.sd?'↑':'↓'}</span>`:''}</button>`;
     h += `<div class="bx">1트럭 기준 1뽑 <span class="hi">${fmt(UT())}원</span> · ${m==='a'?'재료 포함 효율':'뽑기 효율'} 비교</div>`;
     h += `<div class="row thg"><div class="n">상품</div><div class="v"><i>${sb('p','가격')}</i><i class="p">${sb('n','뽑')}</i><i>${sb('e',m==='a'?'효율':'1뽑')}</i><i class="ad" aria-label="수량"></i></div></div>` + SEC[tab].map(one).join('') + '<p id="empty" hidden>해당 분류에 일치하는 상품이 없습니다.</p>';
+    if (tab==='a') h += festivalHistory();
   }
   $('#jn').innerHTML = r ? Object.entries(SEC).map(([g]) => `<button data-j="${g}" class="${g===tab?'on':''}">${TABN[g]}</button>`).join('') : '';
   $('#list').innerHTML = h;
@@ -1012,7 +1037,8 @@ function render() {
 function openHelp() {
   const topics = [
     ['1위안당 원화', '1트럭(¥648)의 통화별 가격을 원화로 바꿔 648로 나눕니다. <b>환율은 수수료 제외</b>, 상품 가격과 장바구니는 수수료 포함입니다.'],
-    ['페이팔 통화 옵션', 'TWD·HKD 결제 시 <b>사용 가능한 통화 옵션</b>을 매번 확인하세요. USD가 선택돼 있다면 <b>TWD 사용</b> 또는 <b>HKD 사용</b>으로 변경하세요.<br>• 카드사 환전 — 선택한 통화로 카드에 청구<br>• 페이팔 환전 — USD로 바꿔 청구 (환전 수수료 1% 반영)<br>처음부터 USD로 정한 상품에는 이 환전이 없습니다. 카드에 따라 환전 방식을 선택할 수 없는 경우도 있습니다.'],
+    ['페이팔 통화 옵션', '계산기에서는 청구 통화별 예상액을 비교합니다. 실제 결제는 페이팔에서 <b>사용 가능한 통화 옵션</b>을 확인하세요. USD가 기본이면 가능한 경우 <b>TWD 사용</b> 또는 <b>HKD 사용</b>을 선택하세요.<br>• TWD·HKD 청구 — 카드사 환율 또는 해당 외화 잔액 적용<br>• USD 청구 — 페이팔이 TWD·HKD를 USD로 환전 (환전 수수료 1% 반영)<br>처음부터 USD로 정한 상품에는 이 환전이 없습니다. 카드에 따라 환전 방식을 선택할 수 없는 경우도 있습니다.'],
+    ['빌리빌리 상점에서 찾기', '패키지명 아래에 중국어 원문을 표시합니다. 한국 서버에 없는 상품은 임시 번역을 사용합니다. 직군 칩은 판매 일정이 확인된 패키지만 표시합니다.'],
     ['통화별 가격', '게임 가격에 TWD는 4.61(올림), HKD는 1.15, USD는 0.15를 곱합니다. 알리페이(CNY)는 건당 ¥200 초과 시 3%가 추가됩니다. 면제 대상이면 수수료 설정에서 변경하세요.'],
     ['카드 수수료와 청구액', '<b>트래블</b>은 해당 통화의 환율 우대와 해외 결제 수수료 면제 기준입니다. <b>신용·체크</b>는 브랜드·카드사 수수료에 환율 차이 약 1%를 더합니다. 실제 환율은 카드사마다 다릅니다.<br>수수료율을 알면 <b>직접 입력</b>을 선택하세요. 결제 내역이 있으면 <b>청구액으로 계산</b>에서 위안 또는 결제 외화와 청구된 원화를 입력하세요. 건당 고정 수수료는 별도로 계산합니다.'],
     ['1뽑과 1트럭', '<b>1뽑</b>은 합성옥 600개 또는 헤드헌팅 허가증 1장입니다. 순오리지늄 1개는 합성옥 180개로 <b>0.3뽑</b>입니다. 커널 허가증은 제외합니다.<br><b>1트럭</b>은 일반 ¥648 상품으로, 순오리지늄 185개(55.5뽑)입니다. 일반 오리지늄 중 뽑기 효율이 가장 좋아 비교 기준으로 씁니다. 초회 보너스는 금액별 한 번만 적용됩니다.'],
@@ -1663,19 +1689,50 @@ function openSheet(id) {
 }
 let PKM = {};
 
+function packContext(x) {
+  if (x.g !== 'a') return '';
+  const same = pastPacks.filter(p=>Object.keys(p.items).length===Object.keys(x.items).length &&
+    Object.entries(x.items).every(([k,v])=>p.items[k]===v));
+  const translation = x.name==='月夜梦城资金箱' ? '<div class="original">한국어 이름은 임시 번역입니다.</div>' : '';
+  if (!same.length) return translation;
+  const prices = [...new Set(same.map(p=>p.price))].sort((a,b)=>a-b);
+  return `<div class="original">같은 구성의 과거 판매가 ¥${prices.join(' / ¥')} · ${same.length}건</div>${translation}`;
+}
+
+// 중국 서버에서 주년·감사제 개시일에 실제 판매된 한정 상품만 표시한다.
+function festivalHistory() {
+  const groups = new Map();
+  for (const p of pastPacks) {
+    if (p.type !== 'activity') continue;
+    const day = new Date(p.start + 8*3600000).toISOString().slice(0,10);
+    if (!/-(05|11)-01$/.test(day)) continue;
+    if (!groups.has(day)) groups.set(day,[]);
+    groups.get(day).push(p);
+  }
+  if (!groups.size) return '';
+  const rows = [...groups.keys()].sort().reverse().map(day=>{
+    const packs = groups.get(day).sort((a,b)=>a.price-b.price);
+    const title = day.slice(0,4)+(day.endsWith('05-01')?'년 5월 · 주년':'년 11월 · 반주년');
+    return `<details><summary>${title}</summary>${packs.map(p=>{
+      const cn = esc(p.name.replace(/\]$/,''));
+      return `<div class="sale"><span>${pn(p.name)}${pn(p.name)===cn?'':`<small lang="zh-CN">${cn}</small>`}</span><b>¥${p.price}</b></div>`;
+    }).join('')}</details>`;
+  }).join('');
+  return `<details class="festival"><summary>주년·반주년 판매 기록</summary>${rows}</details>`;
+}
+
 function chipsD(x) {
   const wps = WPS(),
     ut = UT(),
-    E = evl(x, 'a'),
-    gn = n => x.gen && /双芯片$/.test(n) ? '직군 듀얼 칩' : x.gen && /芯片$/.test(n) ? '직군 칩' : kn(n);
+    E = evl(x, 'a');
   const it = Object.entries(x.items).map(([n, c]) => {
     const k = KERN(n),
       g = PULL[n] != null,
       w = k ? 0 : g ? (PULL[n] || 0) * c * ut : ivOf(n) * c * wps,
       ic = ICON(n);
-    return `<i class="dt">${ic?`<img src="${ICON(n)}" width="18" height="18" alt="" onerror="this.remove()">`:'<span class="ipx"></span>'}<span>${gn(n)} <b>${cnt(c)}</b></span><em>${k?'커널 전용':st.mode==='g'&&!g?'효율 제외':fmt(w)+'원'}</em></i>`
+    return `<i class="dt">${ic?`<img src="${ICON(n)}" width="18" height="18" alt="" onerror="this.remove()">`:'<span class="ipx"></span>'}<span>${kn(n)} <b>${cnt(c)}</b></span><em>${k?'커널 전용':st.mode==='g'&&!g?'효율 제외':fmt(w)+'원'}</em></i>`
   }).join('');
-  return `${x.cn?`<div class="original">${x.cn}</div>`:''}<div class="dg">${it}</div>${st.mode==='a'||(x.id&&x.id[0]!=='y')?`<div class="sm">${st.mode==='a'?`가치 <b>${fmt(E.tot)}원</b> · ${parts(E)}`:''}${x.id&&x.id[0]!=='y'?` <button class="ed" data-e="${x.id}">수정</button>`:''}</div>`:''}`
+  return `${packContext(x)}<div class="dg">${it}</div>${st.mode==='a'||(x.id&&x.id[0]!=='y')?`<div class="sm">${st.mode==='a'?`가치 <b>${fmt(E.tot)}원</b> · ${parts(E)}`:''}${x.id&&x.id[0]!=='y'?` <button class="ed" data-e="${x.id}">수정</button>`:''}</div>`:''}`
 }
 
 function togPk(row) {
@@ -1788,12 +1845,12 @@ function paypalOptions(P, sg) {
   const price = 648, n = amt(price);
   const usd = st.rate ? (n * st.rate.USD / st.rate[c] * PPF).toFixed(2) : '—';
   const diff = st.rate ? '약 ' + fmt(paypalDifference(price,P)) + '원 추가' : '—';
-  return `<div class="lb">통화 옵션<button class="qm" type="button" aria-label="통화 옵션 설명" aria-expanded="false" aria-describedby="fxTip">?</button>
-    <div class="qp" id="fxTip" role="tooltip" hidden><b>사용 가능한 통화 옵션 · ¥648 기준</b>
+  return `<div class="lb">페이팔 청구 통화 · 계산용<button class="qm" type="button" aria-label="통화 옵션 설명" aria-expanded="false" aria-describedby="fxTip">?</button>
+    <div class="qp" id="fxTip" role="tooltip" hidden><b>통화별 예상액 · ¥648 기준</b>
     <div class="qo on"><i></i><span>${c} 사용 · ${symbol}${n.toLocaleString()}</span><small>권장</small></div>
     <div class="qo"><i></i><span>USD 사용 · US$${usd}</span><small class="r">${diff}</small></div></div></div>
-    ${sg('pp',[['c','카드사 환전 · '+c],['p','페이팔 환전 · USD +1%']],P.pp)}
-    <div class="ds">결제 전 통화 옵션을 확인하세요. USD가 기본이면 <b>${c} 사용</b>으로 바꾸세요.</div>`;
+    ${sg('pp',[['c',c+' 청구'],['p','USD 청구 · +1%']],P.pp)}
+    <div class="ds">계산기에만 적용됩니다.<br>페이팔에서 USD가 기본이면 <b>${c} 사용</b>으로 변경하세요. 선택할 수 없다면 표시된 청구 통화로 계산하세요.</div>`;
 }
 
 // 시트 높이와 스크롤 영역에 영향을 주지 않는 설명 레이어
@@ -2210,7 +2267,7 @@ async function fetchPacks() {
     });
     // 판매 종료 기록은 가치표에서만 조회한다. 현재 판매 목록이나 저장 카트에 합치지 않는다.
     pastPacks = A.filter(p=>p[6]>0 && p[4]>p[6] && p[4]<n && !/测试|模板/.test(p[1]))
-      .sort((a,b)=>b[4]-a[4]).map(p=>({name:p[1],items:p[5]}));
+      .sort((a,b)=>b[4]-a[4]).map(p=>({name:p[1],price:p[2],type:p[3],items:p[5],start:p[6]}));
     const L = A.filter(p => n <= p[4]);
     if (L.length) {
       BASEP = L;
@@ -2228,3 +2285,4 @@ async function fetchPacks() {
 render();
 fetchRate();
 fetchPacks();
+refreshChipSales();
