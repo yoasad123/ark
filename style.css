@@ -131,12 +131,24 @@ html::-webkit-scrollbar-button {
   height: 0
 }
 
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+.viewport {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--g) transparent;
+  scroll-padding-block: 8px;
+}
+body:has(#sbg:not([hidden])) .viewport { overflow: hidden }
 .cartb {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  z-index: 6;
+  flex: none;
+  margin: 8px auto calc(10px + env(safe-area-inset-bottom));
   width: calc(100% - 32px);
   max-width: 528px;
   display: flex;
@@ -1207,7 +1219,7 @@ body {
 main {
   max-width: 704px;
   margin: auto;
-  padding: 0 32px 112px
+  padding: 0 32px 34px
 }
 
 .mast,
@@ -1826,7 +1838,8 @@ h1 small {
 }
 
 .mast .import { margin-left: auto; padding: 0; border: 0; gap: 12px }
-.mast .tools { margin-left: 14px; gap: 8px }
+.mast .tools { margin-left: 8px; gap: 6px }
+.mast .tools span { display: none }
 .mast #rdr2 { margin-left: auto }
 #fab { padding: 0 12px; border-radius: 22px; background: var(--ab) }
 
@@ -1869,7 +1882,7 @@ h1 small {
 }
 
 @media(max-width:760px) {
-  main { padding: 0 20px 104px }
+  main { padding: 0 20px 28px }
   .mast { padding: 17px 0 }
   .mast .import { order: 3; width: 100%; padding-top: 8px }
   h1 {
@@ -1880,11 +1893,11 @@ h1 small {
 
 @media(max-width:620px) {
   main {
-    padding: 0 12px 100px
+    padding: 0 12px 24px
   }
 
   .mast {
-    padding: 16px 4px 10px
+    padding: 12px 4px 6px
   }
 
   .mast .tools {
@@ -1921,8 +1934,9 @@ h1 small {
   h1 small { font-size: 12px }
 
   .cap, .date { font-size: 12px }
+  .date { flex-shrink: 0 }
   .cap b { font-size: 13px }
-  .quote { margin-bottom: 22px }
+  .quote { margin-bottom: 18px }
   .cap { margin-bottom: 2px }
   #pay { font-size: 12px; padding: 6px 8px; gap: 4px }
   .jn {
@@ -1936,6 +1950,7 @@ h1 small {
   .jn button {
     font-size: 13px;
     min-height: 37px;
+    min-width: 38px;
     padding-inline: clamp(4px, 1.8vw, 10px)
   }
 
@@ -1946,20 +1961,11 @@ h1 small {
   }
 
   .jn:has(button:nth-child(8)) button {
-    min-height: 32px
-  }
-
-  .jn:has(button:nth-child(8)) button.on:after {
-    display: none
-  }
-
-  .jn:has(button:nth-child(8)) button.on {
-    background: var(--ab);
-    border-radius: 9px
+    min-height: 38px
   }
 
   .ph {
-    margin: 12px 0 10px;
+    margin: 10px 0 6px;
     gap: 2px
   }
 
@@ -1970,7 +1976,7 @@ h1 small {
   .ph .seg button {
     font-size: 12px;
     padding: 4px 9px;
-    min-height: 29px
+    min-height: 36px
   }
 
   #search {
@@ -1991,7 +1997,7 @@ h1 small {
 
   .og td {
     font-size: 14px;
-    padding: 8px 0
+    padding: 6px 0
   }
 
   .og th,
@@ -2137,14 +2143,14 @@ h1 small {
   }
 
   #list {
-    --cart: 84px;
+    --cart: 88px;
     --cart-gap: 6px;
     --price: 74px;
     --pull: 35px;
     --unit: 64px
   }
 
-  .og .ca:not(:only-child) { width: 28px }
+  .og .ca:not(:only-child) { width: 32px }
   .og td, .og .qty { font-size: 13px }
 
   .og td:nth-child(4) {
@@ -2162,7 +2168,7 @@ h1 small {
   }
 
   #list {
-    --cart: 74px;
+    --cart: 83px;
     --cart-gap: 5px;
     --price: 65px;
     --pull: 32px;
@@ -2173,8 +2179,9 @@ h1 small {
     font-size: 12px
   }
 
-  .og .ca:not(:only-child) { width: 25px }
+  .og .ca:not(:only-child) { width: 32px }
   .og .qty { font-size: 12px }
+  .cap { letter-spacing: -.035em }
 
   .product img {
     display: none
@@ -2185,7 +2192,8 @@ h1 small {
   }
 
   .ph .seg button {
-    padding-inline: 6px
+    padding-inline: 6px;
+    min-width: 39px
   }
 
   .v {
@@ -2197,7 +2205,7 @@ h1 small {
   }
 
   #cur strong { font-size: 12px }
-  .jn button { padding-inline: 4px }
+  .jn button { padding-inline: 4px; min-width: 35px }
   #cartbar {
     width: calc(100% - 16px)
   }
@@ -2343,4 +2351,16 @@ h1 small {
   #sheet .qp {
     padding: 8px
   }
+}
+
+.scope { margin: 10px 0; }
+#ferr { color: var(--win) }
+#cartb span { overflow-wrap: anywhere }
+#cartb { flex-wrap: wrap }
+#resetCart { align-self: stretch }
+@media(max-width:620px) and (max-height:800px) {
+  #cur button { padding-block: 7px }
+  .og th { padding-block: 5px }
+  .rateOptions { margin-top: 6px }
+  .cartb { margin-block: 5px calc(6px + env(safe-area-inset-bottom)) }
 }
