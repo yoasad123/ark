@@ -41,21 +41,34 @@ with sync_playwright() as p:
     click("#rf")
     wait("st.rate && PKREADY")
     assert "0.3" in page.inner_text(".og")
+    assert not page.is_visible("#single")
+    assert "184.44원" in page.inner_text("#cur .on")
     click("[data-quote='30']")
     assert page.input_value("#yuan") == "30" and page.inner_text("#estimate") == "5,560원"
     assert "약 56원" in page.inner_text("#reminder")
     click("#unit")
-    assert "185.33원" in page.inner_text("#cur .on")
-    click("#unit")
+    assert "40.00원" in page.inner_text("#cur .on")
+    click("#gameRate")
+    assert "184.44원" in page.inner_text("#cur .on")
     page.fill("#yuan","201")
     click("[data-c=cny]")
     assert page.inner_text("#estimate") == "41,406원"
+    assert "200.00원" in page.inner_text("#cur .on")
+    assert "수수료 1,206원" in page.inner_text("#breakdown")
     click("[data-c=twd]")
     click("#truck")
+    click("#quotes [data-c=cny]")
+    assert "수수료 3,888원" in page.inner_text("#breakdown")
+    assert "200.00원" in page.inner_text("#cur .on")
+    click("#closeCompare")
+    assert "3% 추가" in page.inner_text("#feeNote")
+    click("[data-c=twd]")
+    assert not page.is_visible("#single")
     click("#pay")
     click("[data-kind=m]")
     page.fill("#pfee","1.25")
     assert js("feeP()===1.25")
+    assert "184.44원" in page.inner_text("#cur .on")
     click("[data-kind=t]")
     click("#pok")
     wait("!history.state?.sh")
@@ -101,7 +114,8 @@ with sync_playwright() as p:
     click('[data-d="1"]')
     assert "2,240원" in page.inner_text(".ctt")
     assert "0.6뽑" in page.inner_text(".ctt")
-    assert page.locator(".compare b").all_text_contents() == ["2,400원", "2,240원", "2,415원", "2,520원"]
+    assert "수수료 합계" in page.inner_text(".ctt")
+    assert page.locator("#sheet .compare b").all_text_contents() == ["2,400원", "2,240원", "2,415원", "2,520원"]
     click("[data-cart-cur=cny]")
     assert "2,400원" in page.inner_text(".tt")
     click("[data-cart-cur=twd]")
@@ -258,6 +272,10 @@ with sync_playwright() as p:
         click("[data-j=all]")
         click("[data-ck]")
         assert js("""() => {
+            const buttons = [...document.querySelectorAll('.row[data-x] .ad')].map(el=>el.getBoundingClientRect());
+            return buttons.length>1 && buttons.every(el=>Math.abs(el.left-buttons[0].left)<1 && el.height===buttons[0].height);
+        }"""), width
+        assert js("""() => {
             const minus=document.querySelector('[data-rm]').getBoundingClientRect();
             const price=document.querySelector('.row[data-x] .v .p + i').getBoundingClientRect();
             return (minus.left>=price.right || minus.bottom<=price.top)
@@ -265,6 +283,10 @@ with sync_playwright() as p:
         }"""), width
         click("[data-rm]")
         click("[data-j=o]")
+        assert js("""() => {
+            const buttons = [...document.querySelectorAll('.og .ad')].map(el=>el.getBoundingClientRect());
+            return buttons.length===6 && buttons.every(el=>Math.abs(el.left-buttons[0].left)<1 && el.height===buttons[0].height);
+        }"""), width
         for currency in ["cny", "twd", "hkd", "usd"]:
             click(f"[data-c={currency}]")
             for bonus in ["f", "b"]:
