@@ -64,7 +64,12 @@ with sync_playwright() as p:
     click("[data-vg=꾸미기]")
     assert page.locator(".skins .vr").count()==5
     assert "8.1뽑" in page.inner_text(".skins")
-    assert "라투디" in page.inner_text(".skins") and "전용 더빙" in page.inner_text(".skins")
+    assert "전용 음성" in page.inner_text(".skins") and "라투디" not in page.inner_text(".skins")
+    for term in ("Live 2D", "live2d", "라투디"):
+        page.fill("#vq",term)
+        assert page.locator(".skins .vr").count()==3
+        assert page.inner_text(".skins").count("Live 2D")==3
+    page.fill("#vq","")
     click("[data-vg=all]")
     page.fill("#vq","合成玉")
     assert "합성옥" in page.inner_text("#vl")

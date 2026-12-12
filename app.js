@@ -212,13 +212,13 @@ function enforceLimits() {
   }
   if (changed) {
     sv('cart', CART);
-    toast('구매 한도에 맞춰 장바구니 수량을 조정했어요', 3500);
+    toast('구매 한도에 맞춰 수량을 조정했습니다.', 3500);
   }
 }
 
 function canAdd(k) {
   if ((CART[k] || 0) < purchaseLimit(k)) return true;
-  toast(`${limitText(k)} 상품이에요`);
+  toast(`${limitText(k)} 상품입니다.`);
   return false;
 }
 let clearedCart = null,
@@ -286,7 +286,7 @@ function cartHTML() {
     c = st.cur,
     sym = FX[c] ? FX[c][1] : '¥',
     fx = v => FX[c] ? (c === 'twd' ? Math.round(v).toLocaleString() : v.toFixed(2)) : Math.round(v).toLocaleString();
-  if (!L.length) return '<div class="nm cartTitle">장바구니<button class="shx" aria-label="닫기">×</button></div><div class="ds">담은 상품이 없어요</div>';
+  if (!L.length) return '<div class="nm cartTitle">장바구니<button class="shx" aria-label="닫기">×</button></div><div class="ds">장바구니가 비어 있습니다.</div>';
   const y = L.reduce((a, x) => a + x.p * x.q, 0),
     f = L.reduce((a, x) => a + amt(x.p) * x.q, 0);
   const totals = ['cny', 'twd', 'hkd', 'usd'].map(code => [code, Math.round(cartTotal(L, code))]);
@@ -306,7 +306,7 @@ function cartHTML() {
         <span class="q">${x.q}</span><button class="qb" data-cq="${x.k}" data-d="1" aria-label="${name} 더하기" ${x.q>=purchaseLimit(x.k)?'disabled':''}>+</button>
         <em>${fmt(krw(x.p)*x.q)}원</em></div>`;
     }).join('')}
-    <div class="ctt">${pulls>0?`<div><span>헤드헌팅 합계</span><b>${fP(pulls)}뽑</b></div>`:""}<div><span>게임 가격</span><b>¥${y.toLocaleString()}</b></div>
+    <div class="ctt">${pulls>0?`<div><span>헤드헌팅 합계</span><b>${fP(pulls)}뽑</b></div>`:""}<div><span>게임 내 가격</span><b>¥${y.toLocaleString()}</b></div>
     ${FX[c]?`<div><span>${c.toUpperCase()} ${convert?'상품 합계':'결제'}</span><b>${sym}${fx(f)}</b></div>`:''}
     ${convert?`<div><span>USD 환전 후 (1% 포함)</span><b>약 US$${(f*st.rate.USD/st.rate[FX[c][2]]*PPF).toFixed(2)}</b></div>`:''}
     <div><span>수수료 전</span><b>${fmt(base)}원</b></div>
@@ -406,7 +406,7 @@ function value(items, m) {
   return v
 }
 
-// 게임 가격을 결제 통화로 변환한 뒤 결제수단별 수수료를 반영한다.
+// 게임 내 가격을 결제 통화로 변환한 뒤 결제수단별 수수료를 반영한다.
 const FX = {
   twd: [p => Math.ceil(p * 4.61 - 1e-9), 'NT$', 'TWD', 0],
   hkd: [p => Math.round(p * 115) / 100, 'HK$', 'HKD', 2],
@@ -646,21 +646,22 @@ function vEntries() {
 }
 // https://arknights.wiki.gg/wiki/Shop#Outfit
 const outfits = [
-  [15, '기본 스킨', '전투 이펙트는 그대로'],
-  [18, '전투 이펙트 변경', ''],
-  [21, '라투디', ''],
-  [24, '라투디 + 전용 더빙', '획득·등장 애니메이션'],
-  [27, '라투디 + 일러스트 전환', '획득·등장 애니메이션 · 전용 더빙']
+  [15, '기본 스킨', '기존 전투 효과 유지'],
+  [18, '전용 전투 효과', ''],
+  [21, 'Live 2D', ''],
+  [24, 'Live 2D · 전용 음성', '획득 및 등장 애니메이션'],
+  [27, 'Live 2D · 일러스트 전환', '전용 음성 · 획득 및 등장 애니메이션']
 ];
 
 function outfitValues(query) {
-  const rows = outfits.filter(row => [...row, '스킨', '时装'].join(' ').includes(query.replace(/live\s*2d/gi, '라투디')));
+  const key = query.toLowerCase().replace(/라투디|live\s*2d/g, 'live 2d').replace(/더빙/g, '음성');
+  const rows = outfits.filter(row => [...row, '스킨', '时装'].join(' ').toLowerCase().includes(key));
   if (!rows.length) return '';
   return `<div class="skins"><div class="vth"><span>스킨 · 순오리지늄</span><span>뽑기 환산</span><span>원화 가치</span></div>
     ${rows.map(([n,title,desc])=>`<div class="vr">
       <div class="n"><b>${n}개</b> ${title}${desc?`<small>${desc}</small>`:''}</div>
       <span class="s">${fP(n*.3)}뽑</span><span class="w">${fmt(cost(648)*n/185)}원</span></div>`).join('')}
-    <p class="ds">1트럭 기준 · 일부 스킨은 구성이 달라요. <a href="https://arknights.wiki.gg/wiki/Shop#Outfit" target="_blank" rel="noopener">가격 기준</a></p></div>`;
+    <p class="ds">1트럭 기준 환산액입니다. 스킨별 구성은 다를 수 있습니다. <a href="https://arknights.wiki.gg/wiki/Shop#Outfit" target="_blank" rel="noopener">가격 기준</a></p></div>`;
 }
 
 function vlist() {
@@ -693,8 +694,8 @@ function vlist() {
     }
   }
   const skins = VG === '꾸미기' || (VG === 'all' && q) ? outfitValues(q) : '';
-  const heading = h ? '<div class="vth"><span>아이템 · 눌러서 패키지 확인</span><span>이성</span><span>원화</span></div>' : '';
-  return (skins + heading + h) || '<p class="hint">검색 결과가 없어요</p>'
+  const heading = h ? '<div class="vth"><span>아이템 · 포함 패키지 보기</span><span>이성</span><span>원화</span></div>' : '';
+  return (skins + heading + h) || '<p class="hint">검색 결과가 없습니다.</p>'
 }
 
 function vtab() {
@@ -866,7 +867,7 @@ function render() {
     SEC = productSections(m);
   enforceLimits();
   const one = x => row(x.nm, segs([x.sp, x.e, x.d ? `<span class="nt">${x.d}</span>` : '']), vcell(x, m) + adb(x.id), `data-x="${x.id}" aria-expanded="${OPEN.has(x.id)}"`, (OPEN.has(x.id) && r ? chipsD(x) : x.ch) || '', OPEN.has(x.id));
-  let h = r ? '' : `<div class="bx">${rateFailed?'환율을 받지 못했어요. 연결을 확인하고 위의 새로고침을 눌러 주세요.':'환율을 불러오는 중이에요'}</div>`;
+  let h = r ? '' : `<div class="bx">${rateFailed?'환율을 불러올 수 없습니다. 연결 상태를 확인한 뒤 새로고침해 주세요.':'환율 조회 중…'}</div>`;
   let tab = st.tab === 'mc' ? 'mo' : st.tab;
   if (!Object.hasOwn(SEC, tab)) {
     tab = 'o';
@@ -891,7 +892,7 @@ function render() {
       },
       sb = (k, t) => `<button data-so="${k}" class="${so===k?'on':''}">${t}${so===k?`<span class="ar">${UP[k]^st.sd?'↑':'↓'}</span>`:''}</button>`;
     h += `<div class="bx">1트럭 기준 1뽑 <span class="hi">${fmt(UT())}원</span></div>`;
-    h += `<div class="row thg"><div class="n">상품</div><div class="v"><i>${sb('p','가격')}</i><i class="p">${sb('n','뽑')}</i><i>${sb('e',m==='a'?'트럭 대비':'1뽑')}</i><i class="ad">수량</i></div></div>` + SEC[tab].map(one).join('') + '<p id="empty" hidden>이 분류에 일치하는 상품이 없어요.</p>';
+    h += `<div class="row thg"><div class="n">상품</div><div class="v"><i>${sb('p','가격')}</i><i class="p">${sb('n','뽑')}</i><i>${sb('e',m==='a'?'트럭 대비':'1뽑')}</i><i class="ad">수량</i></div></div>` + SEC[tab].map(one).join('') + '<p id="empty" hidden>해당 분류에 일치하는 상품이 없습니다.</p>';
   }
   $('#jn').innerHTML = r ? Object.entries(SEC).map(([g]) => `<button data-j="${g}" class="${g===tab?'on':''}">${TABN[g]}</button>`).join('') : '';
   $('#list').innerHTML = h;
@@ -913,7 +914,7 @@ function openHelp() {
     ['1뽑과 1트럭', '<b>1뽑</b>은 합성옥 600개 또는 헤드헌팅 허가증 1장입니다. 순오리지늄 1개는 합성옥 180개로 <b>0.3뽑</b>입니다. 커널 허가증은 제외합니다.<br><b>1트럭</b>은 일반 ¥648 상품으로, 순오리지늄 185개(55.5뽑)입니다. 일반 오리지늄 중 뽑기 효율이 가장 좋아 비교 기준으로 씁니다. 초회 보너스는 금액별 한 번만 적용됩니다.'],
     ['헤드헌팅과 재료 포함', '<b>헤드헌팅</b>은 뽑기 재화만 비교합니다. <b>재료 포함</b>은 육성 재료의 가치까지 더하되 뽑기 수는 그대로 둡니다. 트럭 대비 <b>+20%</b>라면 같은 금액으로 얻는 가치가 20% 높다는 뜻입니다. 차이가 3% 이상이면 <span class="gn">이득은 빨강</span>, <span class="ls">손해는 파랑</span>으로 표시합니다.<br>재료는 一图流의 이성 가치와 순오리지늄 1개당 이성 135를 기준으로 환산합니다. 작전기록 경험치 1은 용문폐 1로 계산합니다.'],
     ['장바구니와 구매 한도', '상품별로 한 건씩 결제한 금액을 더합니다. 담은 상품은 이 브라우저에 저장됩니다. 하단의 <b>비우기</b>로 지울 수 있습니다.<br>월간 한도는 이번 달에 구매하지 않은 상태를 기준으로 합니다. 먼슬리 카드는 잔여일이 없을 때 최대 3장(90일)입니다. 신입·복귀 상품은 각 전용 탭에서만 보입니다.'],
-    ['스샷으로 패키지 추가', '상점에서 <b>구성품 이름과 수량이 보이는 화면</b>을 캡처해 스샷 추가로 올리거나 붙여넣으세요. 잘못 읽은 이름, 가격, 구성품과 수량은 인식 결과에서 고칠 수 있어요. 저장 후에는 내 패키지에서 수정하거나 삭제할 수 있어요.<br>자동 인식을 켜면 이 페이지로 돌아올 때 클립보드의 새 이미지를 읽어요.']
+    ['스크린샷으로 패키지 추가', '상점에서 <b>구성품 이름과 수량이 보이는 화면</b>을 캡처한 뒤 <b>스크린샷 추가</b>를 선택하거나 이미지를 붙여넣으세요. 인식 결과에서 이름, 가격, 구성품과 수량을 수정할 수 있습니다. 저장한 항목은 <b>내 패키지</b>에서 관리합니다.<br>자동 인식을 켜면 이 페이지로 돌아올 때 클립보드의 새 이미지를 읽습니다.']
   ];
   const sheet = $('#sheet');
   sheet.innerHTML = `<div class="nm">사용법<button class="shx" aria-label="닫기">×</button></div>
@@ -979,7 +980,7 @@ async function fetchRate(u) {
   rateFailed = !o;
   $('#rf').classList.remove('spin');
   render();
-  if (u) toast(o ? '환율을 새로 받았어요' : '환율을 못 받았어요');
+  if (u) toast(o ? '환율을 갱신했습니다.' : '환율을 갱신할 수 없습니다.');
 }
 
 /* ---------- OCR ---------- */
@@ -1252,7 +1253,7 @@ async function scan(files) {
   const fab = $('#fab');
   fab.classList.add('busy');
   try {
-    if (!tess) toast('인식 엔진 받는 중…', 0);
+    if (!tess) toast('이미지 인식 준비 중…', 0);
     const w = await loadTess();
     toast('인식 중…', 0);
     let R = [];
@@ -1282,9 +1283,9 @@ async function scan(files) {
     });
     $('#toast').classList.remove('on');
     if (R.length) openResult(R);
-    else toast('패키지를 못 찾았어요');
+    else toast('패키지 구성품이 보이는 화면을 올려 주세요.');
   } catch (e) {
-    toast('인식하지 못했어요')
+    toast('이미지를 인식할 수 없습니다.')
   }
   fab.classList.remove('busy');
   SCANNING = false;
@@ -1293,7 +1294,7 @@ async function scan(files) {
 let RES = [];
 
 function resultTotals(p) {
-  if (!p.price || !st.rate) return '<div class="ds">가격과 환율이 필요해요</div>';
+  if (!p.price || !st.rate) return '<div class="ds">가격과 환율이 필요합니다.</div>';
   const A = evl({
       p: p.price,
       items: p.items
@@ -1318,7 +1319,7 @@ function resHTML() {
         return `<div class="rl" data-i="${i}" data-n="${esc(n)}">${ICON(n)?`<img src="${ICON(n)}" width="22" height="22" alt="" onerror="this.remove()">`:''}<span>${kn(n)}</span><input class="rq${(p.unsure||[]).includes(n)?' uq':''}" inputmode="numeric" value="${c}" aria-label="${kn(n)} 수량"><em>${resultItem(n,c)}</em><button class="rx" aria-label="${kn(n)} 빼기">×</button></div>`
       }).join('');
       return `<div class="rp"><div class="rh"><input class="rn" data-i="${i}" value="${esc(p.known?pnR(p.known):p.name?pnR(p.name):'')}" placeholder="패키지 이름"><span class="fi">¥<input class="rpr" data-i="${i}" inputmode="numeric" value="${p.price||''}" placeholder="가격"></span></div>
-    ${p.known?`<div class="ds">${esc(p.known)} · 판매 데이터로 채움</div>`:(p.unsure||[]).length||p.notice?`<div class="ds a3">${p.notice?'공지 이미지는 글씨가 작아 수량이 틀릴 수 있어요. ':''}${(p.unsure||[]).length?'빨간 수량은 못 읽었어요.':''} 확인해 주세요</div>`:''}${rows}
+    ${p.known?`<div class="ds">${esc(p.known)} · 등록된 상품 정보 적용</div>`:(p.unsure||[]).length||p.notice?`<div class="ds a3">${(p.unsure||[]).length?'빨간색으로 표시된 수량을 확인해 주세요.':'공지 이미지에서 인식한 수량을 확인해 주세요.'}</div>`:''}${rows}
     <div class="ln"><input class="ra" data-i="${i}" list="ivl" placeholder="+ 아이템 추가"></div>
     <div class="resultTotals">${resultTotals(p)}</div></div>`
     }).join('') +
@@ -1352,7 +1353,7 @@ function showCustom() {
   if (history.state?.sh) history.replaceState(null, '', '#u');
   else history.pushState(null, '', '#u');
   goTab('u', false);
-  toast('내 패키지에 추가했어요');
+  toast('내 패키지에 추가했습니다.');
 }
 
 function resClick(e) {
@@ -1465,7 +1466,7 @@ async function setRadar(on) {
       if (r === null) {
         RADAR = false;
         sv('radar', false);
-        toast('이 브라우저는 자동 인식을 지원하지 않아요')
+        toast('이 브라우저는 자동 인식을 지원하지 않습니다.')
       } else CLIP = r.s
     } catch {
       RADAR = false;
@@ -1476,7 +1477,7 @@ async function setRadar(on) {
   $('#fab').classList.toggle('on', RADAR);
   $('#rdr2').classList.toggle('on', RADAR);
   $('#rdr2').setAttribute('aria-pressed', RADAR);
-  if (RADAR) toast('자동 인식을 켰어요')
+  if (RADAR) toast('자동 인식을 시작합니다.')
 }
 
 function toast(t, ms = 1800) {
@@ -1496,7 +1497,7 @@ function openSheet(id) {
   const lines = Object.entries(p.items);
   const ln = ([a, b] = ['', '']) => `<div class="ln"><input list="ivl" aria-label="구성품" value="${kn(a)}" placeholder="구성품 검색"><input inputmode="numeric" aria-label="수량" value="${b}" placeholder="수량"><button aria-label="이 줄 지우기">×</button></div>`;
   $('#sheet').innerHTML = `<div class="nm">패키지 수정<button class="shx" aria-label="닫기">×</button></div>
-  <input class="packName" aria-label="패키지 이름" placeholder="패키지 이름" value="${p.name?pn(p.name):''}"><div class="ln"><span>¥</span><input inputmode="numeric" id="pp" placeholder="게임 가격" aria-label="가격 위안" value="${p.price}" style="width:100%;text-align:left"></div>
+  <input class="packName" aria-label="패키지 이름" placeholder="패키지 이름" value="${p.name?pn(p.name):''}"><div class="ln"><span>¥</span><input inputmode="numeric" id="pp" placeholder="게임 내 가격" aria-label="가격 위안" value="${p.price}" style="width:100%;text-align:left"></div>
   <div id="lns">${lines.length?lines.map(ln).join(''):ln()}</div><button class="add" id="al">＋ 구성품 추가</button>
   <datalist id="ivl">${NAMES.map(n=>`<option value="${kn(n)}" label="${esc(n)}">`).join('')}</datalist>
   <div class="sb"><button class="d" id="del">삭제</button><button id="cx">취소</button><button class="p" id="ok">저장</button></div>`;
@@ -1509,7 +1510,7 @@ function openSheet(id) {
   };
   $('#sheet .shx').onclick = $('#cx').onclick = closeSheet;
   $('#del').onclick = () => {
-    if (!confirm('이 패키지를 지울까요?')) return;
+    if (!confirm('이 패키지를 삭제하시겠습니까?')) return;
     if (id[0] === 'y') st.hide.push(id);
     else st.custom = st.custom.filter(x => x.id !== id);
     if (CART[id]) {
@@ -1794,10 +1795,10 @@ async function calcFee(id, button) {
   const y = num(CALC.a),
     k0 = num(CALC.k),
     c = CALC.c;
-  if (!(y > 0) || !(k0 > 0)) return show('가격과 원화를 넣어 주세요');
-  if (!/^\d{4}-\d\d-\d\d$/.test(CALC.d)) return show('결제한 날을 넣어 주세요');
+  if (!(y > 0) || !(k0 > 0)) return show('결제 금액과 원화 청구액을 입력해 주세요.');
+  if (!/^\d{4}-\d\d-\d\d$/.test(CALC.d)) return show('결제일을 입력해 주세요.');
   const T = TODAY();
-  if (CALC.d > T) return show('미래 날짜예요');
+  if (CALC.d > T) return show('오늘 또는 이전 날짜를 선택해 주세요.');
   const a = c === 'cny' || CALC.u === 'f' ? y : amt(y, c);
   if (!(a > 0 && Number.isFinite(a))) return show('결제 금액을 확인해 주세요');
   show('계산 중…');
@@ -1806,9 +1807,9 @@ async function calcFee(id, button) {
   const o = usdMed(await Promise.all([CALC.d < T ? FZ(CALC.d) : null, d1 < T ? FZ(d1) : null, FR(CALC.d), today ? ER() : null, today ? FZ('latest') : null]), 0);
   const C = c.toUpperCase(),
     m = o && (C === 'USD' ? o.KRW : o[C] ? o.KRW / o[C] : 0);
-  if (!m) return show('그날 환율을 못 가져왔어요');
+  if (!m) return show('결제일의 환율을 조회할 수 없습니다.');
   const fixed = hasFixed(RT(c)) ? o.KRW * .5 : 0;
-  if (k0 <= fixed) return show('청구액이 건당 수수료보다 작거나 같아요. 금액을 확인해 주세요.');
+  if (k0 <= fixed) return show('청구액이 건당 수수료를 초과해야 합니다.');
   const ar = (k0 - fixed) / a;
   let x = ar / m;
   const a3 = c === 'cny' && y > 200 && !isU();
@@ -1817,11 +1818,11 @@ async function calcFee(id, button) {
   if (pp) x /= PPF;
   const raw = (x - 1) * 100,
     p = Math.abs(raw) < .15 ? 0 : +raw.toFixed(1);
-  if (p < -3 || p > 20) return show(`시장 ${m.toFixed(2)} → 실제 ${ar.toFixed(2)} · 차이가 너무 커요. 금액·날짜·통화를 확인해 주세요`);
+  if (p < -3 || p > 20) return show(`시장 ${m.toFixed(2)} → 실제 ${ar.toFixed(2)} · 환율 차이가 큽니다. 금액과 결제일, 통화를 확인해 주세요.`);
   const sym = c === 'cny' ? '¥' : FX[c][1],
     ex = a * m * (a3 ? 1.03 : 1) * (pp ? PPF : 1),
     df = Math.round(k0) - Math.round(ex + fixed);
-  show(`<div class="cres">${c==='cny'?'':`<div><span>결제 금액</span><b>${sym}${a.toLocaleString(undefined,{minimumFractionDigits:FX[c][3],maximumFractionDigits:FX[c][3]})}</b></div>`}<div><span>그날 환율</span><b>${sym}1 = ${m.toFixed(2)}원</b></div><div><span>카드 수수료 제외${a3?' (알리페이 3% 포함)':''}${pp?' (페이팔 환전 1% 포함)':''}</span><b>${fmt(ex)}원</b></div>${fixed?`<div><span>건당 수수료 $0.5</span><b>${fmt(fixed)}원</b></div>`:''}<div><span>청구된 원화</span><b>${fmt(k0)}원</b></div><div><span>차이${fixed?' (정액 제외)':''}</span><b>${df===0?'':df>0?'+':'−'}${fmt(Math.abs(df))}원</b></div><div class="cfx"><span>카드 수수료</span><b>${Math.max(0,p)}%${fixed?' + $0.5':''}</b></div></div>${p<0?'<div class="ds">환산액보다 적게 청구돼 0%로 계산해요</div>':''}<button class="applyBoth" id="capply">알리페이와 페이팔에 모두 적용</button>`, Math.max(0, p))
+  show(`<div class="cres">${c==='cny'?'':`<div><span>결제 금액</span><b>${sym}${a.toLocaleString(undefined,{minimumFractionDigits:FX[c][3],maximumFractionDigits:FX[c][3]})}</b></div>`}<div><span>결제일 환율</span><b>${sym}1 = ${m.toFixed(2)}원</b></div><div><span>카드 수수료 제외${a3?' (알리페이 3% 포함)':''}${pp?' (페이팔 환전 1% 포함)':''}</span><b>${fmt(ex)}원</b></div>${fixed?`<div><span>건당 수수료 $0.5</span><b>${fmt(fixed)}원</b></div>`:''}<div><span>청구된 원화</span><b>${fmt(k0)}원</b></div><div><span>차이${fixed?' (정액 제외)':''}</span><b>${df===0?'':df>0?'+':'−'}${fmt(Math.abs(df))}원</b></div><div class="cfx"><span>카드 수수료</span><b>${Math.max(0,p)}%${fixed?' + $0.5':''}</b></div></div>${p<0?'<div class="ds">청구액이 환산액보다 낮아 수수료를 0%로 적용합니다.</div>':''}<button class="applyBoth" id="capply">알리페이와 페이팔에 모두 적용</button>`, Math.max(0, p))
 }
 $('#rf').onclick = () => fetchRate(1);
 $('#pay').onclick = () => openPay('s');
@@ -2032,7 +2033,7 @@ async function fetchPacks() {
     } else throw 0
   } catch {
     const t = ld('ytt', 0);
-    PKSRC = t ? `(패키지 정보를 못 받아 ${md(new Date(t))} 저장본 사용 중)` : '(패키지 정보를 못 받아 내장 데이터 사용 중)'
+    PKSRC = t ? `(패키지 갱신 실패 · ${md(new Date(t))} 저장본 사용 중)` : '(패키지 갱신 실패 · 내장 데이터 사용 중)'
   }
   PKREADY = true;
   render()
