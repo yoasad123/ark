@@ -736,7 +736,7 @@ function valueInfo(e, current, past, custom) {
   const mine = unique(custom);
   if (mine.length) more.push('내 패키지 · '+mine.join(' · '));
   if (old.length) more.push('판매 종료 · '+old.slice(0,4).join(' · '));
-  const archive = old.length > 4 ? `<details class="archive"><summary>이전 패키지 ${old.length-4}종 더 보기</summary><small>${old.slice(4).join(' · ')}</small></details>` : '';
+  const archive = old.length > 4 ? `<details class="archive"><summary>이전 패키지 ${old.length-4}종</summary><small>${old.slice(4).join(' · ')}</small></details>` : '';
   const label = title + (note ? `<small>${note}</small>` : '');
   return more.length ? `<details><summary>${label}</summary><small>${more.join('<br>')}</small>${archive}</details>` : label;
 }
@@ -1012,7 +1012,7 @@ function render() {
 function openHelp() {
   const topics = [
     ['1위안당 원화', '1트럭(¥648)의 통화별 가격을 원화로 바꿔 648로 나눕니다. <b>환율은 수수료 제외</b>, 상품 가격과 장바구니는 수수료 포함입니다.'],
-    ['페이팔 통화 옵션', 'TWD·HKD 결제 시 <b>사용 가능한 통화 옵션</b>을 매번 확인하세요. USD가 선택돼 있다면 <b>TWD 사용</b> 또는 <b>HKD 사용</b>으로 변경하세요.<br>• 카드사 환전 — 선택한 통화로 카드에 청구<br>• 페이팔 환전 — USD로 바꿔 청구 (환전 수수료 1% 반영)<br>처음부터 USD로 정한 상품에는 이 환전이 없습니다.'],
+    ['페이팔 통화 옵션', 'TWD·HKD 결제 시 <b>사용 가능한 통화 옵션</b>을 매번 확인하세요. USD가 선택돼 있다면 <b>TWD 사용</b> 또는 <b>HKD 사용</b>으로 변경하세요.<br>• 카드사 환전 — 선택한 통화로 카드에 청구<br>• 페이팔 환전 — USD로 바꿔 청구 (환전 수수료 1% 반영)<br>처음부터 USD로 정한 상품에는 이 환전이 없습니다. 카드에 따라 환전 방식을 선택할 수 없는 경우도 있습니다.'],
     ['통화별 가격', '게임 가격에 TWD는 4.61(올림), HKD는 1.15, USD는 0.15를 곱합니다. 알리페이(CNY)는 건당 ¥200 초과 시 3%가 추가됩니다. 면제 대상이면 수수료 설정에서 변경하세요.'],
     ['카드 수수료와 청구액', '<b>트래블</b>은 해당 통화의 환율 우대와 해외 결제 수수료 면제 기준입니다. <b>신용·체크</b>는 브랜드·카드사 수수료에 환율 차이 약 1%를 더합니다. 실제 환율은 카드사마다 다릅니다.<br>수수료율을 알면 <b>직접 입력</b>을 선택하세요. 결제 내역이 있으면 <b>청구액으로 계산</b>에서 위안 또는 결제 외화와 청구된 원화를 입력하세요. 건당 고정 수수료는 별도로 계산합니다.'],
     ['1뽑과 1트럭', '<b>1뽑</b>은 합성옥 600개 또는 헤드헌팅 허가증 1장입니다. 순오리지늄 1개는 합성옥 180개로 <b>0.3뽑</b>입니다. 커널 허가증은 제외합니다.<br><b>1트럭</b>은 일반 ¥648 상품으로, 순오리지늄 185개(55.5뽑)입니다. 일반 오리지늄 중 뽑기 효율이 가장 좋아 비교 기준으로 씁니다. 초회 보너스는 금액별 한 번만 적용됩니다.'],
