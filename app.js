@@ -896,7 +896,7 @@ function renderRates() {
   if (current === 'cny') note.textContent = isU() ? '알리페이 3% 면제 적용' : '알리페이 ¥200 초과 시 3% 추가';
   else if (current === 'usd') note.textContent = '';
   else if (st.pay.p.pp === 'p') note.textContent = '페이팔 환전 · USD 청구 (+1%)';
-  else note.innerHTML = `<span>페이팔 기본값은 USD입니다.</span> <span>결제 전 <b>${FX[current][2]}로 변경</b>하세요.</span>`;
+  else note.innerHTML = `<span>페이팔 기본값은 USD입니다.</span> <span>결제 전 <b>${FX[current][2]} 사용</b>으로 변경하세요.</span>`;
 }
 
 function paypalDifference(price, settings = st.pay.p) {
@@ -1175,14 +1175,15 @@ function render() {
   if (!$('#sbg').hidden && $('#sheet .cartTitle')) $('#sheet').innerHTML = cartHTML();
 }
 
-function paypalNotice(...currencies) {
-  return `페이팔 결제창의 기본 통화는 <b>USD</b>입니다.<br>결제 전 <b>통화 옵션</b>에서 ${currencies.map(c=>`<b>${c} 사용</b>`).join(' 또는 ')}으로 변경하세요.`;
+function paypalNotice(c) {
+  return `페이팔은 <b>USD 사용</b>이 기본입니다.<br>결제할 때마다 <b>사용 가능한 통화 옵션</b>을 열고<br><b>${c}</b>를 선택한 뒤 <b>${c} 사용</b>을 누르세요.`;
 }
 
 function openHelp() {
   const sections = [
     ['1위안당 원화', '1트럭(¥648)의 원화 가격을 648로 나눈 값입니다. <b>상단 환율은 수수료 제외</b>, 상품 가격과 장바구니는 수수료 포함입니다.'],
-    ['페이팔 통화 선택', paypalNotice('TWD','HKD') + '<br>• TWD·HKD 청구 — 카드사 환전 또는 외화 잔액 사용<br>• 페이팔이 USD로 환전 — 1% 추가<br>• 처음부터 USD로 결제 — 환전 수수료 없음<br>통화 옵션이 없는 카드는 결제창에 표시된 통화로 계산하세요.'],
+    ['페이팔 통화 옵션', paypalNotice(st.cur==='hkd'?'HKD':'TWD') +
+      '<br><br><b>통화 옵션</b><br>• TWD 사용 · HKD 사용 — 카드 발급기관의 환율이 적용됩니다.<br>• USD 사용 — PayPal 환율 적용 · 환전 수수료 1%<br>처음부터 USD로 결제하면 환전 수수료가 없습니다. 통화 옵션이 없는 카드는 결제창에 표시된 통화로 계산하세요.'],
     ['상점에서 찾기', '상품명 아래는 중섭 원문입니다. <b>월정액(月卡)</b>은 먼슬리 카드, <b>월헤헌(每月寻访组合包)</b>은 월간 헤드헌팅 패키지입니다. 한섭 출시 전 이름은 임시 번역입니다.'],
     ['통화별 가격', '위안 가격에 TWD는 4.61(올림), HKD는 1.15, USD는 0.15를 곱합니다. 알리페이는 건당 ¥200 초과 시 3%를 더합니다. 면제 대상은 수수료 설정에서 변경하세요.'],
     ['카드 수수료', '트래블은 수수료 0% 기준입니다. 신용·체크는 브랜드와 카드사 수수료에 환율 차이 약 1%를 더합니다. 실제 내역은 <b>청구액으로 계산</b>에서 비교하세요.'],
@@ -2171,11 +2172,11 @@ function paypalOptions(P, sg) {
   const price = 648, n = amt(price);
   const usd = st.rate ? (n * st.rate.USD / st.rate[c] * PPF).toFixed(2) : '—';
   const diff = st.rate ? '약 ' + fmt(paypalDifference(price,P)) + '원 추가' : '—';
-  return `<div class="lb">페이팔 청구 통화 · 계산기에만 적용<button class="qm" type="button" aria-label="통화 옵션 설명" aria-expanded="false" aria-describedby="fxTip">?</button>
+  return `<div class="lb">페이팔 통화 옵션 · 계산기에만 적용<button class="qm" type="button" aria-label="통화 옵션 설명" aria-expanded="false" aria-describedby="fxTip">?</button>
     <div class="qp" id="fxTip" role="tooltip" hidden><b>통화별 예상액 · ¥648 기준</b>
-    <div class="qo on"><i></i><span>${c} 사용 · ${symbol}${n.toLocaleString()}</span><small>환전 전</small></div>
-    <div class="qo"><i></i><span>USD 사용 · US$${usd}</span><small class="r">${diff}</small></div></div></div>
-    ${sg('pp',[['c',c+' 청구'],['p','USD 청구 · +1%']],P.pp)}
+    <div class="qo${P.pp==='c'?' on':''}"><i></i><span>${c} 사용 · ${symbol}${n.toLocaleString()}<br><small>카드 발급기관의 환율이 적용됩니다.</small></span></div>
+    <div class="qo${P.pp==='p'?' on':''}"><i></i><span>USD 사용 · US$${usd}<br><small>PayPal 환율 적용</small></span><small class="r">${diff}</small></div></div></div>
+    ${sg('pp',[['c',c+' 사용'],['p','USD 사용 · +1%']],P.pp)}
     <div class="ds">${paypalNotice(c)}</div>`;
 }
 

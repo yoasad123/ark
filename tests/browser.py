@@ -112,10 +112,12 @@ with sync_playwright() as p:
     assert not page.locator("#basis").count() and "계산 기준" not in page.inner_text("#list")
     click("#hlp")
     assert "저장 및 외부 연결" not in page.text_content(".help")
-    page.get_by_text("페이팔 통화 선택",exact=True).click()
+    page.get_by_text("페이팔 통화 옵션",exact=True).click()
     help_text = page.inner_text(".help")
-    assert "기본 통화는 USD입니다" in help_text
-    assert "결제 전 통화 옵션에서 TWD 사용 또는 HKD 사용으로 변경하세요" in help_text
+    assert "USD 사용이 기본입니다" in help_text
+    assert "결제할 때마다 사용 가능한 통화 옵션" in help_text
+    assert "TWD를 선택한 뒤 TWD 사용을 누르세요" in help_text
+    assert "카드 발급기관의 환율이 적용됩니다." in help_text and "PayPal 환율" in help_text
     page.get_by_text("패키지 효율",exact=True).click()
     assert "환산액" in page.inner_text(".help")
     assert "undefined" not in page.text_content(".help") and "카드 수수료" in page.inner_text(".help")
@@ -140,11 +142,13 @@ with sync_playwright() as p:
     for code in ("TWD", "HKD"):
         click(f"[data-c={code.lower()}]")
         note = page.text_content("#feeNote")
-        assert "기본값은 USD입니다" in note and f"결제 전 {code}로 변경하세요" in note
+        assert "기본값은 USD입니다" in note and f"결제 전 {code} 사용으로 변경하세요" in note
         click("#pay")
         fee_text = page.inner_text("#sheet")
-        assert "기본 통화는 USD입니다" in fee_text
-        assert f"결제 전 통화 옵션에서 {code} 사용으로 변경하세요" in fee_text
+        assert "USD 사용이 기본입니다" in fee_text
+        assert "결제할 때마다 사용 가능한 통화 옵션" in fee_text
+        assert f"{code}를 선택한 뒤 {code} 사용을 누르세요" in fee_text
+        assert f"{code} 사용" in page.inner_text("[data-pp=c]")
         click("#pok")
         wait("!history.state?.sh")
     click("[data-c=usd]")
@@ -159,6 +163,8 @@ with sync_playwright() as p:
     page.wait_for_timeout(300)
     tip = page.locator(".qm")
     tip.hover()
+    assert "카드 발급기관의 환율이 적용됩니다." in page.inner_text("#fxTip")
+    assert "PayPal 환율" in page.inner_text("#fxTip")
     anchor = tip.bounding_box()
     assert min(anchor["width"],anchor["height"])>=36
     for _ in range(4):
@@ -299,8 +305,9 @@ with sync_playwright() as p:
     click("[data-ck=o30]")
     click("#pay")
     assert "계산기에만 적용" in page.inner_text("#sheet")
-    assert "TWD 청구" in page.inner_text("[data-pp=c]")
+    assert "TWD 사용" in page.inner_text("[data-pp=c]")
     click("[data-pp=p]")
+    assert "USD 사용" in page.text_content("#fxTip .qo.on")
     click("#pok")
     wait("!history.state?.sh")
     click("#cartb")
