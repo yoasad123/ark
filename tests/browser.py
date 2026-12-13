@@ -1,17 +1,32 @@
 from pathlib import Path
+from hashlib import sha256
+import re
+import sys
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
+# 파일이 바뀌면 새 주소로 요청한다. 줄바꿈 차이는 무시한다.
+assets = ('style.css','catalog.js','app.js')
+index = root / 'index.html'
+html = index.read_text('utf8')
+for name in assets:
+    digest = sha256((root/name).read_text('utf8').encode()).hexdigest()[:12]
+    ref = f'{name}?v={digest}'
+    html = re.sub(r'"'+re.escape(name)+r'(?:\?v=[a-f0-9]+)?"', f'"{ref}"', html)
+    assert f'"{ref}"' in html
+if '--stamp' in sys.argv:
+    index.write_text(html,'utf8')
+assert index.read_text('utf8') == html, '정적 파일 버전 갱신 필요. python tests/browser.py --stamp'
 url = "https://ark.test/"
 rates = {"KRW": 1400, "CNY": 7, "HKD": 8, "TWD": 35}
 offline = True
 
 
 def serve(route):
-    address = route.request.url
+    address = route.request.url.split("?",1)[0]
     if address == url:
         route.fulfill(path=root / "index.html", content_type="text/html; charset=utf-8")
-    elif address in {url+file for file in ('style.css','catalog.js','app.js')}:
+    elif address in {url+file for file in assets}:
         route.fulfill(path=root/address.split('/')[-1], content_type="text/css" if address.endswith(".css") else "text/javascript")
     elif address.startswith(url+"i/events/") and address.endswith(".webp"):
         route.fulfill(path=root/"i/events"/address.split("/")[-1], content_type="image/webp")
@@ -342,6 +357,7 @@ with sync_playwright() as p:
     click("[data-past=contents]")
     assert page.locator("#pastRows details").count()==3
     assert "회 판매" not in page.text_content("#pastRows")
+    assert "소금 사막 자금 상자" in page.locator("#pastRows summary").first.inner_text()
     click("#pastRows summary")
     assert all(k in page.inner_text("#pastRows") for k in ["소금 사막 자금 상자","덕로드의 잔돈 가방","태양을 뿌리쳐라","¥45"])
     assert not page.locator("#pastRows [data-ck]").count()

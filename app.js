@@ -1815,11 +1815,11 @@ function pastRows(start=0) {
     const names = new Map();
     for (const x of group) if (!names.has(x.name)) names.set(x.name,x);
     const variants = [...names.values()].map(x=>'<div class="pastItem pair"><div>'+title(x)+'</div><div>'+event(x.day)+'</div></div>');
-    return '<details><summary><div class="pair"><div class="ic">'+pastChips(p)+'</div>'+
-      price(p)+'</div></summary>'+variants.slice(0,4).join('')+
+    return '<details><summary><div class="pair"><strong>'+pn(p.name)+'</strong>'+price(p)+
+      '</div><div class="ic">'+pastChips(p)+'</div></summary>'+variants.slice(0,4).join('')+
       (variants.length>4?'<details class="older"><summary>다른 이름 보기</summary>'+variants.slice(4).join('')+'</details>':'')+'</details>';
   }).join('');
-  return (start?'':'<p class="pastNote">'+(byItems?'같은 가격·구성은 한 줄로 표시':'중국 서버 기준')+
+  return (start?'':'<p class="pastNote">'+(byItems?'가격과 구성이 같으면 최근 상품명으로 표시':'중국 서버 기준')+
     ' · 현재 환율 적용</p>')+cards+(rows.length>limit?'<button class="pastMore">더 보기</button>':'');
 }
 function updatePast() {
