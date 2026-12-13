@@ -44,6 +44,7 @@ with sync_playwright() as p:
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.route("**/*", serve)
     page.set_default_timeout(3500)
+    page.clock.set_fixed_time("2026-12-13T04:00:00Z")
     page.goto(url + "#o")
     click = lambda selector: page.locator(selector).first.click()
     js = page.evaluate
@@ -319,6 +320,27 @@ with sync_playwright() as p:
     assert js("Array.from(document.querySelectorAll('[data-x]'),el=>PKM[el.dataset.x].p).every((v,i,a)=>!i||a[i-1]<=v)")
     js("""chipSales=chipSchedule({recommendList:[{templateParam:{normalGiftParam:{
       giftPackageName:'术师芯片礼包',showStartTs:1,showEndTs:4102329600,price:30}}}]});render()""")
+    assert page.inner_text("[data-j=all]")=="판매 중"
+    click("[data-j=past]")
+    assert page.inner_text(".ph h2")=="판매 기록"
+    assert js("""() => {
+      const {start,end}=decemberSale;
+      const names=t=>saleRecords(SNAP,t).filter(p=>p.day==='2026-12-02');
+      return !names(start-1).length && names(start).length===2 &&
+        names(end-1).every(p=>p.end===end) && names(end).length===2;
+    }""")
+    assert page.locator(".eventTitle .ongoing").count()==1
+    assert "12.16까지" in page.inner_text(".eventTitle")
+    click("#search")
+    page.fill("#find","진행 중")
+    click(".eventTitle")
+    click("[data-c=hkd]")
+    assert page.locator("#pastRows > details[open]").count()==1
+    click("#endFind")
+    assert all(k in page.inner_text("#pastRows") for k in ["별은 잠들고 싶지 않아","캐스터 칩 패키지","달밤의 꿈도시 자금 상자"])
+    page.select_option('[data-pick=type]', '칩')
+    assert page.locator(".pastItem").count()==1
+    page.select_option('[data-pick=type]', '')
     click("[data-j=a]")
     click("#search")
     page.fill("#find","术师芯片礼包")
@@ -361,6 +383,10 @@ with sync_playwright() as p:
     click("#pastRows summary")
     assert all(k in page.inner_text("#pastRows") for k in ["소금 사막 자금 상자","덕로드의 잔돈 가방","태양을 뿌리쳐라","¥45"])
     assert not page.locator("#pastRows [data-ck]").count()
+    click("#search")
+    page.fill("#find","소금 사막")
+    assert "덕로드의 잔돈 가방" in page.inner_text("#pastRows")
+    click("#endFind")
     click("[data-past=events]")
     page.select_option('[data-pick=year]','2024')
     page.select_option('[data-pick=range]','¥45')
@@ -437,7 +463,7 @@ with sync_playwright() as p:
         assert js("document.querySelector('#sheet').scrollWidth<=document.querySelector('#sheet').clientWidth")
         page.keyboard.press("Escape")
         wait("!history.state?.sh && !document.querySelector('main').inert")
-        for tab in ["o", "all", "mo", "n", "r", "v"]:
+        for tab in ["o", "all", "mo", "n", "r", "past", "v"]:
             click(f"[data-j={tab}]")
             assert js("document.documentElement.scrollWidth<=innerWidth")
             assert js("Array.from(document.querySelectorAll('.row .n')).every(el=>el.scrollWidth<=el.clientWidth+2)"), (width, tab)
@@ -446,6 +472,14 @@ with sync_playwright() as p:
         with page.expect_request("**/tesseract.min.js"):
             page.set_input_files("#file", {"name":"test.png", "mimeType":"image/png", "buffer":b""})
         wait("!SCANNING && tess===null")
+    # 갱신 실패 시 지난 판매분과 진행 중인 행사를 함께 복구한다.
+    js('''localStorage.saleArchive=JSON.stringify([...SNAP,
+        [7,'鸭爵的零钱包',45,'activity',Date.UTC(2024,7,8),{至纯源石:13,龙门币:300000},Date.UTC(2024,7,1)]])''')
+    page.reload()
+    wait("st.rate && PKREADY")
+    click("[data-j=past]")
+    assert page.locator(".eventTitle").count()==2
+    assert page.locator(".eventTitle .ongoing").count()==1
     assert not errors, errors
     browser.close()
     print("환율 복구·통화·수수료·장바구니·분류·정렬·화면 크기 검사 통과")

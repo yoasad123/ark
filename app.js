@@ -386,7 +386,8 @@ const ADD = {
 
 // 가격 자료의 상시 칩 8종 중 실제 한정 판매 중인 직군만 사용한다.
 const decemberSale = {start:1796184000000,end:1797364800000};
-let chipSales = ld('chipSales',[{...decemberSale,name:'术师芯片礼包',price:30}]);
+const decemberChip = {...decemberSale,name:'术师芯片礼包',price:30};
+let chipSales = ld('chipSales',[decemberChip]);
 function chipSchedule(data) {
   return (data?.recommendList || []).flatMap(row=>{
     const sale = row.templateParam?.normalGiftParam;
@@ -402,6 +403,7 @@ async function refreshChipSales() {
   chipSales = chipSchedule(data).filter(s=>s.end>Date.now());
   sv('chipSales',chipSales);
   sv('chipChecked',now);
+  pastPacks = saleRecords(saleRows,Date.now());
   render();
 }
 function packs() {
@@ -629,7 +631,7 @@ const a3m = p => ali3(p) ? '<span class="a3"> +3%</span>' : '';
 const md = d => `${d.getMonth()+1}/${d.getDate()}`;
 const TABN = {
   o: '오리지늄',
-  all: '공통',
+  all: '판매 중',
   a: '한정',
   mc: '월정액',
   mo: '월간',
@@ -638,7 +640,7 @@ const TABN = {
   n: '신입',
   r: '복귀',
   u: '내 패키지',
-  past: '과거',
+  past: '판매 기록',
   v: '가치표'
 };
 
@@ -663,7 +665,7 @@ const VGN = {
   '꾸미기': '스킨'
 };
 let VQ = '', tierFilter = 'all';
-let pastPacks = [];
+let saleRows = SNAP, pastPacks = [];
 const tiers = new Map(Object.entries(MATERIALS).flatMap(([tier,names])=>names.map(n=>[n,tier])));
 const tickets = {'高级材料提货券':'3','特级材料提货券':'4','稀有材料提货券':'5'};
 const training = {};
@@ -1019,7 +1021,9 @@ function render() {
       history.replaceState(history.state, '', '#o')
     }
   }
-  $('.ph h2').textContent = tab === 'o' ? '오리지늄' : tab === 'v' ? '아이템 가치표' : tab === 'all' ? '공통 패키지' : tab === 'u' ? TABN.u : TABN[tab] + ' 패키지';
+  $('.ph h2').textContent = ({
+    all:'판매 중인 패키지', v:'아이템 가치표', o:TABN.o, u:TABN.u, past:TABN.past
+  })[tab] || TABN[tab] + ' 패키지';
   $('#pastMode').hidden = tab!=='past';
   $('#pastMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.past===pastView.mode));
   $('#find').placeholder = tab==='past' ? '이벤트·패키지·구성품 검색' : '상품명 또는 구성품 검색';
@@ -1047,7 +1051,7 @@ function render() {
 
   $('#search').hidden = ['o', 'v'].includes(tab) || !r;
   if ($('#search').hidden && filterOpen) toggleSearch(false);
-  else if (filterOpen) filterProducts();
+  else if (filterOpen && tab!=='past') filterProducts();
   renderRates();
   document.querySelectorAll('main .seg button,.jn button').forEach(b => b.setAttribute('aria-pressed', b.classList.contains('on')));
   cartB();
@@ -1717,8 +1721,17 @@ function compositionKey(price, items) {
 }
 function saleRecords(rows, now) {
   const seen = new Set(), result = [];
-  for (const [,raw,price,type,end,items,start] of rows) {
-    if (!(start>0 && start<now && end<now && price>0) || /测试|模板|技巧集综合礼包-\d/.test(raw) ||
+  // 상시 칩 항목은 구성만 사용하고, 실제 판매 기간은 상점 일정에서 가져온다.
+  const scheduled = [];
+  for (const sale of [decemberChip,...chipSales]) {
+    const item = rows.find(d=>d[3]==='chip' && d[1]===sale.name && d[4]>4e12);
+    if (item) scheduled.push([item[0],sale.name,sale.price,'chip',sale.end,item[5],sale.start]);
+  }
+  for (let [,raw,price,type,end,items,start] of [...scheduled,...rows]) {
+    if (raw==='月夜梦城资金箱') ({start,end}=decemberSale);
+    const active = end>now;
+    if (active && (end>=4e12 || !['activity','chip'].includes(type))) continue;
+    if (!(start>0 && start<=now && price>0) || /测试|模板|技巧集综合礼包-\d/.test(raw) ||
         !Object.keys(items).length || type==='outOfPrint') continue;
     const day = saleDay(start);
     if (end<=start && !VERIFIED_SALES[day]?.includes(raw)) continue;
@@ -1736,18 +1749,19 @@ function saleRecords(rows, now) {
     if (items['龙门币']) kinds.push('용문폐');
     if (type==='newbie' || type==='return' || /^(新人|归航)/.test(name)) kinds.push('신입·복귀');
     if (!kinds.length) kinds.push('기타');
-    result.push({name,price,day,items,key,kinds});
+    result.push({name,price,day,items,key,kinds,end});
   }
-  return result.sort((a,b)=>b.day.localeCompare(a.day)||a.price-b.price);
+  return result.sort((a,b)=>(b.end>now)-(a.end>now)||b.day.localeCompare(a.day)||a.price-b.price);
 }
 
 function pastPage() {
-  if (!pastPacks.length) return '<p class="hint">'+(!PKREADY?'기록을 불러오는 중…':'판매 기록을 불러오지 못했습니다. 새로고침해 주세요.')+'</p>';
+  if (!PKREADY || !pastPacks.length) return '<p class="hint">'+(!PKREADY?'기록을 불러오는 중…':'판매 기록을 불러오지 못했습니다. 새로고침해 주세요.')+'</p>';
   const select = (id,label,options) => '<select aria-label="'+label+'" data-pick="'+id+'"><option value="">'+label+'</option>'+
     options.map(x=>'<option'+(pastView[id]===x?' selected':'')+'>'+x+'</option>').join('')+'</select>';
   const years = [...new Set(pastPacks.map(p=>p.day.slice(0,4)))];
   const prices = [...new Set(pastPacks.map(p=>p.price))].sort((a,b)=>a-b).map(x=>'¥'+x);
-  return '<section class="past"><div class="picks">'+select('year','전체 연도',years)+
+  const notice = saleRows===SNAP ? '<p class="hint">이전 판매 기록을 불러오지 못했습니다.</p>' : '';
+  return '<section class="past">'+notice+'<div class="picks">'+select('year','전체 연도',years)+
     select('range','전체 가격',prices)+
     select('type','구성품',['뽑기','육성권','칩','모듈','용문폐','신입·복귀','기타'])+
     '</div><div id="pastRows">'+pastRows()+'</div></section>';
@@ -1770,22 +1784,27 @@ function pastLabel(n) {
 }
 const pastChips = p => chips(p.items,n=>esc(pastLabel(n)));
 
-function eventSummary(day, fallback) {
+function eventSummary(day, fallback, end, status) {
   const names = SALE_EVENTS[day];
   const title = names?.[0] || fallback;
   const original = LOCAL_EVENT_NAMES.has(day) ? '<small lang="zh-CN">'+names[1]+'</small>' : '';
   const art = SHARED_BANNERS[day] || day;
   const banner = names
     ? `<img src="i/events/${art}.webp" loading="lazy" alt="" onerror="this.remove()">` : '';
-  return `<summary class="eventTitle">${banner}<span>${title}${original}</span><time datetime="${day}">${day.replaceAll('-','.')}</time></summary>`;
+  const date = end ? saleDay(end) : day;
+  return `<summary class="eventTitle">${banner}<span>${status}${title}${original}</span><time datetime="${date}">${date.replaceAll('-','.')}${end?'까지':''}</time></summary>`;
 }
 
 function pastRows(start=0) {
   const {mode,year,range,type,limit} = pastView, byItems = mode==='contents';
   const norm = s=>s.replace(/\s/g,'').toLowerCase();
   const query = norm($('#find').value);
+  const now = Date.now();
+  const opened = new Map([...document.querySelectorAll('#pastRows > details[open]')].map(el=>[el.dataset.sale,!!el.querySelector('.older[open]')]));
+  const details = key => '<details data-sale="'+esc(key)+'"'+(opened.has(key)?' open':'')+'>';
   const groups = new Map();
   for (const p of pastPacks) {
+    if (year && !p.day.startsWith(year)) continue;
     if (range && range!=='¥'+p.price) continue;
     if (type && !p.kinds.includes(type)) continue;
     if (byItems && type!=='신입·복귀' && p.kinds.includes('신입·복귀')) continue;
@@ -1793,10 +1812,15 @@ function pastRows(start=0) {
     if (!groups.has(k)) groups.set(k,[]);
     groups.get(k).push(p);
   }
-  const match = p => (!year || p.day.startsWith(year)) && (!query ||
+  const match = p => (!query || (p.end>now && ['진행중','판매중'].includes(query)) ||
     [p.name,pnR(p.name),...(SALE_EVENTS[p.day]||[]),...Object.keys(p.items).flatMap(k=>[k,pastLabel(k),KR[k]])]
       .some(x=>x && norm(x).includes(query)));
-  const rows = [...groups.values()].map(group=>group.filter(match)).filter(group=>group.length);
+  const rows = [...groups.values()].map(group=>{
+    if (!query) return group;
+    // 구성 비교는 검색에 걸린 묶음 전체를 유지한다.
+    if (byItems) return group.some(match) ? group : [];
+    return group.filter(match);
+  }).filter(group=>group.length);
   if (byItems) rows.sort(([a],[b])=>a.price-b.price || value(b.items,'g')-value(a.items,'g'));
   if (!rows.length) return '<p class="hint">일치하는 패키지가 없습니다.</p>';
   const event = day => SALE_EVENTS[day]?.find(Boolean) || '';
@@ -1806,18 +1830,22 @@ function pastRows(start=0) {
       (pulls ? fP(pulls)+'뽑 · 1뽑 '+fmt(won/pulls)+'원' : '뽑기 재화 없음')+'</small></div>';
   };
   const title = p => '<strong>'+pn(p.name)+'</strong>'+(pnR(p.name)===p.name?'':'<small lang="zh-CN">'+esc(p.name)+'</small>');
+  const badge = '<b class="ongoing">진행 중</b>';
   const cards = rows.slice(start,limit).map(group=>{
     const p=group[0];
     if (!byItems) {
       const items = group.map(x=>'<div class="pastItem"><div class="pair"><div>'+title(x)+'</div>'+price(x)+'</div><div class="ic">'+pastChips(x)+'</div></div>').join('');
-      return '<details>'+eventSummary(p.day,pn(p.name))+items+'</details>';
+      const end = Math.max(...group.map(x=>x.end));
+      return details(p.day)+eventSummary(p.day,pn(p.name),end>now?end:0,end>now?badge:'')+items+'</details>';
     }
     const names = new Map();
     for (const x of group) if (!names.has(x.name)) names.set(x.name,x);
-    const variants = [...names.values()].map(x=>'<div class="pastItem pair"><div>'+title(x)+'</div><div>'+event(x.day)+'</div></div>');
-    return '<details><summary><div class="pair"><strong>'+pn(p.name)+'</strong>'+price(p)+
+    const aliases = [...names.values()];
+    if (query) aliases.sort((a,b)=>Number(match(b))-Number(match(a)));
+    const variants = aliases.map(x=>'<div class="pastItem pair"><div>'+title(x)+'</div><div>'+event(x.day)+'</div></div>');
+    return details(p.key)+'<summary><div class="pair"><strong>'+(group.some(x=>x.end>now)?badge:'')+pn(p.name)+'</strong>'+price(p)+
       '</div><div class="ic">'+pastChips(p)+'</div></summary>'+variants.slice(0,4).join('')+
-      (variants.length>4?'<details class="older"><summary>다른 이름 보기</summary>'+variants.slice(4).join('')+'</details>':'')+'</details>';
+      (variants.length>4?'<details class="older"'+(opened.get(p.key)?' open':'')+'><summary>다른 이름 보기</summary>'+variants.slice(4).join('')+'</details>':'')+'</details>';
   }).join('');
   return (start?'':'<p class="pastNote">'+(byItems?'가격과 구성이 같으면 최근 상품명으로 표시':'중국 서버 기준')+
     ' · 현재 환율 적용</p>')+cards+(rows.length>limit?'<button class="pastMore">더 보기</button>':'');
@@ -1837,7 +1865,8 @@ function limitedNote(x) {
   const notes=[];
   if (x.name==='月夜梦城资金箱') notes.push('패키지명은 임시 번역입니다.');
   const key=compositionKey(x.p,x.items);
-  const prior=pastPacks.find(p=>p.key===key && !p.kinds.includes('신입·복귀'));
+  const now=Date.now();
+  const prior=pastPacks.find(p=>p.end<=now && p.key===key && !p.kinds.includes('신입·복귀'));
   if (prior) {
     const ref = prior.name===x.name ? prior.day.slice(0,7).replace('-','년 ')+'월 판매분' : pn(prior.name);
     notes.push(ref+' · 가격·구성 동일');
@@ -2405,18 +2434,21 @@ async function fetchPacks() {
       });
       return [p.id, p.officialName, Math.round(p.price), p.saleType, p.end, it, p.start]
     });
-    pastPacks = saleRecords(A,n);
     const L = A.filter(p => n <= p[4]);
     if (L.length) {
+      saleRows = A;
+      sv('saleArchive', A);
       BASEP = L;
       sv('yt', L);
       sv('ytt', n);
       PKSRC = ''
     } else throw 0
   } catch {
+    saleRows = ld('saleArchive',SNAP);
     const t = ld('ytt', 0);
     PKSRC = t ? `(패키지 갱신 실패 · ${md(new Date(t))} 저장본 사용 중)` : '(패키지 갱신 실패 · 내장 데이터 사용 중)'
   }
+  pastPacks = saleRecords(saleRows,Date.now());
   PKREADY = true;
   render()
 }
