@@ -13,6 +13,8 @@ def serve(route):
         route.fulfill(path=root / "index.html", content_type="text/html; charset=utf-8")
     elif address in {url+file for file in ('style.css','catalog.js','app.js')}:
         route.fulfill(path=root/address.split('/')[-1], content_type="text/css" if address.endswith(".css") else "text/javascript")
+    elif address.startswith(url+"i/events/") and address.endswith(".webp"):
+        route.fulfill(path=root/"i/events"/address.split("/")[-1], content_type="image/webp")
     elif not offline and "open.er-api.com" in address:
         route.fulfill(json={"rates": rates}, headers={"Access-Control-Allow-Origin": "*"})
     else:
@@ -323,7 +325,20 @@ with sync_playwright() as p:
       render()
     }''')
     assert not page.locator(".festival").count()
+    assert js('''() => {
+      const x={name:'月夜梦城资金箱',g:'a',p:45,items:{龙门币:300000,至纯源石:13}};
+      return limitedNote(x).includes('패키지명은 임시 번역입니다.') &&
+        limitedNote(x).includes('가격·구성 동일') &&
+        !limitedNote({...x,p:46}).includes('동일') &&
+        !limitedNote({...x,items:{龙门币:299999,至纯源石:13}}).includes('동일') &&
+        !limitedNote({...x,items:{至纯源石:13}}).includes('동일');
+    }''')
+    assert js("SALE_EVENTS['2026-06-26'][0].includes('적묵 작전') && SALE_EVENTS['2026-07-03'][0].includes('우정은 마법')")
+    assert js("pastLabel('头像')==='프로필 아이콘' && chips({头像:4}).includes('itemSymbol')")
+
     click("[data-j=past]")
+    assert page.locator(".eventTitle img").count()==2
+    assert '기타 패키지' not in page.inner_text('#pastRows')
     click("[data-past=contents]")
     assert page.locator("#pastRows details").count()==3
     assert "회 판매" not in page.text_content("#pastRows")

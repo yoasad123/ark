@@ -198,5 +198,13 @@
 ## 2026-12-13 과거 패키지
 
 - [一图流](https://ark.yituliu.cn/material/pack)의 연도·가격·유형 분류를 참고했다. 이벤트별 표에는 중국 서버 판매 시작일을 쓰며, 구성별 표에서는 같은 가격과 구성품·수량을 한 줄로 묶는다. 신입·복귀 구성은 해당 필터에서만 비교한다. 금액은 현재 환율과 수수료로 다시 계산하며 1뽑 가격에서 커널과 재료는 제외한다.
-- [중국 활동 데이터](https://github.com/Kengxxiao/ArknightsGameData/blob/master/zh_CN/gamedata/excel/activity_table.json)와 [한국 활동 데이터](https://github.com/ArknightsAssets/ArknightsGamedata/blob/master/kr/gamedata/excel/activity_table.json)의 활동 ID를 대조했다. 예를 들어 중국 서버 2024년 8월 1일 행사는 act35side, 태양을 뿌리쳐라다. 같은 날 시작한 행사명은 시기 식별용이며 모든 상품이 그 행사 전용이라는 의미는 아니다. 한국 명칭이 없으면 원문을 사용한다.
+- [중국 활동 데이터](https://github.com/Kengxxiao/ArknightsGameData/blob/master/zh_CN/gamedata/excel/activity_table.json)와 [한국 활동 데이터](https://github.com/ArknightsAssets/ArknightsGamedata/blob/master/kr/gamedata/excel/activity_table.json)의 활동 ID를 대조했다. 예를 들어 중국 서버 2024년 8월 1일 행사는 act35side, 태양을 뿌리쳐라다. 같은 날 시작한 행사명은 시기 식별용이며 모든 상품이 그 행사 전용이라는 의미는 아니다. 한국 명칭을 확인하지 못한 경우 커뮤니티 표기나 임시 번역을 사용하고 검색어에 원문을 보존한다.
 - [한국 상점 자료](https://github.com/ArknightsAssets/ArknightsGamedata/blob/master/kr/gamedata/excel/shop_client_table.json)로 과거 패키지명을 보완했다. 테스트용·구성 누락 자료를 제외하고, 종료일이 잘못된 자료는 중국 상점에서 시작일과 이름, 가격이 확인된 항목만 복구했다. 기록은 원본 공개 자료의 수록 범위에 한정된다.
+
+
+## 2026-12-13 행사명과 동일 구성 확인
+
+- [중국 행사 연표](https://prts.wiki/w/活动一览)와 공식 공지에서 협업·위기 협약·시즌 판매 기록을 추가 대조했다. [중국 국가도서관](https://ak.hypergryph.com/news/1454), [마이 리틀 포니](https://ak.hypergryph.com/news/7363), [위기 협약 #5](https://ak.hypergryph.com/news/2816.html) 등의 판매일을 확인했다.
+- [우정은 마법](https://m.inven.co.kr/board/party/6553/705), [적묵 작전](https://www.inven.co.kr/board/party/6553/695), [시간이여, 앞으로!](https://d4y-br34k.tistory.com/365), [물 위를 걷는 달](https://www.youtube.com/watch?v=4CLE6T4PxMs)을 참고했다. 한국 서버 정식 명칭이 확인되지 않은 항목에는 임시 번역도 있다. 같은 날 별개 행사가 겹친 경우 대표 명칭을 사용한다.
+- i/events의 축소 이미지는 [PRTS 행사 연표](https://prts.wiki/w/活动一览)에 수록된 명일방주 공지 이미지와 [춘절](https://prts.wiki/w/洪炉示岁), [여명의 전주곡](https://prts.wiki/w/明日方舟：黎明前奏), [음악회 패키지](https://ak.hypergryph.com/news/7397.html), [프로필 아이콘](https://prts.wiki/w/个人头像一览), [만우절 패키지](https://prts.wiki/w/愚人节活动/2026)에서 가져왔다. 동일 행사의 추가 판매는 대표 이미지를 공유한다. 개별 소품은 [게임 리소스](https://github.com/yuanyan3060/ArknightsGameResource) 또는 종류별 기호를 사용한다. 게임 이미지 권리는 각 권리자에게 있다.
+- 한정 패키지 상세의 비교는 판매가와 모든 구성품 이름·수량이 일치할 때만 표시한다. [이번 행사](https://ak.hypergryph.com/news/4913), [2026년 감사 축제](https://ak.hypergryph.com/news/0787.html), [2024년 감사 축제](https://ak.hypergryph.com/news/7306)에서 해당 구성품을 대조했다. 현재 판매가와 과거 가격은 一图流 기록을 사용한다.
