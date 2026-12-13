@@ -1449,6 +1449,25 @@ h1 small {
   padding: 12px
 }
 
+.basis {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap
+}
+
+.inlineAction {
+  color: var(--a);
+  font-weight: 600;
+  min-height: 36px
+}
+
+#searchSales {
+  display: block;
+  margin: 4px auto 0
+}
+
 #empty {
   padding: 32px 0;
   text-align: center;

@@ -64,7 +64,58 @@ with sync_playwright() as p:
             target.wait_for_timeout(40)
 
     wait("document.querySelector('#crl').textContent.includes('실패')")
+    # 처음 접속한 브라우저에서 모든 외부 연결이 실패해도 위안 가격으로 비교할 수 있다.
+    assert js("!st.rate") and page.locator(".og tbody tr").count()==6
+    assert "¥648" in page.inner_text(".og") and "55.5" in page.inner_text(".og")
+    assert page.is_visible("#rateRetry")
+    for tab in ("mo", "n", "r", "past", "v", "a"):
+        click(f"[data-j={tab}]")
+        if tab=="mo":
+            assert "월정액" in page.locator(".row[data-x]").first.inner_text()
+        if tab=="past":
+            click("#pastRows summary")
+            assert "¥" in page.inner_text("#pastRows")
+        if tab=="v":
+            click("[data-vg=꾸미기]")
+            assert "Live 2D" in page.inner_text("#vl")
+            click("[data-vg=all]")
+        assert not re.search(r"NaN|undefined|Infinity|0원",page.inner_text("#list")), tab
+    click("#search")
+    page.fill("#find","월카")
+    click("#searchSales")
+    assert page.url.endswith("#all") and page.input_value("#find")=="월카"
+    assert "월정액" in page.inner_text("#list") and "11.8" in page.inner_text("#list")
+    assert "합성옥" in page.inner_text("#list") and "¥30" in page.inner_text("#list")
+    page.keyboard.press("Escape")
+    assert page.is_hidden("#findBox") and js("document.activeElement.id==='search'")
+    click("[data-j=mo]")
+    click("#search")
+    page.fill("#find","月卡")
+    click(".row[data-x]:visible .expand")
+    click(".row[data-x]:visible [data-ck]")
+    assert "¥30" in page.inner_text("#cartb")
+    click("#cartb")
+    assert "11.8뽑" in page.inner_text(".ctt") and "NaN" not in page.inner_text("#sheet")
+    click("#cok")
+    wait("!history.state?.sh")
     offline = False
+    click("#rateRetry")
+    wait("st.rate && PKREADY")
+    assert page.input_value("#find")=="月卡" and "5,560원" in page.inner_text("#cartb")
+    assert page.locator(".row.open:visible").count()==1
+    click(".row.open .expand")
+    click("[data-rm]")
+    click("#endFind")
+    assert js("document.activeElement.id==='search'")
+    click("[data-m=a]")
+    assert "환산" in page.inner_text("#list") and "예상가" in page.inner_text("#list")
+    click("#basis")
+    assert "환산액" in page.inner_text(".help details[open]")
+    assert "undefined" not in page.text_content(".help") and "카드 수수료" in page.inner_text(".help")
+    click("#pok")
+    wait("!history.state?.sh")
+    click("[data-m=g]")
+    click("[data-j=o]")
     click("#hlp")
     page.get_by_text("1뽑과 1트럭",exact=True).click()
     assert "합성옥 600" in page.inner_text(".help")
@@ -161,7 +212,7 @@ with sync_playwright() as p:
     click("[data-j=all]")
     click("#search")
     for term, count in [("월정액",1), ("월카",1), ("먼슬리 카드",1), ("월헤헌",1), ("월간 헤드헌팅",1),
-                        ("10뽑",1), ("¥168",1), ("168위안",1), ("월간",6), ("별은",2), ("星星",2)]:
+                        ("10뽑",1), ("10연차",1), ("¥168",1), ("168위안",1), ("월간",6), ("별은",2), ("星星",2)]:
         page.fill("#find",term)
         assert page.locator(".row[data-x]:visible").count()==count, term
     page.fill("#find","每月寻访")
