@@ -1372,6 +1372,21 @@ h1 small {
   text-decoration: none;
   font-size: 12px;
 }
+#eventBanner {margin-top:16px}
+#eventBanner > * {
+  display:flex;align-items:center;gap:clamp(9px,3vw,16px);
+  padding:9px;border-radius:14px;background:var(--l);color:var(--t);text-decoration:none
+}
+#eventBanner img {width:40%;max-width:210px;aspect-ratio:480/154;border-radius:8px}
+#eventBanner strong {display:block;font-size:15px;letter-spacing:-.03em;word-break:keep-all}
+#eventBanner small {display:block;color:var(--s);font-size:12px;margin-top:4px;word-break:keep-all}
+#eventBanner a::after {content:'';flex:none;width:7px;height:7px;border:solid var(--s);border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin:0 6px 0 auto}
+#eventBanner a:hover {background:var(--ab)}
+@media(max-width:420px) {
+  #eventBanner strong {font-size:14px}
+  #eventBanner small {font-size:11px}
+}
+
 /* 상품 비교 */
 .jn { gap: 6px; flex-wrap: wrap }
 .jn button {

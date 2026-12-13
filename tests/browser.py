@@ -480,6 +480,27 @@ with sync_playwright() as p:
     click("[data-j=past]")
     assert page.locator(".eventTitle").count()==2
     assert page.locator(".eventTitle .ongoing").count()==1
+    # 열린 페이지에서 행사 종료 시각을 넘긴다. 로컬 시간대에 관계없이 한국 시각 표기.
+    offline = False
+    timer = browser.new_page(viewport={"width":320,"height":720},timezone_id='America/New_York')
+    timer.route("**/*", serve)
+    timer.on("pageerror", lambda e: errors.append(str(e)))
+    timer.clock.install(time='2026-12-15T19:59:40Z')
+    timer.clock.pause_at('2026-12-15T19:59:55Z')
+    timer.goto(url+"#o",wait_until="networkidle")
+    assert timer.evaluate("PKREADY && !!st.rate")
+    banner = timer.locator('#eventBanner')
+    assert '12/16 05:00' in banner.inner_text()
+    assert timer.evaluate("document.querySelector('#eventBanner img').naturalWidth>0 && document.body.scrollWidth<=320")
+    timer.locator('#eventBanner a').evaluate('el=>el.click()')
+    timer.wait_for_url('**/#a')
+    assert banner.is_visible()
+    timer.clock.fast_forward(5000)
+    assert banner.is_hidden() and not timer.locator('[data-j=a]').count()
+    assert timer.evaluate("st.tab==='all' && location.hash==='#all'")
+    timer.locator('[data-j=past]').evaluate('el=>el.click()')
+    assert timer.locator(".eventTitle").count()==1 and not timer.locator(".ongoing").count()
+    timer.close()
     assert not errors, errors
     browser.close()
     print("환율 복구·통화·수수료·장바구니·분류·정렬·화면 크기 검사 통과")

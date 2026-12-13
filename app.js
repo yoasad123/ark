@@ -998,6 +998,48 @@ function productSections(mode) {
   return sections;
 }
 
+let eventTimer, nextEventChange = Infinity;
+function scheduleEventChange() {
+  const now = Date.now();
+  clearTimeout(eventTimer);
+  const times = [...EVENT_WINDOWS,decemberSale,...chipSales].flatMap(s=>[s.start,s.end]);
+  nextEventChange = Math.min(...times.filter(t=>t>now));
+  if (Number.isFinite(nextEventChange)) {
+    eventTimer = setTimeout(checkEventTime, Math.min(nextEventChange-now, 2147483647));
+  }
+}
+function checkEventTime() {
+  if (Date.now()>=nextEventChange) {
+    pastPacks = saleRecords(saleRows,Date.now());
+    render();
+  } else scheduleEventChange();
+}
+addEventListener('pageshow',checkEventTime);
+document.addEventListener('visibilitychange',()=>{
+  if (!document.hidden) checkEventTime();
+});
+
+function renderEvent(tab, limited) {
+  scheduleEventChange();
+  const box = $('#eventBanner');
+  const now = Date.now();
+  const event = EVENT_WINDOWS.find(e=>e.start<=now && now<e.end);
+  box.hidden = !event || !['o','all','a'].includes(tab);
+  if (box.hidden) {
+    box.replaceChildren();
+    return;
+  }
+  const {day,end} = event;
+  const name = SALE_EVENTS[day][0];
+  const date = new Date(end+9*3600000);
+  const until = (date.getUTCMonth()+1)+'/'+date.getUTCDate()+' '+date.toISOString().slice(11,16);
+  const body = `<img src="i/events/${SHARED_BANNERS[day]||day}.webp" alt="" onerror="this.remove()">
+    <span><strong>${name}</strong><small>${until}까지 (한국 시간)</small></span>`;
+  box.innerHTML = limited && tab!=='a'
+    ? `<a href="#a" aria-label="${name} 한정 패키지 보기, 한국 시간 ${until} 종료">${body}</a>`
+    : `<div>${body}</div>`;
+}
+
 function render() {
   const r = st.rate;
   $('#crl').textContent = r ? '' : rateFailed ? '연결 실패' : '불러오는 중…';
@@ -1015,12 +1057,13 @@ function render() {
   let h = r ? '' : `<div class="bx">${rateFailed?'환율을 불러올 수 없습니다. 연결 상태를 확인한 뒤 새로고침해 주세요.':'환율 조회 중…'}</div>`;
   let tab = st.tab === 'mc' ? 'mo' : st.tab;
   if (!Object.hasOwn(SEC, tab)) {
-    tab = 'o';
+    tab = tab==='a' && SEC.all ? 'all' : 'o';
     if (PKREADY) {
-      st.tab = 'o';
-      history.replaceState(history.state, '', '#o')
+      st.tab = tab;
+      history.replaceState(history.state, '', '#'+tab)
     }
   }
+  renderEvent(tab, SEC.a);
   $('.ph h2').textContent = ({
     all:'판매 중인 패키지', v:'아이템 가치표', o:TABN.o, u:TABN.u, past:TABN.past
   })[tab] || TABN[tab] + ' 패키지';
