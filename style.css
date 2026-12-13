@@ -1363,7 +1363,10 @@ h1 small {
   font-size: clamp(14px, 4.1vw, 17px);
   font-weight: 700;
 }
-#feeNote { font-size: 12px; color: var(--s) }
+#feeNote { flex: 1 1 126px; color: var(--s); font-size: 12px; line-height: 1.5; word-break: keep-all }
+#feeNote:empty { display: none }
+#feeNote span { display: inline-block }
+#feeNote b { color: var(--t); font-weight: 650 }
 .rateOptions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px }
 #pay {
   gap: 6px;
@@ -1447,14 +1450,6 @@ h1 small {
   font: inherit;
   border-radius: 10px;
   padding: 12px
-}
-
-.basis {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap
 }
 
 .inlineAction {

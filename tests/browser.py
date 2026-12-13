@@ -109,8 +109,15 @@ with sync_playwright() as p:
     assert js("document.activeElement.id==='search'")
     click("[data-m=a]")
     assert "환산" in page.inner_text("#list") and "예상가" in page.inner_text("#list")
-    click("#basis")
-    assert "환산액" in page.inner_text(".help details[open]")
+    assert not page.locator("#basis").count() and "계산 기준" not in page.inner_text("#list")
+    click("#hlp")
+    assert "저장 및 외부 연결" not in page.text_content(".help")
+    page.get_by_text("페이팔 통화 선택",exact=True).click()
+    help_text = page.inner_text(".help")
+    assert "기본 통화는 USD입니다" in help_text
+    assert "결제 전 통화 옵션에서 TWD 사용 또는 HKD 사용으로 변경하세요" in help_text
+    page.get_by_text("패키지 효율",exact=True).click()
+    assert "환산액" in page.inner_text(".help")
     assert "undefined" not in page.text_content(".help") and "카드 수수료" in page.inner_text(".help")
     click("#pok")
     wait("!history.state?.sh")
@@ -130,9 +137,21 @@ with sync_playwright() as p:
     assert "184.44원" in page.inner_text("#cur .on")
     assert "5,560원" in page.inner_text(".og")
     assert js("paypalDifference(30)===56")
+    for code in ("TWD", "HKD"):
+        click(f"[data-c={code.lower()}]")
+        note = page.text_content("#feeNote")
+        assert "기본값은 USD입니다" in note and f"결제 전 {code}로 변경하세요" in note
+        click("#pay")
+        fee_text = page.inner_text("#sheet")
+        assert "기본 통화는 USD입니다" in fee_text
+        assert f"결제 전 통화 옵션에서 {code} 사용으로 변경하세요" in fee_text
+        click("#pok")
+        wait("!history.state?.sh")
+    click("[data-c=usd]")
+    assert not page.text_content("#feeNote")
     click("[data-c=cny]")
     assert "200.00원" in page.inner_text("#cur .on")
-    assert "3% 추가" in page.inner_text("#feeNote")
+    assert "3% 추가" in page.inner_text("#feeNote") and "USD" not in page.inner_text("#feeNote")
     assert js("Math.round(cost(201))===41406 && Math.round(baseWon(201,'cny'))===40200")
     click("[data-c=twd]")
     click("#pay")

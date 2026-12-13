@@ -892,11 +892,11 @@ function renderRates() {
       <strong>${rate ? fmtR(rate)+'원' : '—'}</strong></button>`;
   }).join('');
   $('#pay').innerHTML = payLine();
-  const extra = current === 'cny'
-    ? (isU() ? '알리페이 3% 면제 적용' : '알리페이 ¥200 초과 시 3% 추가')
-    : current === 'usd' ? '' : st.pay.p.pp === 'p' ? '페이팔 환전 · USD 청구 (+1%)'
-    : `페이팔에서 ${current.toUpperCase()} 사용 확인`;
-  $('#feeNote').textContent = extra;
+  const note = $('#feeNote');
+  if (current === 'cny') note.textContent = isU() ? '알리페이 3% 면제 적용' : '알리페이 ¥200 초과 시 3% 추가';
+  else if (current === 'usd') note.textContent = '';
+  else if (st.pay.p.pp === 'p') note.textContent = '페이팔 환전 · USD 청구 (+1%)';
+  else note.innerHTML = `<span>페이팔 기본값은 USD입니다.</span> <span>결제 전 <b>${FX[current][2]}로 변경</b>하세요.</span>`;
 }
 
 function paypalDifference(price, settings = st.pay.p) {
@@ -1154,7 +1154,7 @@ function render() {
         e: m === 'a' ? 0 : 1
       },
       sb = (k, t) => `<button data-so="${k}" class="${so===k?'on':''}">${t}${so===k?`<span class="ar">${UP[k]^st.sd?'↑':'↓'}</span>`:''}</button>`;
-    if (r) h += `<div class="bx basis"><span>${m==='a'?'효율 · 예상가 대비 환산 가치':`1트럭 기준 · 1뽑 <span class="hi">${fmt(UT())}원</span>`}</span><button type="button" class="inlineAction" id="basis">계산 기준</button></div>`;
+    if (r) h += `<div class="bx">${m==='a'?'효율 · 예상가 대비 환산 가치':`1트럭 기준 · 1뽑 <span class="hi">${fmt(UT())}원</span>`}</div>`;
     h += `<div class="row thg"><div class="n">상품</div><div class="v"><i>${sb('p','예상가')}</i><i class="p">${sb('n','뽑')}</i><i>${sb('e',m==='a'?'효율':'1뽑')}</i><i class="ad" aria-label="수량"></i></div></div>` + SEC[tab].map(x=>packageRow(x,m)).join('') + `<div id="empty" role="status" hidden>이 탭에 검색 결과가 없습니다.${tab==='all'?'':'<button class="inlineAction" id="searchSales">판매 중에서 검색</button>'}</div>`;
   }
   $('#jn').innerHTML = Object.entries(SEC).map(([g]) => `<button data-j="${g}" class="${g===tab?'on':''}">${TABN[g]}</button>`).join('');
@@ -1175,10 +1175,14 @@ function render() {
   if (!$('#sbg').hidden && $('#sheet .cartTitle')) $('#sheet').innerHTML = cartHTML();
 }
 
-function openHelp(showBasis=false) {
-  const sections = new Map([
+function paypalNotice(...currencies) {
+  return `페이팔 결제창의 기본 통화는 <b>USD</b>입니다.<br>결제 전 <b>통화 옵션</b>에서 ${currencies.map(c=>`<b>${c} 사용</b>`).join(' 또는 ')}으로 변경하세요.`;
+}
+
+function openHelp() {
+  const sections = [
     ['1위안당 원화', '1트럭(¥648)의 원화 가격을 648로 나눈 값입니다. <b>상단 환율은 수수료 제외</b>, 상품 가격과 장바구니는 수수료 포함입니다.'],
-    ['페이팔 통화 선택', 'USD가 기본이면 결제 전 <b>TWD 사용</b> 또는 <b>HKD 사용</b>을 확인하세요. 변경이 안 되면 표시된 통화로 계산하세요.<br>• TWD·HKD 청구 — 카드사 환전 또는 외화 잔액 사용<br>• 페이팔이 USD로 환전 — 1% 추가<br>• 처음부터 USD로 결제 — 환전 수수료 없음'],
+    ['페이팔 통화 선택', paypalNotice('TWD','HKD') + '<br>• TWD·HKD 청구 — 카드사 환전 또는 외화 잔액 사용<br>• 페이팔이 USD로 환전 — 1% 추가<br>• 처음부터 USD로 결제 — 환전 수수료 없음<br>통화 옵션이 없는 카드는 결제창에 표시된 통화로 계산하세요.'],
     ['상점에서 찾기', '상품명 아래는 중섭 원문입니다. <b>월정액(月卡)</b>은 먼슬리 카드, <b>월헤헌(每月寻访组合包)</b>은 월간 헤드헌팅 패키지입니다. 한섭 출시 전 이름은 임시 번역입니다.'],
     ['통화별 가격', '위안 가격에 TWD는 4.61(올림), HKD는 1.15, USD는 0.15를 곱합니다. 알리페이는 건당 ¥200 초과 시 3%를 더합니다. 면제 대상은 수수료 설정에서 변경하세요.'],
     ['카드 수수료', '트래블은 수수료 0% 기준입니다. 신용·체크는 브랜드와 카드사 수수료에 환율 차이 약 1%를 더합니다. 실제 내역은 <b>청구액으로 계산</b>에서 비교하세요.'],
@@ -1186,12 +1190,10 @@ function openHelp(showBasis=false) {
     ['패키지 효율', '<b>예상가</b>는 선택한 통화와 수수료를 적용한 결제 예상액입니다.<br><b>뽑기만</b>은 1트럭 대비 효율입니다. +20%면 같은 금액으로 20% 더 뽑습니다.<br><b>재료 포함</b>은 뽑기와 재료를 1트럭 기준으로 환산합니다. 환산액이 예상가의 1.2배면 효율은 +20%입니다.'],
     ['장바구니와 한도', '상품마다 따로 결제한 금액을 더합니다. 월간 한도는 이번 달 미구매 기준입니다.<br>월정액은 남은 기간을 합쳐 90일까지, 신입 팩의 30일은 별도입니다. 신입·복귀 상품은 전용 탭에서 확인하세요.'],
     ['스크린샷 추가', '구성품과 수량이 보이게 캡처한 뒤 붙여넣거나 <b>스크린샷 추가</b>를 누르세요. 인식 결과를 수정해 <b>내 패키지</b>에 저장할 수 있습니다.<br>자동 인식을 켜면 현재 탭에서 2초마다 클립보드 이미지를 확인합니다. 새로고침하면 꺼집니다.'],
-    ['저장 및 외부 연결', '설정·장바구니·내 패키지는 브라우저에 저장합니다. 스크린샷은 기기에서 인식합니다. 자체 방문자 분석과 추적 쿠키는 없습니다.<br>GitHub Pages는 보안 목적으로 IP를 기록합니다. 환율·상품 조회 시 외부 제공자에게 접속 IP가 보입니다. 과거 환율은 결제일로 조회합니다. 금액과 스크린샷은 전송하지 않습니다.']
-  ]);
+  ];
   const sheet = $('#sheet');
-  const titles = showBasis ? ['패키지 효율','1위안당 원화','통화별 가격','카드 수수료','페이팔 통화 선택'] : [...sections.keys()];
-  sheet.innerHTML = `<div class="nm">${showBasis?'계산 기준':'사용법'}<button class="shx" aria-label="닫기">×</button></div>
-    <div class="help">${titles.map((title,i)=>`<details ${i===0?'open':''}><summary>${title}</summary><p>${sections.get(title)}</p></details>`).join('')}</div>
+  sheet.innerHTML = `<div class="nm">사용법<button class="shx" aria-label="닫기">×</button></div>
+    <div class="help">${sections.map(([title,body],i)=>`<details ${i===0?'open':''}><summary>${title}</summary><p>${body}</p></details>`).join('')}</div>
     <div class="sb"><button class="p" id="pok">닫기</button></div>`;
   sheet.onchange = null;
   sheet.onclick = e => {
@@ -2169,12 +2171,12 @@ function paypalOptions(P, sg) {
   const price = 648, n = amt(price);
   const usd = st.rate ? (n * st.rate.USD / st.rate[c] * PPF).toFixed(2) : '—';
   const diff = st.rate ? '약 ' + fmt(paypalDifference(price,P)) + '원 추가' : '—';
-  return `<div class="lb">페이팔 청구 통화<button class="qm" type="button" aria-label="통화 옵션 설명" aria-expanded="false" aria-describedby="fxTip">?</button>
+  return `<div class="lb">페이팔 청구 통화 · 계산기에만 적용<button class="qm" type="button" aria-label="통화 옵션 설명" aria-expanded="false" aria-describedby="fxTip">?</button>
     <div class="qp" id="fxTip" role="tooltip" hidden><b>통화별 예상액 · ¥648 기준</b>
     <div class="qo on"><i></i><span>${c} 사용 · ${symbol}${n.toLocaleString()}</span><small>환전 전</small></div>
     <div class="qo"><i></i><span>USD 사용 · US$${usd}</span><small class="r">${diff}</small></div></div></div>
     ${sg('pp',[['c',c+' 청구'],['p','USD 청구 · +1%']],P.pp)}
-    <div class="ds">계산기에만 적용됩니다. 페이팔에서 USD가 기본이면 결제 전 <b>${c} 사용</b>을 확인하세요. 변경할 수 없다면 표시된 통화로 계산하세요.</div>`;
+    <div class="ds">${paypalNotice(c)}</div>`;
 }
 
 // 시트 높이와 스크롤 영역에 영향을 주지 않는 설명 레이어
@@ -2404,7 +2406,7 @@ function syncHash() {
 }
 addEventListener('hashchange', syncHash);
 addEventListener('popstate', syncHash);
-$('#hlp').onclick = () => openHelp();
+$('#hlp').onclick = openHelp;
 $('#jn').onclick = e => {
   const b = e.target.closest('[data-j]');
   if (!b) return;
@@ -2477,7 +2479,6 @@ $('#pastMode').onclick = e=>{
   updatePast();
 };
 $('#list').onclick = e => {
-  if (e.target.id==='basis') return openHelp(true);
   if (e.target.id==='searchSales') {
     goTab('all',1,true);
     $('#find').focus({preventScroll:true});
