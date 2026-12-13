@@ -1,0 +1,25 @@
+# 공개 파일만 허용한다. 캡처·개인 자료·내보내기 파일은 기본 제외.
+*
+!/.gitignore
+!/.gitattributes
+!/.nojekyll
+!/index.html
+!/style.css
+!/app.js
+!/catalog.js
+!/RESEARCH.md
+!/tests/
+!/tests/browser.py
+!/i/
+!/i/*.webp
+!/i/events/
+!/i/events/*.webp
+!/vendor/
+!/vendor/*.js
+!/vendor/*.woff2
+!/vendor/*.traineddata.gz
+!/vendor/*.txt
+!/vendor/NOTICE.md
+!/.github/
+!/.github/workflows/
+!/.github/workflows/pages.yml
