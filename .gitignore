@@ -18,7 +18,7 @@
 !/vendor/*.js
 !/vendor/*.woff2
 !/vendor/*.traineddata.gz
-!/vendor/*.txt
+!/vendor/*LICENSE*.txt
 !/vendor/NOTICE.md
 !/.github/
 !/.github/workflows/

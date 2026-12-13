@@ -105,6 +105,9 @@ const TIERS = [
 ];
 let BASEP = ld('yt', SNAP);
 LS.removeItem('ytp');
+document.addEventListener('error', e=>{
+  if (e.target instanceof HTMLImageElement) e.target.remove();
+},true);
 const NOICO = new Set(['act24side_melding_1', 'act24side_melding_2', 'act24side_melding_3', 'act24side_melding_4']);
 const ICON = n => ICO[n] && !NOICO.has(ICO[n]) ? `i/${ICO[n]}.webp` : '';
 const cnt = c => c >= 10000 && c % 1000 === 0 ? (c / 10000).toLocaleString('ko-KR') + '만' : c.toLocaleString('ko-KR');
@@ -128,7 +131,7 @@ function itemSymbol(n) {
 function chips(items,label=kn) {
   return Object.entries(items).map(([n,c])=>{
     const src=ICON(n);
-    const icon=src ? `<img src="${src}" loading="lazy" width="18" height="18" alt="" onerror="this.remove()">` : itemSymbol(n);
+    const icon=src ? `<img src="${src}" loading="lazy" width="18" height="18" alt="">` : itemSymbol(n);
     return `<i title="${esc(n)}">${icon}${label(n)} <b>${cnt(c)}</b></i>`;
   }).join('');
 }
@@ -421,7 +424,7 @@ async function refreshChipSales() {
 function packs() {
   const now = Date.now();
   return BASEP.flatMap(d => {
-    if (st.hide.includes('y'+d[0]) || (d[3]==='lmd' && d[4]>4e12)) return [];
+    if (!/^\d+$/.test(String(d[0])) || st.hide.includes('y'+d[0]) || (d[3]==='lmd' && d[4]>4e12)) return [];
     const chip = CHIP8.test(d[1]);
     const sale = chip ? chipSales.find(s=>s.name===d[1] && s.start<=now && now<s.end)
       : d[1]==='月夜梦城资金箱' ? decemberSale : null;
@@ -775,7 +778,7 @@ function outfitValues(query) {
     ${rows.map(([n,title,desc])=>`<div class="vr">
       <div class="n"><b class="stoneCost"><img src="${ICON('至纯源石')}" alt="순오리지늄 " width="18" height="18">${n}</b> ${title}${desc?`<small>${desc}</small>`:''}</div>
       <span class="s">${fP(n*.3)}뽑</span><span class="w">${fmt(cost(648)*n/185)}원</span></div>`).join('')}
-    <p class="ds">1트럭 기준 · 일부 스킨은 구성이 다릅니다. <a href="https://arknights.wiki.gg/wiki/Shop#Outfit" target="_blank" rel="noopener">가격 기준</a></p></div>`;
+    <p class="ds">1트럭 기준 · 일부 스킨은 구성이 다릅니다. <a href="https://arknights.wiki.gg/wiki/Shop#Outfit" target="_blank" rel="noopener noreferrer">가격 기준</a></p></div>`;
 }
 
 function tierTabs() {
@@ -842,7 +845,7 @@ function vlist() {
       const n = e.rep, gc = PULL[n] != null;
       const sv = ivOf(n) * (n==='龙门币'?10000:1);
       const w = gc ? PULL[n] * 450 * wps : sv * wps;
-      const icon = ICON(n) ? `<img src="${ICON(n)}" loading="lazy" width="24" height="24" alt="" onerror="this.style.visibility='hidden'">` : '<span style="flex:0 0 24px"></span>';
+      const icon = ICON(n) ? `<img src="${ICON(n)}" loading="lazy" width="24" height="24" alt="">` : '<span style="flex:0 0 24px"></span>';
       rows += `<div class="vr">${icon}<div class="n">${valueInfo(e,current,custom)}</div>
         <span class="s">${gc?'—':sv<10?sv.toFixed(2):fP(sv)}</span><span class="w">${w<100?w.toFixed(1):fmt(w)}원</span></div>`;
     }
@@ -1074,7 +1077,7 @@ function renderEvent(tab, limited) {
   const name = SALE_EVENTS[day][0];
   const date = new Date(end+9*3600000);
   const until = (date.getUTCMonth()+1)+'/'+date.getUTCDate()+' '+date.toISOString().slice(11,16);
-  const body = `<img src="i/events/${SHARED_BANNERS[day]||day}.webp" alt="" onerror="this.remove()">
+  const body = `<img src="i/events/${SHARED_BANNERS[day]||day}.webp" alt="">
     <span><strong>${name}</strong><small>${until}까지 (한국 시간)</small></span>`;
   box.innerHTML = limited && tab!=='a'
     ? `<a href="#a" aria-label="${name} 한정 패키지 보기, 한국 시간 ${until} 종료">${body}</a>`
@@ -1151,8 +1154,8 @@ function openHelp() {
     ['1뽑과 1트럭', '<b>1뽑</b> = 합성옥 600개 또는 헤드헌팅 허가증 1장<br><b>1트럭</b> = ¥648 · 순오리지늄 185개 · 55.5뽑<br>초회는 금액별 1회입니다. 커널 허가증은 따로 셉니다.'],
     ['패키지 효율', '<b>뽑기만</b>은 뽑기 재화만, <b>재료 포함</b>은 육성 재료까지 계산합니다. 뽑 수는 그대로입니다.<br>효율 +20%면 같은 돈으로 1트럭보다 20% 더 얻습니다.'],
     ['장바구니와 한도', '상품마다 따로 결제한 금액을 더합니다. 월간 한도는 이번 달 미구매 기준입니다.<br>월정액은 남은 기간을 합쳐 90일까지, 신입 팩의 30일은 별도입니다. 신입·복귀 상품은 전용 탭에서 확인하세요.'],
-    ['스크린샷 추가', '구성품과 수량이 보이게 캡처한 뒤 붙여넣거나 <b>스크린샷 추가</b>를 누르세요. 인식 결과를 수정해 <b>내 패키지</b>에 저장할 수 있습니다.<br>자동 인식은 이 창에 돌아올 때와 창이 활성화된 동안 2초마다 클립보드의 새 이미지를 확인합니다.'],
-    ['저장 및 외부 연결', '설정·장바구니·내 패키지는 브라우저에 저장합니다. 스크린샷은 기기에서 인식합니다. 자체 방문자 분석과 추적 쿠키는 없습니다.<br>GitHub Pages는 보안 목적으로 IP를 기록합니다. 환율·상품·글꼴·인식 도구는 외부에서 불러옵니다. 과거 환율 조회에는 결제일만 사용하며 금액은 보내지 않습니다.']
+    ['스크린샷 추가', '구성품과 수량이 보이게 캡처한 뒤 붙여넣거나 <b>스크린샷 추가</b>를 누르세요. 인식 결과를 수정해 <b>내 패키지</b>에 저장할 수 있습니다.<br>자동 인식을 켜면 현재 탭에서 2초마다 클립보드 이미지를 확인합니다. 새로고침하면 꺼집니다.'],
+    ['저장 및 외부 연결', '설정·장바구니·내 패키지는 브라우저에 저장합니다. 스크린샷은 기기에서 인식합니다. 자체 방문자 분석과 추적 쿠키는 없습니다.<br>GitHub Pages는 보안 목적으로 IP를 기록합니다. 환율·상품 조회 시 외부 제공자에게 접속 IP가 보입니다. 과거 환율은 결제일로 조회합니다. 금액과 스크린샷은 전송하지 않습니다.']
   ];
   const sheet = $('#sheet');
   sheet.innerHTML = `<div class="nm">사용법<button class="shx" aria-label="닫기">×</button></div>
@@ -1170,9 +1173,11 @@ const med = a => {
   const n = a.length;
   return n ? (n % 2 ? a[n >> 1] : (a[n / 2 - 1] + a[n / 2]) / 2) : 0
 };
-const J = u => fetch(u, AbortSignal.timeout ? {
-  signal: AbortSignal.timeout(8000)
-} : {}).then(r => r.ok ? r.json() : null).catch(() => null);
+const publicData = (url,ms=8000) => fetch(url, {
+  credentials:'omit', referrerPolicy:'no-referrer',
+  signal: AbortSignal.timeout?.(ms)
+});
+const J = u => publicData(u).then(r => r.ok ? r.json() : null).catch(() => null);
 const FZ = d => J(`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${d}/v1/currencies/usd.min.json`).then(j => j && j.usd && {
   KRW: j.usd.krw,
   CNY: j.usd.cny,
@@ -1229,11 +1234,16 @@ function loadTess() {
     tess = new Promise((resolve, reject) => {
       if (window.Tesseract) return resolve();
       const script = document.createElement('script');
-      script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+      script.src = 'vendor/tesseract.min.js';
       script.onload = resolve;
       script.onerror = () => { script.remove(); reject(new Error('OCR')); };
       document.head.appendChild(script);
-    }).then(() => Tesseract.createWorker('chi_sim+eng')).catch(error => {
+    }).then(() => {
+      const base = new URL('vendor/',document.baseURI).href;
+      return Tesseract.createWorker('chi_sim+eng',1,{
+        workerPath:base+'worker.min.js', workerBlobURL:false, corePath:base, langPath:base
+      });
+    }).catch(error => {
       tess = null;
       throw error;
     });
@@ -1493,7 +1503,7 @@ async function ocrPass(w, img, psm) {
 }
 let SCANNING = false;
 async function scan(files) {
-  if (SCANNING) return;
+  if (SCANNING || !$('#sbg').hidden) return;
   SCANNING = true;
   const fab = $('#fab');
   fab.classList.add('busy');
@@ -1527,13 +1537,15 @@ async function scan(files) {
       tessedit_pageseg_mode: '3'
     });
     $('#toast').classList.remove('on');
+    if (!$('#sbg').hidden) return;
     if (R.length) openResult(R);
     else toast('패키지 구성품이 보이는 화면을 올려 주세요.');
   } catch (e) {
     toast(tess ? '이미지를 인식할 수 없습니다.' : '인식 도구를 불러올 수 없습니다. 다시 시도해 주세요.', 3500)
+  } finally {
+    fab.classList.remove('busy');
+    SCANNING = false;
   }
-  fab.classList.remove('busy');
-  SCANNING = false;
 }
 /* 인식 결과: 가치·효율 */
 let RES = [];
@@ -1562,7 +1574,7 @@ function resultItem(n, c) {
 function resHTML() {
   return `<div class="nm">인식 결과</div>` + RES.map((p, i) => {
       const rows = Object.entries(p.items).map(([n, c]) => {
-        return `<div class="rl" data-i="${i}" data-n="${esc(n)}">${ICON(n)?`<img src="${ICON(n)}" width="22" height="22" alt="" onerror="this.remove()">`:''}<span>${kn(n)}</span><input class="rq${(p.unsure||[]).includes(n)?' uq':''}" inputmode="numeric" value="${c}" aria-label="${kn(n)} 수량"><em>${resultItem(n,c)}</em><button class="rx" aria-label="${kn(n)} 빼기">×</button></div>`
+        return `<div class="rl" data-i="${i}" data-n="${esc(n)}">${ICON(n)?`<img src="${ICON(n)}" width="22" height="22" alt="">`:''}<span>${kn(n)}</span><input class="rq${(p.unsure||[]).includes(n)?' uq':''}" inputmode="numeric" value="${c}" aria-label="${kn(n)} 수량"><em>${resultItem(n,c)}</em><button class="rx" aria-label="${kn(n)} 빼기">×</button></div>`
       }).join('');
       return `<div class="rp"><div class="rh"><input class="rn" data-i="${i}" value="${esc(p.known?pnR(p.known):p.name?pnR(p.name):'')}" placeholder="패키지 이름"><span class="fi">¥<input class="rpr" data-i="${i}" inputmode="numeric" value="${p.price||''}" placeholder="가격"></span></div>
     ${p.known?`<div class="ds">${esc(p.known)} · 등록된 상품 정보 적용</div>`:(p.unsure||[]).length||p.notice?`<div class="ds a3">${(p.unsure||[]).length?'빨간색으로 표시된 수량을 확인해 주세요.':'공지 이미지에서 인식한 수량을 확인해 주세요.'}</div>`:''}${rows}
@@ -1685,7 +1697,9 @@ $('#sheet').addEventListener('input', e => {
   if (e.target.matches('.rp .rq,.rp .rpr,.rp .rn')) resChange(e);
 });
 /* 자동 인식(클립보드) */
-let RADAR = ld('radar', false),
+// 클립보드 권한이 브라우저에 남더라도 자동 인식은 매번 직접 켜야 한다.
+LS.removeItem('radar');
+let RADAR = false,
   CLIP = '';
 const PCI = matchMedia('(pointer:fine)').matches;
 async function clipSig() {
@@ -1708,10 +1722,10 @@ async function clipSig() {
   }
 }
 async function radar() {
-  if (!RADAR || SCANNING || !document.hasFocus()) return;
+  if (!RADAR || SCANNING || !document.hasFocus() || !$('#sbg').hidden) return;
   try {
     const r = await clipSig();
-    if (r && r.b && r.s !== CLIP) {
+    if (RADAR && document.hasFocus() && $('#sbg').hidden && r?.b && r.s !== CLIP) {
       CLIP = r.s;
       scan([r.b])
     }
@@ -1721,18 +1735,16 @@ addEventListener('focus', () => setTimeout(radar, 150));
 setInterval(radar, 2000);
 async function setRadar(on) {
   RADAR = on;
-  sv('radar', on);
+  CLIP = '';
   if (on) {
     try {
       const r = await clipSig();
       if (r === null) {
         RADAR = false;
-        sv('radar', false);
         toast('이 브라우저는 자동 인식을 지원하지 않습니다.')
       } else CLIP = r.s
     } catch {
       RADAR = false;
-      sv('radar', false);
       toast('클립보드 권한을 허용해 주세요')
     }
   }
@@ -1898,7 +1910,7 @@ function eventSummary(day, fallback, end, status) {
   const original = LOCAL_EVENT_NAMES.has(day) ? '<small lang="zh-CN">'+names[1]+'</small>' : '';
   const art = SHARED_BANNERS[day] || day;
   const banner = names
-    ? `<img src="i/events/${art}.webp" loading="lazy" alt="" onerror="this.remove()">` : '';
+    ? `<img src="i/events/${art}.webp" loading="lazy" alt="">` : '';
   const date = end ? saleDay(end) : day;
   return `<summary class="eventTitle">${banner}<span>${status}${title}${original}</span><time datetime="${date}">${date.replaceAll('-','.')}${end?'까지':''}</time></summary>`;
 }
@@ -1995,7 +2007,7 @@ function chipsD(x) {
       g = PULL[n] != null,
       w = k ? 0 : g ? (PULL[n] || 0) * c * ut : ivOf(n) * c * wps,
       ic = ICON(n);
-    return `<i class="dt">${ic?`<img src="${ICON(n)}" width="18" height="18" alt="" onerror="this.remove()">`:'<span class="ipx"></span>'}<span>${kn(n)} <b>${cnt(c)}</b></span><em>${k?'커널 전용':st.mode==='g'&&!g?'효율 제외':fmt(w)+'원'}</em></i>`
+    return `<i class="dt">${ic?`<img src="${ICON(n)}" width="18" height="18" alt="">`:'<span class="ipx"></span>'}<span>${kn(n)} <b>${cnt(c)}</b></span><em>${k?'커널 전용':st.mode==='g'&&!g?'효율 제외':fmt(w)+'원'}</em></i>`
   }).join('');
   return `${limitedNote(x)}<div class="dg">${it}</div>${st.mode==='a'||(x.id&&x.id[0]!=='y')?`<div class="sm">${st.mode==='a'?`가치 <b>${fmt(E.tot)}원</b> · ${parts(E)}`:''}${x.id&&x.id[0]!=='y'?` <button class="ed" data-e="${x.id}">수정</button>`:''}</div>`:''}`
 }
@@ -2043,6 +2055,10 @@ function hideSheet() {
   feeRequest++;
   $('#sheet').onscroll = null;
   feeDraft = null;
+  Object.assign(CALC,{a:'',k:'',d:TODAY(),other:null,p:null});
+  RES = [];
+  $('#sheet').replaceChildren();
+  $('#sheet').onclick = $('#sheet').onchange = null;
   $('#sbg').hidden = true;
   $('main').inert = $('#cartbar').inert = false;
   LAST?.focus({
@@ -2158,7 +2174,7 @@ function openPay(mo = PRT) {
   ${P.kind==='c'?`${feeSelect('br','국제 브랜드',Object.entries(BRN),P.br)}${feeSelect('sv','카드사 수수료',SVO,P.sv)}<div class="ds">예상 수수료 ${feeP(rt,P)}%${P.sv==='f'?' + 건당 $0.5':''} · 카드사 환율 차이 약 1% 포함</div>`:''}
   ${P.kind==='m'?`<div class="dl r1"><span>수수료</span><span class="fi"><input id="pfee" aria-label="카드 수수료율" inputmode="decimal" autocomplete="off" aria-describedby="ferr" value="${P.fee||0}">%</span></div><div class="ds" id="ferr" role="status"></div><label class="ds" style="display:block;margin-top:8px"><input type="checkbox" id="fixedFee" ${P.fixed?'checked':''}> 건당 $0.5 추가</label>`:''}
   ${rt==='a'?`<div class="lb">¥200 초과 3% 면제 프로모션</div>${sg('u',[['0','미적용'],['1','적용']],P.u?'1':'0')}${P.u?'':'<div class="ds">¥200 초과 결제 시 +3%</div>'}`:st.cur==='usd'?'':paypalOptions(P,sg)}`
-  } else h += `<div class="dl"><span>가격${st.cur==='cny'?'':`<span class="useg">${[['y','¥'],['f',FX[st.cur][1]]].map(([k,t])=>`<button data-cu="${k}" aria-pressed="${CALC.u===k}" class="${CALC.u===k?'on':''}">${t}</button>`).join('')}</span>`}</span><span class="fi">${st.cur!=='cny'&&CALC.u==='f'?FX[st.cur][1]:'¥'}<input id="ca" aria-label="가격" inputmode="decimal" autocomplete="off" value="${esc(CALC.a)}"></span></div>
+  } else h += `<div class="ds">과거 환율은 결제일로 조회합니다. 금액은 전송하지 않습니다.</div><div class="dl"><span>가격${st.cur==='cny'?'':`<span class="useg">${[['y','¥'],['f',FX[st.cur][1]]].map(([k,t])=>`<button data-cu="${k}" aria-pressed="${CALC.u===k}" class="${CALC.u===k?'on':''}">${t}</button>`).join('')}</span>`}</span><span class="fi">${st.cur!=='cny'&&CALC.u==='f'?FX[st.cur][1]:'¥'}<input id="ca" aria-label="가격" inputmode="decimal" autocomplete="off" value="${esc(CALC.a)}"></span></div>
   <div class="dl"><span>청구된 원화</span><span class="fi"><input id="ck" aria-label="청구된 원화" inputmode="numeric" autocomplete="off" value="${esc(CALC.k)}">원</span></div>
   <div class="dl"><span>결제한 날</span><span class="fi"><input id="cd" aria-label="결제한 날" type="date" max="${TODAY()}" value="${esc(CALC.d)}" style="width:140px!important"></span></div>
   <div id="cr" aria-live="polite"></div>`;
@@ -2496,6 +2512,7 @@ $('#file').onchange = e => {
   e.target.value = ''
 };
 addEventListener('paste', e => {
+  if (!$('#sbg').hidden) return;
   const f = [...(e.clipboardData?.files || [])].filter(x => x.type.startsWith('image/'));
   if (f.length) {
     e.preventDefault();
@@ -2525,23 +2542,26 @@ addEventListener('drop', e => {
 
 async function fetchPacks() {
   try {
-    const res = await fetch('https://backend.yituliu.cn/item/v5/store/pack', AbortSignal.timeout ? {
-      signal: AbortSignal.timeout(10000)
-    } : {});
+    const res = await publicData('https://backend.yituliu.cn/item/v5/store/pack',10000);
     if (!res.ok) throw 0;
     const j = await res.json();
     const n = Date.now();
-    const A = (j.data || []).filter(p => p.start <= n && p.price > 0 && !['originium', 'originium2'].includes(p.saleType) && !/不计/.test(p.officialName)).map(p => {
-      const it = {};
+    const A = (j.data || []).filter(p =>
+      Number.isSafeInteger(p?.id) && typeof p.officialName === 'string' &&
+      Number.isFinite(p.price) && p.price > 0 && p.start <= n &&
+      !['originium', 'originium2'].includes(p.saleType) && !/不计/.test(p.officialName)
+    ).map(p => {
+      const it = Object.create(null);
       [
         ['至纯源石', p.originium],
         ['合成玉', p.orundum],
         ['寻访凭证', p.gachaTicket],
         ['十连寻访凭证', p.tenGachaTicket]
       ].forEach(([k, v]) => {
-        if (v) it[k] = v
+        if (Number.isFinite(v) && v > 0) it[k] = v
       });
       (p.packContent || []).forEach(i => {
+        if (typeof i?.itemName !== 'string' || !Number.isFinite(i.quantity) || i.quantity <= 0) return;
         const k = i.itemName.trim();
         it[k] = (it[k] || 0) + i.quantity
       });

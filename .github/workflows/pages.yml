@@ -1,0 +1,39 @@
+name: 계산기 배포
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: 서비스에 필요한 파일만 복사
+        run: |
+          mkdir -p public/i/events public/vendor
+          cp index.html style.css app.js catalog.js public/
+          cp i/*.webp public/i/
+          cp i/events/*.webp public/i/events/
+          cp vendor/*.js vendor/*.traineddata.gz vendor/*.woff2 vendor/*LICENSE*.txt vendor/NOTICE.md public/vendor/
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+        with:
+          path: public
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: github-pages
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

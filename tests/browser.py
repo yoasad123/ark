@@ -2,6 +2,7 @@ from pathlib import Path
 from hashlib import sha256
 import re
 import sys
+from time import monotonic
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
@@ -54,7 +55,14 @@ with sync_playwright() as p:
     page.goto(url + "#o")
     click = lambda selector: page.locator(selector).first.click()
     js = page.evaluate
-    wait = page.wait_for_function
+    # CSP에서 eval을 허용하지 않고 실제 배포와 같은 조건으로 확인한다.
+    def wait(condition, target=page, timeout=3500):
+        deadline = monotonic() + timeout / 1000
+        while not target.evaluate(condition):
+            if monotonic() >= deadline:
+                raise AssertionError(condition)
+            target.wait_for_timeout(40)
+
     wait("document.querySelector('#crl').textContent.includes('실패')")
     offline = False
     click("#hlp")
@@ -272,6 +280,9 @@ with sync_playwright() as p:
     assert js("feeP('p')===2 && feeP('a')===0 && Math.abs(fixK()-700)<.01 && Math.round(cost(648))===122610")
     click("#pay")
     click("[data-pt=c]")
+    assert page.input_value("#ca")==page.input_value("#ck")==""
+    page.fill("#ca","139")
+    page.fill("#ck","6371")
     click("#capply")
     wait("!history.state?.sh")
     assert js("feeP('a')===2 && Math.abs(fixK('a')-700)<.01")
@@ -335,19 +346,19 @@ with sync_playwright() as p:
     other = context.new_page()
     other.route("**/*", serve)
     other.goto(url+"#o")
-    other.wait_for_function('st.rate && PKREADY')
+    wait('st.rate && PKREADY',other)
     click('#pay')
     click('[data-kind=m]')
     page.fill('#pfee','2.35')
     click('#pok')
     wait('!history.state?.sh')
-    other.wait_for_function('feeP()===2.35',timeout=3000)
+    wait('feeP()===2.35',other)
     other.locator('[data-j=all]').click()
     assert js('JSON.parse(localStorage.pay5).p.fee===2.35')
     other.locator("#resetCart").click(timeout=4000)
     wait("!Object.keys(CART).length")
     click("[data-ck]")
-    other.wait_for_function("Object.keys(CART).length===1",timeout=4000)
+    wait("Object.keys(CART).length===1",other,timeout=4000)
     assert other.locator("#resetCart").inner_text()=="비우기"
     other.close()
     click("#resetCart")
@@ -555,6 +566,11 @@ with sync_playwright() as p:
     timer.locator('[data-j=past]').evaluate('el=>el.click()')
     assert timer.locator(".eventTitle").count()==1 and not timer.locator(".ongoing").count()
     timer.close()
+    assert not js("RADAR")
+    js("localStorage.radar='true'")
+    page.reload()
+    wait("PKREADY && st.rate")
+    assert js("!RADAR && !localStorage.radar")
     assert not errors, errors
     browser.close()
     print("환율 복구·통화·수수료·장바구니·분류·정렬·화면 크기 검사 통과")
