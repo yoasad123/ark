@@ -312,11 +312,37 @@ with sync_playwright() as p:
     assert js("purchaseLimit(document.querySelector('.row.open').dataset.x)===1")
     click("#search")
     assert (root / "i/precious_material_issue_voucher.webp").is_file()
-    js("""pastPacks = [{name:'鸭爵的零钱包',price:45,type:'activity',
-            start:Date.UTC(2026,4,1),items:{至纯源石:13,龙门币:300000}}]; render()""")
-    click(".festival summary")
-    click(".festival details summary")
-    assert all(k in page.inner_text(".festival") for k in ["주년","덕로드의 잔돈 가방","鸭爵的零钱包","¥45"])
+    js('''() => {
+      const day=Date.UTC(2024,7,1);
+      const record=(id,name,price,items,start=day)=>[id,name,price,'activity',start+86400000,items,start];
+      const items={至纯源石:13,龙门币:300000};
+      pastPacks=saleRecords([record(1,'鸭爵的零钱包',45,items),
+        record(2,'盐漠补给资金箱',45,{龙门币:300000,至纯源石:13},Date.UTC(2025,0,1)),
+        record(3,'不同数量',45,{至纯源石:12,龙门币:300000}),record(4,'不同价格',68,items),
+        record(5,'空',45,{})],Date.UTC(2026,0,1));
+      render()
+    }''')
+    assert not page.locator(".festival").count()
+    click("[data-j=past]")
+    click("[data-past=contents]")
+    assert page.locator("#pastRows details").count()==3
+    assert "회 판매" not in page.text_content("#pastRows")
+    click("#pastRows summary")
+    assert all(k in page.inner_text("#pastRows") for k in ["소금 사막 자금 상자","덕로드의 잔돈 가방","태양을 뿌리쳐라","¥45"])
+    assert not page.locator("#pastRows [data-ck]").count()
+    click("[data-past=events]")
+    page.select_option('[data-pick=year]','2024')
+    page.select_option('[data-pick=range]','¥45')
+    page.select_option('[data-pick=type]','용문폐')
+    click("#search")
+    page.fill("#find","태양을 뿌리쳐라")
+    click("#pastRows summary")
+    assert page.locator("#pastRows .pastItem").count()==2 and "不同数量" in page.inner_text("#pastRows")
+    page.fill("#find","鸭爵")
+    assert page.locator("#pastRows .pastItem").count()==1
+    click("#endFind")
+    click("[data-j=v]")
+    assert "판매 종료" not in page.text_content("#vl")
     page.goto(url + "#mc")
     wait("document.querySelector('[data-j=mo]').classList.contains('on')")
     assert "먼슬리 카드" in page.inner_text("#list")

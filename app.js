@@ -107,8 +107,8 @@ const fmtR = v => v.toLocaleString('ko-KR', {
   maximumFractionDigits: 2
 });
 
-function chips(items) {
-  return Object.entries(items).map(([n, c]) => [kn(n), n, c]).map(([k, n, c]) => ICON(n) ? `<i title="${kn(n)}"><img src="${ICON(n)}" loading="lazy" width="18" height="18" alt="" onerror="this.remove()">${k} <b>${cnt(c)}</b></i>` : `<i class="t"><span class="ipx"></span>${k} <b>${cnt(c)}</b></i>`).join('')
+function chips(items,label=kn) {
+  return Object.entries(items).map(([n, c]) => [label(n), n, c]).map(([k, n, c]) => ICON(n) ? `<i title="${kn(n)}"><img src="${ICON(n)}" loading="lazy" width="18" height="18" alt="" onerror="this.remove()">${k} <b>${cnt(c)}</b></i>` : `<i class="t"><span class="ipx"></span>${k} <b>${cnt(c)}</b></i>`).join('')
 }
 
 const PULL = {
@@ -622,6 +622,7 @@ const TABN = {
   n: '신입',
   r: '복귀',
   u: '내 패키지',
+  past: '과거',
   v: '가치표'
 };
 
@@ -747,10 +748,10 @@ function tierTabs() {
     `<button data-tier="${t}" aria-pressed="${tierFilter===t}">${label}</button>`).join('')}</div>`;
 }
 
-function valueInfo(e, current, past, custom) {
+function valueInfo(e, current, custom) {
   const n = e.rep, tier = tickets[n];
   const unique = map => [...new Set(e.ns.flatMap(k => map.get(k) || []))];
-  const live = unique(current), old = unique(past).filter(p=>!live.includes(p));
+  const live = unique(current);
   const zh = e.ns.length > 1 ? '' : `<span class="zh" lang="zh-CN">${esc(e.zh)}</span>`;
   const title = `${esc(e.kr)}${n==='龙门币'?' 1만':''} ${zh}`;
   const note = itemNote(n);
@@ -762,10 +763,8 @@ function valueInfo(e, current, past, custom) {
   if (live.length) more.push('판매 중 · '+live.join(' · '));
   const mine = unique(custom);
   if (mine.length) more.push('내 패키지 · '+mine.join(' · '));
-  if (old.length) more.push('판매 종료 · '+old.slice(0,4).join(' · '));
-  const archive = old.length > 4 ? `<details class="archive"><summary>이전 패키지 ${old.length-4}종</summary><small>${old.slice(4).join(' · ')}</small></details>` : '';
   const label = title + (note ? `<small>${note}</small>` : '');
-  return more.length ? `<details><summary>${label}</summary><small>${more.join('<br>')}</small>${archive}</details>` : label;
+  return more.length ? `<details><summary>${label}</summary><small>${more.join('<br>')}</small></details>` : label;
 }
 
 function vlist() {
@@ -782,7 +781,6 @@ function vlist() {
   const visible = packs();
   const current = index(visible.filter(p=>p.id.startsWith('y')));
   const custom = index(visible.filter(p=>!p.id.startsWith('y')));
-  const past = index(pastPacks);
   const it = vEntries().filter(e => {
     const n=e.rep, group=GRP(n);
     if (VG!=='all' && group!==VG) return false;
@@ -813,7 +811,7 @@ function vlist() {
       const sv = ivOf(n) * (n==='龙门币'?10000:1);
       const w = gc ? PULL[n] * 450 * wps : sv * wps;
       const icon = ICON(n) ? `<img src="${ICON(n)}" loading="lazy" width="24" height="24" alt="" onerror="this.style.visibility='hidden'">` : '<span style="flex:0 0 24px"></span>';
-      rows += `<div class="vr">${icon}<div class="n">${valueInfo(e,current,past,custom)}</div>
+      rows += `<div class="vr">${icon}<div class="n">${valueInfo(e,current,custom)}</div>
         <span class="s">${gc?'—':sv<10?sv.toFixed(2):fP(sv)}</span><span class="w">${w<100?w.toFixed(1):fmt(w)}원</span></div>`;
     }
     if (VG==='all' && !q && g==='재료') {
@@ -890,6 +888,7 @@ function originiumTable() {
 let filterOpen = false;
 
 function filterProducts() {
+  if ($('#pastRows')) return updatePast();
   const query = $('#find').value.trim().replace(/\s+/g, '').toLowerCase();
   let count = 0;
   for (const row of document.querySelectorAll('#list [data-x]')) {
@@ -899,7 +898,7 @@ function filterProducts() {
     if (!row.hidden) count++;
   }
   if ($('#empty')) $('#empty').hidden = count > 0;
-  if ($('.festival')) $('.festival').hidden = !!query;
+
 }
 
 function toggleSearch(open) {
@@ -974,8 +973,9 @@ function productSections(mode) {
   };
   for (const group of ['all', 'a', 'mo', 'w', 'p', 'n', 'r', 'u']) {
     const list = products.filter(x => group === 'all' ? !['n', 'r', 'u'].includes(x.g) : x.g === group);
-    if (list.length || (group==='a' && pastPacks.length)) sections[group] = list;
+    if (list.length) sections[group] = list;
   }
+  sections.past = [];
   sections.v = [];
   return sections;
 }
@@ -1004,12 +1004,17 @@ function render() {
     }
   }
   $('.ph h2').textContent = tab === 'o' ? '오리지늄' : tab === 'v' ? '아이템 가치표' : tab === 'all' ? '공통 패키지' : tab === 'u' ? TABN.u : TABN[tab] + ' 패키지';
-  $('#mode').style.display = tab === 'o' || tab === 'v' ? 'none' : '';
+  $('#pastMode').hidden = tab!=='past';
+  $('#pastMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.past===pastView.mode));
+  $('#find').placeholder = tab==='past' ? '이벤트·패키지·구성품 검색' : '상품명 또는 구성품 검색';
+  $('#find').setAttribute('aria-label',$('#find').placeholder);
+  $('#mode').style.display = ['o','v','past'].includes(tab) ? 'none' : '';
   $('#ots').style.display = tab === 'o' && r ? '' : 'none';
   document.querySelectorAll('#ots button').forEach(b => b.classList.toggle('on', b.dataset.ot === st.ot));
   document.title = (tab === 'o' ? '' : TABN[tab] + ' · ') + '명일방주 환율 계산기 · 빌리빌리 서버';
   if (tab === 'o' && r) h += originiumTable();
   else if (tab === 'v') h += vtab();
+  else if (tab === 'past' && r) h += pastPage();
   else if (r) {
     const so = st.so || 'e',
       UP = {
@@ -1020,7 +1025,6 @@ function render() {
       sb = (k, t) => `<button data-so="${k}" class="${so===k?'on':''}">${t}${so===k?`<span class="ar">${UP[k]^st.sd?'↑':'↓'}</span>`:''}</button>`;
     h += `<div class="bx">1트럭 기준 1뽑 <span class="hi">${fmt(UT())}원</span> · ${m==='a'?'재료 포함 효율':'뽑기 효율'} 비교</div>`;
     h += `<div class="row thg"><div class="n">상품</div><div class="v"><i>${sb('p','가격')}</i><i class="p">${sb('n','뽑')}</i><i>${sb('e',m==='a'?'효율':'1뽑')}</i><i class="ad" aria-label="수량"></i></div></div>` + SEC[tab].map(one).join('') + '<p id="empty" hidden>해당 분류에 일치하는 상품이 없습니다.</p>';
-    if (tab==='a') h += festivalHistory();
   }
   $('#jn').innerHTML = r ? Object.entries(SEC).map(([g]) => `<button data-j="${g}" class="${g===tab?'on':''}">${TABN[g]}</button>`).join('') : '';
   $('#list').innerHTML = h;
@@ -1689,37 +1693,115 @@ function openSheet(id) {
 }
 let PKM = {};
 
-function packContext(x) {
-  if (x.g !== 'a') return '';
-  const same = pastPacks.filter(p=>Object.keys(p.items).length===Object.keys(x.items).length &&
-    Object.entries(x.items).every(([k,v])=>p.items[k]===v));
-  const translation = x.name==='月夜梦城资金箱' ? '<div class="original">한국어 이름은 임시 번역입니다.</div>' : '';
-  if (!same.length) return translation;
-  const prices = [...new Set(same.map(p=>p.price))].sort((a,b)=>a-b);
-  return `<div class="original">같은 구성의 과거 판매가 ¥${prices.join(' / ¥')} · ${same.length}건</div>${translation}`;
+// 판매명 대신 가격과 전체 구성으로 묶는다. 검색은 묶음 안의 과거 이름도 포함한다.
+const pastView = {mode:'events', year:'', range:'', type:'', limit:8};
+const saleDay = ms => new Date(ms + 8*3600000).toISOString().slice(0,10);
+function saleRecords(rows, now) {
+  const seen = new Set(), result = [];
+  for (const [,raw,price,type,end,items,start] of rows) {
+    if (!(start>0 && start<now && end<now && price>0) || /测试|模板|技巧集综合礼包-\d/.test(raw) ||
+        !Object.keys(items).length || type==='outOfPrint') continue;
+    const day = saleDay(start);
+    if (end<=start && !VERIFIED_SALES[day]?.includes(raw)) continue;
+    const name = raw.replace(/\]$/, '');
+    const key = JSON.stringify([price,Object.keys(items).sort().map(k=>[k,items[k]])]);
+    const id = day+name+key;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const kinds = [];
+    const names = Object.keys(items).join(' ');
+    if (value(items,'g')>0) kinds.push('뽑기');
+    if (/特训|技巧集/.test(names)) kinds.push('육성권');
+    if (/芯片/.test(names)) kinds.push('칩');
+    if (/模组|数据增补/.test(names)) kinds.push('모듈');
+    if (items['龙门币']) kinds.push('용문폐');
+    if (type==='newbie' || type==='return' || /^(新人|归航)/.test(name)) kinds.push('신입·복귀');
+    if (!kinds.length) kinds.push('기타');
+    result.push({name,price,day,items,key,kinds});
+  }
+  return result.sort((a,b)=>b.day.localeCompare(a.day)||a.price-b.price);
 }
 
-// 중국 서버에서 주년·감사제 개시일에 실제 판매된 한정 상품만 표시한다.
-function festivalHistory() {
+function pastPage() {
+  if (!pastPacks.length) return '<p class="hint">'+(!PKREADY?'기록을 불러오는 중…':'판매 기록을 불러오지 못했습니다. 새로고침해 주세요.')+'</p>';
+  const select = (id,label,options) => '<select aria-label="'+label+'" data-pick="'+id+'"><option value="">'+label+'</option>'+
+    options.map(x=>'<option'+(pastView[id]===x?' selected':'')+'>'+x+'</option>').join('')+'</select>';
+  const years = [...new Set(pastPacks.map(p=>p.day.slice(0,4)))];
+  const prices = [...new Set(pastPacks.map(p=>p.price))].sort((a,b)=>a-b).map(x=>'¥'+x);
+  return '<section class="past"><div class="picks">'+select('year','전체 연도',years)+
+    select('range','전체 가격',prices)+
+    select('type','구성품',['뽑기','육성권','칩','모듈','용문폐','신입·복귀','기타'])+
+    '</div><div id="pastRows">'+pastRows()+'</div></section>';
+}
+
+function pastLabel(n) {
+  if (training[n]) return training[n].title;
+  if (KR[n]) return KR[n];
+  if (/^名片主题/.test(n)) return '명함 테마';
+  if (/^头像|个人名片头像/.test(n)) return '프로필 아이콘';
+  if (/^收藏贴/.test(n)) return '스티커';
+  if (/家具收藏包/.test(n)) return '가구 세트';
+  if (/六星自选|高级干员调用凭证/.test(n)) return (KERN(n)?'커널 ':'')+'6성 선택권';
+  if (/^\d+源石时装$/.test(n)) return n.match(/^\d+/)[0]+'돌 스킨';
+  return ({'主题场景':'배경','界面主题':'화면 테마','主题场景+界面主题':'배경·화면 테마',
+    '动态头像':'움직이는 프로필 아이콘','新年寻访凭证':'신년 헤드헌팅 허가증','能天使':'엑시아','清流':'퓨어스트림'})[n] || n;
+}
+const pastChips = p => chips(p.items,n=>esc(pastLabel(n)));
+
+function pastRows(start=0) {
+  const {mode,year,range,type,limit} = pastView, byItems = mode==='contents';
+  const norm = s=>s.replace(/\s/g,'').toLowerCase();
+  const query = norm($('#find').value);
   const groups = new Map();
   for (const p of pastPacks) {
-    if (p.type !== 'activity') continue;
-    const day = new Date(p.start + 8*3600000).toISOString().slice(0,10);
-    if (!/-(05|11)-01$/.test(day)) continue;
-    if (!groups.has(day)) groups.set(day,[]);
-    groups.get(day).push(p);
+    if (range && range!=='¥'+p.price) continue;
+    if (type && !p.kinds.includes(type)) continue;
+    if (byItems && type!=='신입·복귀' && p.kinds.includes('신입·복귀')) continue;
+    const k = byItems ? p.key : p.day;
+    if (!groups.has(k)) groups.set(k,[]);
+    groups.get(k).push(p);
   }
-  if (!groups.size) return '';
-  const rows = [...groups.keys()].sort().reverse().map(day=>{
-    const packs = groups.get(day).sort((a,b)=>a.price-b.price);
-    const title = day.slice(0,4)+(day.endsWith('05-01')?'년 5월 · 주년':'년 11월 · 반주년');
-    return `<details><summary>${title}</summary>${packs.map(p=>{
-      const cn = esc(p.name.replace(/\]$/,''));
-      return `<div class="sale"><span>${pn(p.name)}${pn(p.name)===cn?'':`<small lang="zh-CN">${cn}</small>`}</span><b>¥${p.price}</b></div>`;
-    }).join('')}</details>`;
+  const match = p => (!year || p.day.startsWith(year)) && (!query ||
+    [p.name,pnR(p.name),...(SALE_EVENTS[p.day]||[]),...Object.keys(p.items).flatMap(k=>[k,pastLabel(k),KR[k]])]
+      .some(x=>x && norm(x).includes(query)));
+  const rows = [...groups.values()].map(group=>group.filter(match)).filter(group=>group.length);
+  if (byItems) rows.sort(([a],[b])=>a.price-b.price || value(b.items,'g')-value(a.items,'g'));
+  if (!rows.length) return '<p class="hint">일치하는 패키지가 없습니다.</p>';
+  const event = day => SALE_EVENTS[day]?.find(Boolean) || '';
+  const date = day => day.replaceAll('-','.');
+  const price = p => {
+    const pulls = value(p.items,'g'), won = cost(p.price);
+    return '<div class="pastCost"><b>¥'+p.price+'</b> · '+fmt(won)+'원<small>'+
+      (pulls ? fP(pulls)+'뽑 · 1뽑 '+fmt(won/pulls)+'원' : '뽑기 재화 없음')+'</small></div>';
+  };
+  const title = p => '<strong>'+pn(p.name)+'</strong>'+(pnR(p.name)===p.name?'':'<small lang="zh-CN">'+esc(p.name)+'</small>');
+  const cards = rows.slice(start,limit).map(group=>{
+    const p=group[0];
+    if (!byItems) {
+      const items = group.map(x=>'<div class="pastItem"><div class="pair"><div>'+title(x)+'</div>'+price(x)+'</div><div class="ic">'+pastChips(x)+'</div></div>').join('');
+      const heading = event(p.day) || (group.length===1 ? pn(p.name) : '기타 패키지');
+      return '<details><summary><span>'+heading+
+        '</span><span>'+date(p.day)+'</span></summary>'+items+'</details>';
+    }
+    const names = new Map();
+    for (const x of group) if (!names.has(x.name)) names.set(x.name,x);
+    const variants = [...names.values()].map(x=>'<div class="pastItem pair"><div>'+title(x)+'</div><div>'+event(x.day)+'</div></div>');
+    return '<details><summary><div class="pair"><div class="ic">'+pastChips(p)+'</div>'+
+      price(p)+'</div></summary>'+variants.slice(0,4).join('')+
+      (variants.length>4?'<details class="older"><summary>다른 이름 보기</summary>'+variants.slice(4).join('')+'</details>':'')+'</details>';
   }).join('');
-  return `<details class="festival"><summary>주년·반주년 판매 기록</summary>${rows}</details>`;
+  return (start?'':'<p class="pastNote">'+(byItems?'같은 가격·구성은 한 줄로 표시':'중국 서버 기준')+
+    ' · 현재 환율 적용</p>')+cards+(rows.length>limit?'<button class="pastMore">더 보기</button>':'');
 }
+function updatePast() {
+  pastView.limit=8;
+  if ($('#pastRows')) $('#pastRows').innerHTML=pastRows();
+}
+$('#list').addEventListener('change',e=>{
+  if (!e.target.matches('.picks select')) return;
+  pastView[e.target.dataset.pick]=e.target.value;
+  updatePast();
+});
 
 function chipsD(x) {
   const wps = WPS(),
@@ -1732,7 +1814,7 @@ function chipsD(x) {
       ic = ICON(n);
     return `<i class="dt">${ic?`<img src="${ICON(n)}" width="18" height="18" alt="" onerror="this.remove()">`:'<span class="ipx"></span>'}<span>${kn(n)} <b>${cnt(c)}</b></span><em>${k?'커널 전용':st.mode==='g'&&!g?'효율 제외':fmt(w)+'원'}</em></i>`
   }).join('');
-  return `${packContext(x)}<div class="dg">${it}</div>${st.mode==='a'||(x.id&&x.id[0]!=='y')?`<div class="sm">${st.mode==='a'?`가치 <b>${fmt(E.tot)}원</b> · ${parts(E)}`:''}${x.id&&x.id[0]!=='y'?` <button class="ed" data-e="${x.id}">수정</button>`:''}</div>`:''}`
+  return `${x.name==="月夜梦城资金箱"?'<div class="original">한국어 이름은 임시 번역입니다.</div>':''}<div class="dg">${it}</div>${st.mode==='a'||(x.id&&x.id[0]!=='y')?`<div class="sm">${st.mode==='a'?`가치 <b>${fmt(E.tot)}원</b> · ${parts(E)}`:''}${x.id&&x.id[0]!=='y'?` <button class="ed" data-e="${x.id}">수정</button>`:''}</div>`:''}`
 }
 
 function togPk(row) {
@@ -2142,7 +2224,23 @@ $('#list').addEventListener('input', e => {
     $('#vl').innerHTML = vlist()
   }
 });
+$('#pastMode').onclick = e=>{
+  if (!e.target.dataset.past) return;
+  pastView.mode=e.target.dataset.past;
+  $('#pastMode').querySelectorAll('button').forEach(b=>{
+    b.classList.toggle('on',b===e.target);
+    b.setAttribute('aria-pressed',String(b===e.target));
+  });
+  updatePast();
+};
 $('#list').onclick = e => {
+  if (e.target.matches('.pastMore')) {
+    const start=pastView.limit;
+    pastView.limit+=8;
+    e.target.outerHTML=pastRows(start);
+    $('#pastRows').children[start+1]?.querySelector('summary')?.focus({preventScroll:true});
+    return;
+  }
   const vg = e.target.closest('[data-vg],[data-tier]');
   if (vg) {
     VG = vg.dataset.vg || '재료';
@@ -2265,9 +2363,7 @@ async function fetchPacks() {
       });
       return [p.id, p.officialName, Math.round(p.price), p.saleType, p.end, it, p.start]
     });
-    // 판매 종료 기록은 가치표에서만 조회한다. 현재 판매 목록이나 저장 카트에 합치지 않는다.
-    pastPacks = A.filter(p=>p[6]>0 && p[4]>p[6] && p[4]<n && !/测试|模板/.test(p[1]))
-      .sort((a,b)=>b[4]-a[4]).map(p=>({name:p[1],price:p[2],type:p[3],items:p[5],start:p[6]}));
+    pastPacks = saleRecords(A,n);
     const L = A.filter(p => n <= p[4]);
     if (L.length) {
       BASEP = L;

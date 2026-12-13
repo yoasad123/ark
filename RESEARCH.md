@@ -184,7 +184,7 @@
 - [칩셋 각인기](https://prts.wiki/w/登临意/活动公告)는 한 직군의 칩셋 8개와 칩 5개, [칩 각인기](https://prts.wiki/w/七周年庆典/活动公告)는 칩 5개다.
 - [정예화권](https://ak.hypergryph.com/news/5101.html), [특훈 장치](https://arknights.wiki.gg/wiki/Training_Apparatus), [스킬 컬렉션](https://prts.wiki/w/高级资深干员技巧集)을 구분한다. 작전기록 경험치 1을 용문폐 1로 환산하는 것은 이 계산기의 비교 기준이다.
 - [스킨 가격](https://arknights.wiki.gg/wiki/Shop#Outfit)은 대표 구성을 표시한다. Live 2D는 로비 일러스트의 움직임을 가리키는 통칭이다.
-- [一图流 패키지 자료](https://backend.yituliu.cn/item/v5/store/pack)에서 판매가 끝난 기록은 가치표 상세에서만 읽는다. 같은 표시 이름은 합친다. 자료를 받지 못하면 지난 목록은 생략한다.
+- [一图流 패키지 자료](https://backend.yituliu.cn/item/v5/store/pack)에서 판매가 끝난 상품은 과거 패키지 탭에서만 확인한다.
 
 
 ## 2026-12-13 상점 이름과 가격 이력
@@ -192,5 +192,11 @@
 - [중국 서버](https://github.com/Kengxxiao/ArknightsGameData/blob/master/zh_CN/gamedata/excel/shop_client_table.json)와 [한국 서버](https://github.com/Kengxxiao/ArknightsGameData_YoStar/blob/main/ko_KR/gamedata/excel/shop_client_table.json)의 `shopGPDataDict`에서 같은 상품 ID의 표시명을 대조했다. 특정 서비스 연차가 명시된 한국 전용 명칭은 일괄 적용하지 않았다. 168개 이름을 대조해 130개를 한국 서버 표기로 수정했다. 한국어 이름을 확인하지 못한 상품은 유사 상품의 어휘를 따른 임시 번역이다.
 - [중국 공식 12월 공지](https://ak.hypergryph.com/news/4913)와 상점 `normalGiftParam`에 따라 12월 2일 12시부터 16일 03시 59분까지(중국 시각) 术师芯片礼包 ¥30, 月夜梦城资金箱 ¥45 각 1회. 일정이 끝나면 jsDelivr에서 중국 상점 데이터를 조회해 다음 직군을 확인한다. 일정을 확인할 수 없으면 상시 칩 자료를 판매 목록에 노출하지 않는다.
 - [희귀 재료 수령권 아이콘](https://github.com/yuanyan3060/ArknightsGameResource/blob/main/item/precious_material_issue_voucher.png)은 중국 아이템 데이터의 `precious_material_voucher_perm`에 연결된 그림이다.
-- 한정 탭의 과거 가격은 [一图流](https://backend.yituliu.cn/item/v5/store/pack)의 판매 시작·종료 시점이 유효한 기록에서 품목과 수량이 완전히 같은 상품을 비교한다. 상품명이 달라도 포함한다. 순오리지늄 13개와 용문폐 30만 구성은 조회 당시 17건 모두 ¥45였다. 주년·반주년 목록은 중국 시각 5월 1일과 11월 1일 판매를 시작한 한정 패키지 기록이다. 향후 가격이나 복각을 보장하지 않는다.
 - [페이팔 결제 검토 화면](https://www.paypal.com/kr/cshelp/article/다른-통화로-결제대금을-보내려면-어떻게-해야-하나요-help108?locale.x=ko_KR)에서 통화 옵션이 제공될 때만 변경할 수 있다. 계산기의 청구 통화 선택은 이 브라우저의 계산 가정만 바꾸며 페이팔 계정 설정과 연결되지 않는다.
+
+
+## 2026-12-13 과거 패키지
+
+- [一图流](https://ark.yituliu.cn/material/pack)의 연도·가격·유형 분류를 참고했다. 이벤트별 표에는 중국 서버 판매 시작일을 쓰며, 구성별 표에서는 같은 가격과 구성품·수량을 한 줄로 묶는다. 신입·복귀 구성은 해당 필터에서만 비교한다. 금액은 현재 환율과 수수료로 다시 계산하며 1뽑 가격에서 커널과 재료는 제외한다.
+- [중국 활동 데이터](https://github.com/Kengxxiao/ArknightsGameData/blob/master/zh_CN/gamedata/excel/activity_table.json)와 [한국 활동 데이터](https://github.com/ArknightsAssets/ArknightsGamedata/blob/master/kr/gamedata/excel/activity_table.json)의 활동 ID를 대조했다. 예를 들어 중국 서버 2024년 8월 1일 행사는 act35side, 태양을 뿌리쳐라다. 같은 날 시작한 행사명은 시기 식별용이며 모든 상품이 그 행사 전용이라는 의미는 아니다. 한국 명칭이 없으면 원문을 사용한다.
+- [한국 상점 자료](https://github.com/ArknightsAssets/ArknightsGamedata/blob/master/kr/gamedata/excel/shop_client_table.json)로 과거 패키지명을 보완했다. 테스트용·구성 누락 자료를 제외하고, 종료일이 잘못된 자료는 중국 상점에서 시작일과 이름, 가격이 확인된 항목만 복구했다. 기록은 원본 공개 자료의 수록 범위에 한정된다.
