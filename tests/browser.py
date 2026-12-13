@@ -30,6 +30,12 @@ def serve(route):
         route.fulfill(path=root/address.split('/')[-1], content_type="text/css" if address.endswith(".css") else "text/javascript")
     elif address.startswith(url+"i/events/") and address.endswith(".webp"):
         route.fulfill(path=root/"i/events"/address.split("/")[-1], content_type="image/webp")
+    elif not offline and 'currency-api@2026-12-' in address:
+        day = address.split('@')[-1].split('/')[0]
+        if day=="2026-12-09":
+            day="2026-12-08"  # 요청일과 다른 응답은 제외
+        route.fulfill(json={"date": day,"usd":{"krw":1400,"twd":35 if day=='2026-12-10' else 36.4,"cny":7,"hkd":8}},
+                      headers={"Access-Control-Allow-Origin":"*"})
     elif not offline and "open.er-api.com" in address:
         route.fulfill(json={"rates": rates}, headers={"Access-Control-Allow-Origin": "*"})
     else:
@@ -59,7 +65,7 @@ with sync_playwright() as p:
     click("#rf")
     wait("st.rate && PKREADY")
     assert "0.3" in page.inner_text(".og")
-    assert "환율 계산기" in page.title()
+    assert "환율 계산기" in page.title() and "비리비리" in page.title()
     assert "1위안당 원화" in page.inner_text(".cap")
     assert not page.locator("#unit, #manual, #single").count()
     assert "184.44원" in page.inner_text("#cur .on")
@@ -76,6 +82,7 @@ with sync_playwright() as p:
     tip = page.locator(".qm")
     tip.hover()
     anchor = tip.bounding_box()
+    assert min(anchor["width"],anchor["height"])>=36
     for _ in range(4):
         page.mouse.move(1,1)
         assert page.is_hidden("#fxTip")
@@ -140,15 +147,27 @@ with sync_playwright() as p:
     click("[data-vg=all]")
     page.fill("#vq","合成玉")
     assert "합성옥" in page.inner_text("#vl")
+    for term in ("6성 3마권", "10연권", "스킬개론제3권"):
+        page.fill("#vq",term)
+        assert page.locator(".vr").count()==1, term
     click("[data-j=all]")
     click("#search")
+    for term, count in [("월정액",1), ("월카",1), ("먼슬리 카드",1), ("월헤헌",1), ("월간 헤드헌팅",1),
+                        ("10뽑",1), ("¥168",1), ("168위안",1), ("월간",6), ("별은",2), ("星星",2)]:
+        page.fill("#find",term)
+        assert page.locator(".row[data-x]:visible").count()==count, term
     page.fill("#find","每月寻访")
     assert page.locator(".row[data-x]:visible").count()==1
     page.fill("#find","합성옥")
-    assert "먼슬리 카드" in page.inner_text("#list")
+    assert "월정액" in page.inner_text("#list")
     click("#endFind")
     click("[data-j=o]")
     click("[data-ck=o6]")
+    click("#cartb")
+    click('[data-cq=o6][data-d="-1"]')
+    wait("!history.state?.sh")
+    assert page.is_hidden("#sbg") and page.inner_text("#resetCart")=="되돌리기"
+    click("#resetCart")
     click("[data-ck=o6]")
     click("[data-rm=o6]")
     assert js("CART.o6===1")
@@ -226,6 +245,15 @@ with sync_playwright() as p:
     assert js("feeP('p',feeDraft)===2 && hasFixed('p',feeDraft) && feeP()===0")
     click("[data-pt=c]")
     page.fill("#ca", "30")
+    page.fill("#cd","2026-12-09")
+    page.fill("#ck","6260")
+    wait("document.querySelector('#cr').innerText.includes('환율이 없습니다')")
+    assert page.is_disabled('#pok')
+    page.fill("#cd","2026-12-10")
+    page.fill("#ck","6260")
+    wait("!document.querySelector('#pok').disabled")
+    assert js("CALC.p===0") and "40.00원" in page.inner_text("#cr")
+    page.fill("#cd","2026-12-13")
     page.fill("#ck", "6371")
     click("[data-cu=f]")
     assert page.input_value("#ca") == "139"
@@ -303,9 +331,19 @@ with sync_playwright() as p:
     page.reload()
     wait("st.rate && PKREADY")
     assert js("Object.values(CART)[0]===1 && Object.values(JSON.parse(localStorage.cart))[0]===1")
+    click("[data-c=twd]")
     other = context.new_page()
     other.route("**/*", serve)
     other.goto(url+"#o")
+    other.wait_for_function('st.rate && PKREADY')
+    click('#pay')
+    click('[data-kind=m]')
+    page.fill('#pfee','2.35')
+    click('#pok')
+    wait('!history.state?.sh')
+    other.wait_for_function('feeP()===2.35',timeout=3000)
+    other.locator('[data-j=all]').click()
+    assert js('JSON.parse(localStorage.pay5).p.fee===2.35')
     other.locator("#resetCart").click(timeout=4000)
     wait("!Object.keys(CART).length")
     click("[data-ck]")
@@ -356,6 +394,7 @@ with sync_playwright() as p:
       const record=(id,name,price,items,start=day)=>[id,name,price,'activity',start+86400000,items,start];
       const items={至纯源石:13,龙门币:300000};
       pastPacks=saleRecords([record(1,'鸭爵的零钱包',45,items),
+        record(8,'鸭爵的零钱包',45,items,Date.UTC(2024,8,2)),
         record(2,'盐漠补给资金箱',45,{龙门币:300000,至纯源石:13},Date.UTC(2025,0,1)),
         record(3,'不同数量',45,{至纯源石:12,龙门币:300000}),record(4,'不同价格',68,items),
         record(5,'空',45,{})],Date.UTC(2026,0,1));
@@ -371,21 +410,26 @@ with sync_playwright() as p:
         !limitedNote({...x,items:{至纯源石:13}}).includes('동일');
     }''')
     assert js("SALE_EVENTS['2026-06-26'][0].includes('적묵 작전') && SALE_EVENTS['2026-07-03'][0].includes('우정은 마법')")
+    assert js("""pastChips({items:{'头像A':1,'头像B':3}}).includes('<b>4</b>') && kernelPulls({'十连中坚寻访凭证':2})===20""")
     assert js("pastLabel('头像')==='프로필 아이콘' && chips({头像:4}).includes('itemSymbol')")
 
     click("[data-j=past]")
-    assert page.locator(".eventTitle img").count()==2
+    assert page.locator(".eventTitle img").count()==3
     assert '기타 패키지' not in page.inner_text('#pastRows')
     click("[data-past=contents]")
     assert page.locator("#pastRows details").count()==3
     assert "회 판매" not in page.text_content("#pastRows")
     assert "소금 사막 자금 상자" in page.locator("#pastRows summary").first.inner_text()
     click("#pastRows summary")
-    assert all(k in page.inner_text("#pastRows") for k in ["소금 사막 자금 상자","덕로드의 잔돈 가방","태양을 뿌리쳐라","¥45"])
+    assert all(k in page.inner_text("#pastRows") for k in ["소금 사막 자금 상자","덕로드의 잔돈 가방","테라밥","¥45"])
     assert not page.locator("#pastRows [data-ck]").count()
     click("#search")
     page.fill("#find","소금 사막")
     assert "덕로드의 잔돈 가방" in page.inner_text("#pastRows")
+    page.fill("#find","태양을 뿌리쳐라")
+    assert "태양을 뿌리쳐라" in page.inner_text("#pastRows")
+    page.fill("#find","테라밥")
+    assert "테라밥" in page.inner_text("#pastRows")
     click("#endFind")
     click("[data-past=events]")
     page.select_option('[data-pick=year]','2024')
@@ -396,13 +440,15 @@ with sync_playwright() as p:
     click("#pastRows summary")
     assert page.locator("#pastRows .pastItem").count()==2 and "不同数量" in page.inner_text("#pastRows")
     page.fill("#find","鸭爵")
-    assert page.locator("#pastRows .pastItem").count()==1
+    assert page.locator("#pastRows .pastItem").count()==2
+    assert page.locator("#pastRows .eventTitle").count()==2
+    assert page.locator("#pastRows .pastItem:visible").count()==1
     click("#endFind")
     click("[data-j=v]")
     assert "판매 종료" not in page.text_content("#vl")
     page.goto(url + "#mc")
     wait("document.querySelector('[data-j=mo]').classList.contains('on')")
-    assert "먼슬리 카드" in page.inner_text("#list")
+    assert "월정액" in page.inner_text("#list")
     assert "30일 누적" in page.inner_text("#list")
     click("[data-x]")
     assert js("Array.from(document.querySelectorAll('.dt span')).every(s=>s.scrollWidth<=s.clientWidth+1)")
@@ -413,6 +459,14 @@ with sync_playwright() as p:
     click("#rcx")
     wait("!history.state?.sh")
     js("openResult([{name:'검사',price:30,items:{'合成玉':600}}])")
+    page.fill(".rpr","45.00")
+    page.fill(".rq","-13")
+    click("#rok")
+    assert js("!st.custom.length && RES[0].price===45 && document.activeElement.matches('.rq')")
+    page.fill(".rq","1,200")
+    page.fill(".rpr","-88")
+    click("#rok")
+    assert js("!st.custom.length && RES[0].items['合成玉']===1200 && document.activeElement.matches('.rpr')")
     page.fill(".rq","1200")
     page.fill(".rpr","88")
     click("#rok")
