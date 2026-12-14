@@ -34,14 +34,15 @@ function pnK(n) {
 
 KR['资质凭证'] = KR['资质凭证'] || '자격 증서';
 KR['桃金娘的信物'] = KR['桃金娘的信物'] || '머틀의 증표';
-// 목록에는 짧은 통용명을 쓰고, 한국 서버 표기와 중국어 원문은 검색에 남긴다.
-const shortNames = {
-  '月卡':'월정액', '每月寻访组合包':'월헤헌',
-  '每月作战记录组合包':'월간 작전기록', '每月资金组合包':'월간 자금',
-  '每月芯片自选组合包':'월간 칩 선택', '每月材料自选组合包':'월간 재료 선택'
+// 통용명은 검색에서만 사용한다. 표시 이름은 상점 번역표를 따른다.
+const searchAliases = {
+  '月卡':['월정액','월카','먼슬리'],
+  '每月寻访组合包':['월헤헌','월헤헌팩'],
+  '每月作战记录组合包':['월간 작전기록','월간 작전기록 패키지'],
+  '每月资金组合包':['월간 자금','월간 자금 패키지']
 };
 const kn = n => esc(KR[n] || n),
-  pnR = n => shortNames[n] || PK[n] || pnK(n),
+  pnR = n => PK[n] || pnK(n),
   pn = n => esc(pnR(n));
 const NOTE = {
   '月卡': '30일 누적 · 최대 90일',
@@ -354,7 +355,7 @@ function cartHTML() {
   const convert = (c === 'twd' || c === 'hkd') && st.pay.p.pp === 'p';
   const summary = `${pulls>0?`<div><span>뽑기 합계</span><b>${fP(pulls)}뽑</b></div>`:""}
     ${kernel ? `<div><span>커널 헤드헌팅</span><b>${kernel}회</b></div>` : ''}
-    ${regular+extra ? `<div><span>월정액</span><b>${regular+extra}일${extra?' (신입 30일 포함)':''}</b></div>` : ''}
+    ${regular+extra ? `<div><span>먼슬리 카드</span><b>${regular+extra}일${extra?' (신입 30일 포함)':''}</b></div>` : ''}
     <div><span>게임 내 가격</span><b>¥${y.toLocaleString()}</b></div>
     ${FX[c]?`<div><span>${c.toUpperCase()} ${convert?'상품 합계':'결제'}</span><b>${sym}${fx(f)}</b></div>`:''}`;
   return `<div class="nm cartTitle">장바구니<button class="shx" aria-label="닫기">×</button></div>
@@ -661,7 +662,6 @@ const TABN = {
   o: '오리지늄',
   all: '판매 중',
   a: '한정',
-  mc: '월정액',
   mo: '월간',
   w: '주간',
   p: '상시',
@@ -951,9 +951,8 @@ function itemKeywords(n) {
 function matchesPack(query, name, items, price, day, group) {
   if (!query) return true;
   if (/^¥?\d+(?:위안)?$/.test(query)) return Number(query.replace(/\D/g,''))===price;
-  const words = [name, pnR(name), PK[name], TABN[group], ...(SALE_EVENTS[day]||[])];
-  if (name.includes('月卡')) words.push('월카', '월정액', '먼슬리 카드');
-  if (name==='每月寻访组合包') words.push('월헤헌팩', '월간 헤드헌팅 패키지');
+  const words = [name, pnR(name), TABN[group], ...(searchAliases[name]||[]), ...(SALE_EVENTS[day]||[])];
+  if (name.includes('月卡') && name!=='月卡') words.push('월카','월정액','먼슬리 카드');
   const hit = w=>searchKey(w).includes(query);
   return words.some(hit) || Object.keys(items).some(n=>hit(pastLabel(n)) || itemKeywords(n).some(hit));
 }
@@ -1184,13 +1183,12 @@ function openHelp() {
     ['1위안당 원화', '1트럭(¥648)의 원화 가격을 648로 나눈 값입니다. <b>상단 환율은 수수료 제외</b>, 상품 가격과 장바구니는 수수료 포함입니다.'],
     ['페이팔 통화 옵션', paypalNotice(st.cur==='hkd'?'HKD':'TWD') +
       '<br><br><b>통화 옵션</b><br>• TWD 사용 · HKD 사용 — 카드 발급기관의 환율이 적용됩니다.<br>• USD 사용 — PayPal 환율 적용 · 환전 수수료 1%<br>처음부터 USD로 결제하면 환전 수수료가 없습니다. 통화 옵션이 없는 카드는 결제창에 표시된 통화로 계산하세요.'],
-    ['상점에서 찾기', '상품명 아래는 중섭 원문입니다. <b>월정액(月卡)</b>은 먼슬리 카드, <b>월헤헌(每月寻访组合包)</b>은 월간 헤드헌팅 패키지입니다. 한섭 출시 전 이름은 임시 번역입니다.'],
     ['통화별 가격', '위안 가격에 TWD는 4.61(올림), HKD는 1.15, USD는 0.15를 곱합니다. 알리페이는 건당 ¥200 초과 시 3%를 더합니다. 면제 대상은 수수료 설정에서 변경하세요.'],
     ['카드 수수료', '트래블은 수수료 0% 기준입니다. 신용·체크는 브랜드와 카드사 수수료에 환율 차이 약 1%를 더합니다. 실제 내역은 <b>청구액으로 계산</b>에서 비교하세요.'],
     ['1뽑과 1트럭', '<b>1뽑</b> = 합성옥 600개 또는 헤드헌팅 허가증 1장<br><b>1트럭</b> = ¥648 · 순오리지늄 185개 · 55.5뽑<br>초회는 금액별 1회입니다. 커널 허가증은 따로 셉니다.'],
     ['패키지 효율', '<b>예상가</b>는 선택한 통화와 수수료를 적용한 결제 예상액입니다.<br><b>뽑기만</b>은 1트럭 대비 효율입니다. +20%면 같은 금액으로 20% 더 뽑습니다.<br><b>재료 포함</b>은 뽑기와 재료를 1트럭 기준으로 환산합니다. 환산액이 예상가의 1.2배면 효율은 +20%입니다.'],
-    ['장바구니와 한도', '상품마다 따로 결제한 금액을 더합니다. 월간 한도는 이번 달 미구매 기준입니다.<br>월정액은 남은 기간을 합쳐 90일까지, 신입 팩의 30일은 별도입니다. 신입·복귀 상품은 전용 탭에서 확인하세요.'],
-    ['스크린샷 추가', '구성품과 수량이 보이게 캡처한 뒤 붙여넣거나 <b>스크린샷 추가</b>를 누르세요. 인식 결과를 수정해 <b>내 패키지</b>에 저장할 수 있습니다.<br>자동 인식을 켜면 현재 탭에서 2초마다 클립보드 이미지를 확인합니다. 새로고침하면 꺼집니다.'],
+    ['장바구니와 한도', '상품마다 따로 결제한 금액을 더합니다. 월간 한도는 이번 달 미구매 기준입니다.<br>먼슬리 카드는 남은 기간을 합쳐 90일까지, 신입 팩의 30일은 별도입니다. 신입·복귀 상품은 전용 탭에서 확인하세요.'],
+    ['스크린샷 추가', '상점이나 공지 이미지를 붙여넣으세요. 인식한 내용을 수정해 <b>내 패키지</b>에 저장할 수 있습니다.<br>자동 인식을 켜면 클립보드 이미지를 읽습니다.'],
   ];
   const sheet = $('#sheet');
   sheet.innerHTML = `<div class="nm">사용법<button class="shx" aria-label="닫기">×</button></div>
@@ -1349,69 +1347,59 @@ function packByName(n) {
   return bs >= .75 ? best : null
 }
 
+// 공지에서는 색이 옅은 제목보다 구성품 행이 선명하다. 날짜와 다른 배너의 가격은 사용하지 않는다.
+function noticeItems(line) {
+  const items = {};
+  const body = line.split(/组合包内容|包内容|礼包内容|内含/).pop();
+  const pattern = /([一-鿿A-Za-z·.]+(?:\s*\d(?=\s*[*×xX]))?)\s*[*×xX✕]\s*([0-9lI|oO]+(?:,\d{3})*)/g;
+  for (const [,label,amount] of body.matchAll(pattern)) {
+    const item = matchItem(label), qty = qn(amount);
+    if (item && Number.isSafeInteger(qty) && qty>0) items[item] = (items[item]||0)+qty;
+  }
+  return items;
+}
+
+function parseNotices(lines) {
+  const result = [];
+  let title = '', price = 0, current;
+  for (const line of lines) {
+    const header = /组合包内容|包内容|礼包内容|内含/.test(line);
+    const name = line.split(/组合包内容|包内容|礼包内容/)[0].match(PKRE)?.[0];
+    if (name || yen(line)) {
+      if (current) { title=''; price=0; current=null; }
+      if (name) title=name;
+      if (yen(line)) price=yen(line);
+    }
+    const items = noticeItems(line);
+    const count = Object.keys(items).length;
+    if (!header && !current && count<2 && !(count && /[*✕]/.test(line))) continue;
+    if (header || !current) {
+      current = {name:title,price,items:{},unsure:[],notice:true};
+      result.push(current);
+      title=''; price=0;
+    }
+    if (!count && header) {
+      // 일부 캡처에서 수량 앞의 곱하기 기호가 사라진다.
+      for (const part of line.split(/[、,，]/)) {
+        const m = part.match(/([一-鿿]+)\s*(\d+)$/);
+        const item = m && matchItem(m[1]);
+        if (item && +m[2]>0) items[item]=+m[2];
+      }
+    }
+    for (const [item,qty] of Object.entries(items)) current.items[item]=(current.items[item]||0)+qty;
+  }
+  return result.filter(p=>Object.keys(p.items).length);
+}
+
 function parse(text) {
-  let lines = text.split('\n').map(l => l.replace(/([一-鿿])\s+(?=[一-鿿])/g, '$1').trim()).filter(Boolean);
+  const lines = text.normalize('NFKC').split('\n').map(l => l.replace(/([一-鿿])\s+(?=[一-鿿])/g, '$1').trim()).filter(Boolean);
   for (let i = lines.length - 1; i > 0; i--)
     if (/^[xX×]\s?[\dlIoO]+$/.test(lines[i])) {
       lines[i - 1] += ' ' + lines[i];
       lines.splice(i, 1)
     }
-  const all = lines.join('\n'),
-    out = [];
-  // 1) 공지형: 组合包内容 a*1、b*2
-  if (/组合包内容|内容/.test(all) && /[、，,]/.test(all)) {
-    let cur = null;
-    for (const l of lines) {
-      const hd = /组合包内容|包内容/.test(l);
-      if (hd) {
-        cur = {
-          name: '',
-          price: 0,
-          items: {},
-          unsure: [],
-          notice: 1
-        };
-        out.push(cur);
-        const nm = l.split(/组合包内容|包内容/)[0].match(/[一-鿿]{3,}/);
-        if (nm) cur.name = nm[0]
-      }
-      if (!cur) continue;
-      const body = hd ? l.split(/组合包内容|包内容/).pop() : l;
-      for (const tk of body.split(/[、，,]/)) {
-        const t = tk.trim(),
-          m = t.match(/^(.*?(?:卷\s*\d|[一-鿿A-Za-z]))\s*[*×xX]\s*([\dlIoO][\d,lIoO]*)\s*\]?$/) || t.match(/^(.*?[一-鿿])\s*([\dlIoO][\d,lIoO]*)\s*\]?$/);
-        if (m) {
-          const it = matchItem(m[1]),
-            q = qn(m[2]);
-          if (it && q > 0) {
-            cur.items[it] = (cur.items[it] || 0) + q;
-            continue
-          }
-        }
-        const it = t.length >= 2 && matchItem(t);
-        if (it && !cur.items[it]) {
-          cur.items[it] = 1;
-          cur.unsure.push(it)
-        }
-      }
-    }
-    const ps = (all.match(/\d{1,3}/g) || []).map(Number).filter(n => PRICES.includes(n) && n >= 6);
-    const ok = out.filter(p => Object.keys(p.items).length);
-    if (ok.length) {
-      const pl = [];
-      for (const l of lines) {
-        const nums = (l.match(/\d{2,3}/g) || []).map(Number).filter(n => PRICES.includes(n));
-        if (nums.length >= ok.length) {
-          pl.push(...nums.slice(0, ok.length));
-          break
-        }
-      }
-      ok.forEach((p, i) => {
-        if (pl[i]) p.price = pl[i]
-      });
-      return ok
-    }
-  }
+  const notices = parseNotices(lines);
+  if (notices.length) return notices;
   // 2) 상세형: 售价 ¥30 · 이름 x4
   const items = {};
   let name = null,
@@ -1464,6 +1452,8 @@ function parse(text) {
 
 function mergeAll(L) {
   L = L.filter(r => r.length);
+  // 구성품이 나온 공지와 주변 추천 이미지에서 읽은 상품 목록을 섞지 않는다.
+  if (L.some(r=>r[0].notice)) L=L.filter(r=>r[0].notice);
   if (!L.length) return [];
   const n = Math.max(...L.map(r => r.length)),
     G = L.filter(r => r.length === n);
@@ -1489,6 +1479,16 @@ function mergeAll(L) {
 }
 
 function known(p) {
+  if (p.notice) {
+    // 같은 이름으로 다시 판매해도 구성은 달라질 수 있어 이미지에서 읽은 수량을 보존한다.
+    if (!p.price && Object.keys(p.items).length>=2) {
+      const key = compositionKey(0,p.items);
+      const prices = new Set(saleRows.filter(row=>compositionKey(0,row[5])===key).map(row=>row[2]));
+      if (prices.size===1) p.price=[...prices][0];
+    }
+    p.known = '';
+    return p;
+  }
   let d = packByName(p.name);
   const ks = Object.keys(p.items);
   if (!d && ks.length) {
@@ -1536,6 +1536,79 @@ function hiC(bm) {
   x.drawImage(bm, 0, 0, c.width, c.height);
   return c
 }
+// 공지 본문 바로 위의 가로 배너만 읽는다. 검색창이나 하단 추천 상품은 제외한다.
+async function readNoticeBanner(worker, file, lines, pack) {
+  const row = lines.find(l=>Object.keys(noticeItems(nz(l.text))).length>=2);
+  if (!row) return;
+  const banners = lines.filter(l=>{
+    const {x0,x1,y0,y1} = l.bbox, h=y1-y0;
+    return !l.text.trim() && h>=60 && x1-x0>h*1.8 && x1-x0>=(row.bbox.x1-row.bbox.x0)*.7 &&
+      y1<=row.bbox.y0 && row.bbox.y0-y1<h*1.5;
+  });
+  if (!banners.length) return;
+  // 작은 캡처는 배너의 위아래가 겹치는 두 영역으로 분리되기도 한다.
+  const {x0,x1,y1} = banners.at(-1).bbox;
+  let {y0} = banners.at(-1).bbox;
+  for (const {bbox:b} of banners) {
+    if (b.y1>y0 && b.y0<y0 && Math.abs(b.x0-x0)<(x1-x0)*.1) y0=b.y0;
+  }
+  const width=x1-x0, height=y1-y0;
+  const image = await createImageBitmap(file);
+  // 가격은 진한 바탕의 흰 글자, 제목은 흰 바탕의 유색 글자다.
+  async function read(x,y,w,h,kind) {
+    const canvas = document.createElement('canvas');
+    canvas.width=w*width; canvas.height=h*height;
+    const ctx=canvas.getContext('2d');
+    ctx.drawImage(image,x0+x*width,y0+y*height,w*width,h*height,0,0,w*width,h*height);
+    const pixels=ctx.getImageData(0,0,canvas.width,canvas.height), p=pixels.data;
+    for (let i=0;i<p.length;i+=4) {
+      const low=Math.min(p[i],p[i+1],p[i+2]), high=Math.max(p[i],p[i+1],p[i+2]);
+      const ink=kind==='title' ? high-low>40 : low>195;
+      p[i]=p[i+1]=p[i+2]=ink ? 0 : 255;
+    }
+    ctx.putImageData(pixels,0,0);
+    const padded = document.createElement('canvas'), scale=kind==='price' ? .85 : 1;
+    padded.width=w*width*scale+20; padded.height=h*height*scale+20;
+    const out=padded.getContext('2d');
+    out.fillStyle='white';
+    out.fillRect(0,0,padded.width,padded.height);
+    out.drawImage(canvas,10,10,padded.width-20,padded.height-20);
+    const raw=nz((await worker.recognize(padded)).data.text);
+    if (kind!=='price') return raw.replace(/[^一-鿿]/g,'');
+    // 작은 가격표에서 ¥가 Y로 읽히거나 획이 뭉치면 별도로 확대해 다시 읽는다.
+    const value=yen(raw.replace(/^[_-]*[Yy](?=\d+$)/,'¥'));
+    if (value) return value;
+    canvas.width=240;
+    canvas.height=Math.round(padded.height*240/padded.width);
+    ctx.drawImage(padded,0,0,canvas.width,canvas.height);
+    return yen(nz((await worker.recognize(canvas)).data.text));
+  }
+  try {
+    await worker.setParameters({tessedit_pageseg_mode:'7'});
+    const price=await read(.74,.60,.25,.37,'price');
+    if (price) pack.price=price;
+    const titles = new Set([...Object.keys(PN),...Object.keys(PK),...saleRows.map(row=>row[1])]);
+    const identify = (raw, alt='') => {
+      if (raw.length<4) return '';
+      if (titles.has(raw)) return raw;
+      // 두 위치에서 서로 다른 글자가 뭉칠 때 양쪽에서 확인된 글자를 합쳐 대조한다.
+      const close=[...titles].filter(n=>n.length===raw.length &&
+        [...n].filter((ch,i)=>ch!==raw[i] && ch!==alt[i]).length<=(alt ? 0 : 1));
+      return close.length===1 ? close[0] : '';
+    };
+    const heading=await read(0,1.04,.9,.26,'title');
+    let name=identify(heading);
+    if (!name) {
+      const label=await read(.015,.51,.41,.155,'banner');
+      name=identify(label) || (heading.length===label.length && identify(heading,label));
+    }
+    if (name) pack.name=name;
+    else if (heading.match(PKRE)) pack.name=heading;
+  } finally {
+    image.close();
+  }
+}
+
 async function ocrPass(w, img, psm) {
   await w.setParameters({
     tessedit_pageseg_mode: psm
@@ -1543,7 +1616,12 @@ async function ocrPass(w, img, psm) {
   const {
     data
   } = await w.recognize(img);
-  return parse(data.text)
+  const parsed=parse(data.text);
+  if (psm==='3' && parsed.length===1 && parsed[0].notice && data.lines) {
+    try { await readNoticeBanner(w,img,data.lines,parsed[0]); }
+    catch { /* 배너를 읽지 못해도 구성품은 편집할 수 있다. */ }
+  }
+  return parsed;
 }
 let SCANNING = false;
 async function scan(files) {
@@ -1557,14 +1635,19 @@ async function scan(files) {
     toast('인식 중…', 0);
     let R = [];
     for (const f of files) {
-      const up = await upscale(f),
-        P = [await ocrPass(w, f, '3'), await ocrPass(w, up, '6')];
+      const first = await ocrPass(w,f,'3');
+      if (first.length===1 && first[0].notice && first[0].name && first[0].price && Object.keys(first[0].items).length>=2) {
+        R.push(known(first[0]));
+        continue;
+      }
+      const up = await upscale(f);
+      const P = [first, await ocrPass(w,up,'6')];
       let r = mergeAll(P);
       if (!r.length || r.some(p => !p.known && (!p.price || p.unsure.length))) {
         P.push(await ocrPass(w, up, '11'));
         r = mergeAll(P)
       }
-      if (r.length === 1 && !r[0].price) {
+      if (r.length === 1 && !r[0].notice && !r[0].price) {
         try {
           await w.setParameters({
             tessedit_pageseg_mode: '11'
@@ -1621,7 +1704,8 @@ function resHTML() {
         return `<div class="rl" data-i="${i}" data-n="${esc(n)}">${ICON(n)?`<img src="${ICON(n)}" width="22" height="22" alt="">`:''}<span>${kn(n)}</span><input class="rq${(p.unsure||[]).includes(n)?' uq':''}" inputmode="numeric" value="${c}" aria-label="${kn(n)} 수량"><em>${resultItem(n,c)}</em><button class="rx" aria-label="${kn(n)} 빼기">×</button></div>`
       }).join('');
       return `<div class="rp"><div class="rh"><input class="rn" data-i="${i}" value="${esc(p.known?pnR(p.known):p.name?pnR(p.name):'')}" placeholder="패키지 이름"><span class="fi">¥<input class="rpr" data-i="${i}" inputmode="numeric" value="${p.price||''}" placeholder="가격"></span></div>
-    ${p.known?`<div class="ds">${esc(p.known)} · 등록된 상품 정보 적용</div>`:(p.unsure||[]).length||p.notice?`<div class="ds a3">${(p.unsure||[]).length?'빨간색으로 표시된 수량을 확인해 주세요.':'공지 이미지에서 인식한 수량을 확인해 주세요.'}</div>`:''}${rows}
+    ${p.known?`<div class="ds">${esc(p.known)} · 등록된 상품 정보 적용</div>`:p.notice && p.name && pnR(p.name)!==p.name?`<div class="ds" lang="zh-CN">${esc(p.name)}</div>`:''}
+    ${p.unsure?.length?'<div class="ds a3">빨간색으로 표시된 수량을 확인해 주세요.</div>':''}${rows}
     <div class="ln"><input class="ra" data-i="${i}" list="ivl" placeholder="+ 아이템 추가"></div>
     <div class="resultTotals">${resultTotals(p)}</div></div>`
     }).join('') +
@@ -1780,13 +1864,15 @@ setInterval(radar, 2000);
 async function setRadar(on) {
   RADAR = on;
   CLIP = '';
+  let initial;
   if (on) {
     try {
       const r = await clipSig();
+      if (!RADAR) return;
       if (r === null) {
         RADAR = false;
         toast('이 브라우저는 자동 인식을 지원하지 않습니다.')
-      } else CLIP = r.s
+      } else initial = r
     } catch {
       RADAR = false;
       toast('클립보드 권한을 허용해 주세요')
@@ -1795,7 +1881,10 @@ async function setRadar(on) {
   $('#fab').classList.toggle('on', RADAR);
   $('#rdr2').classList.toggle('on', RADAR);
   $('#rdr2').setAttribute('aria-pressed', RADAR);
-  if (RADAR) toast('자동 인식을 시작합니다.')
+  if (RADAR && initial?.b && document.hasFocus() && $('#sbg').hidden) {
+    CLIP=initial.s;
+    scan([initial.b]);
+  } else if (RADAR) toast('자동 인식을 시작합니다.')
 }
 
 function toast(t, ms = 1800) {

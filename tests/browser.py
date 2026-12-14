@@ -71,7 +71,10 @@ with sync_playwright() as p:
     for tab in ("mo", "n", "r", "past", "v", "a"):
         click(f"[data-j={tab}]")
         if tab=="mo":
-            assert "월정액" in page.locator(".row[data-x]").first.inner_text()
+            monthly = page.inner_text("#list")
+            assert "월간 헤드헌팅 패키지" in monthly and "每月寻访组合包" in monthly
+            assert all(t not in monthly for t in ("월헤헌","월정액"))
+            assert "먼슬리 카드" in page.locator(".row[data-x]").first.inner_text()
         if tab=="past":
             click("#pastRows summary")
             assert "¥" in page.inner_text("#pastRows")
@@ -84,7 +87,7 @@ with sync_playwright() as p:
     page.fill("#find","월카")
     click("#searchSales")
     assert page.url.endswith("#all") and page.input_value("#find")=="월카"
-    assert "월정액" in page.inner_text("#list") and "11.8" in page.inner_text("#list")
+    assert "먼슬리 카드" in page.inner_text("#list") and "11.8" in page.inner_text("#list")
     assert "합성옥" in page.inner_text("#list") and "¥30" in page.inner_text("#list")
     page.keyboard.press("Escape")
     assert page.is_hidden("#findBox") and js("document.activeElement.id==='search'")
@@ -111,7 +114,8 @@ with sync_playwright() as p:
     assert "환산" in page.inner_text("#list") and "예상가" in page.inner_text("#list")
     assert not page.locator("#basis").count() and "계산 기준" not in page.inner_text("#list")
     click("#hlp")
-    assert "저장 및 외부 연결" not in page.text_content(".help")
+    assert all(t not in page.text_content(".help") for t in ("저장 및 외부 연결","상점에서 찾기","월헤헌","월정액"))
+    assert "자동 인식을 켜면 클립보드 이미지를 읽습니다." in page.text_content(".help")
     page.get_by_text("페이팔 통화 옵션",exact=True).click()
     help_text = page.inner_text(".help")
     assert "USD 사용이 기본입니다" in help_text
@@ -243,7 +247,7 @@ with sync_playwright() as p:
     page.fill("#find","每月寻访")
     assert page.locator(".row[data-x]:visible").count()==1
     page.fill("#find","합성옥")
-    assert "월정액" in page.inner_text("#list")
+    assert "먼슬리 카드" in page.inner_text("#list")
     click("#endFind")
     click("[data-j=o]")
     click("[data-ck=o6]")
@@ -536,10 +540,19 @@ with sync_playwright() as p:
     assert "판매 종료" not in page.text_content("#vl")
     page.goto(url + "#mc")
     wait("document.querySelector('[data-j=mo]').classList.contains('on')")
-    assert "월정액" in page.inner_text("#list")
+    assert "먼슬리 카드" in page.inner_text("#list")
     assert "30일 누적" in page.inner_text("#list")
     click("[data-x]")
     assert js("Array.from(document.querySelectorAll('.dt span')).every(s=>s.scrollWidth<=s.clientWidth+1)")
+    # 제목이 빠진 중국어 공지에서도 날짜와 하단 추천 배너의 가격을 제외한다.
+    rows = js(r"""parse("2023 年 01 月 01 日 00:00 - 2023 年 01 月 15 日 03:59\n(2) 至 纯 源 石 *51、 十 连 寻 访 凭证 *1、 合 成 玉 *2100、 家 具 零 件 *1000\n¥328  ¥128")""")
+    assert len(rows)==1 and not rows[0]["price"] and rows[0]["notice"]
+    assert rows[0]["items"]=={"至纯源石":51,"十连寻访凭证":1,"合成玉":2100,"家具零件":1000}
+    mixed = js(r"""mergeAll([parse("组合包内容 合成玉＊1,200、龙门币×5000"),parse("每月寻访组合包 ¥168\n每月资金组合包 ¥18")])""")
+    assert len(mixed)==1 and mixed[0]["items"]=={"合成玉":1200,"龙门币":5000}
+    assert not mixed[0]["price"]
+    other = js(r"""mergeAll([parse("每月寻访组合包 ¥68\n至纯源石*13、十连寻访凭证*2")])""")
+    assert other[0]["price"]==68 and other[0]["items"]=={"至纯源石":13,"十连寻访凭证":2}
     js("openResult([{name:'검사',price:30,items:{'合成玉':600}},{name:'두 번째',price:6,items:{}}])")
     page.locator(".rpr").first.fill("88")
     click("#rok")
