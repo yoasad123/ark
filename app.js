@@ -889,7 +889,7 @@ function vlist() {
     } else h += heading + rows;
   }
   const skins = VG === '꾸미기' || (VG === 'all' && q) ? outfitValues(q) : '';
-  const heading = h ? '<div class="vth"><span>아이템 · 상세 보기</span><span>이성</span><span>원화</span></div>' : '';
+  const heading = h ? '<div class="vth"><span>아이템</span><span>이성</span><span>원화</span></div>' : '';
   return (VG==='재료'?tierTabs():'') + ((skins + heading + h) || '<p class="hint">검색 결과가 없습니다.</p>');
 }
 
@@ -899,7 +899,7 @@ function vtab() {
     E = vEntries(),
     gs = VGRP.filter(g => g === '꾸미기' || E.some(e => GRP(e.rep) === g));
   return `${r?`<div class="bx">이성 1 ≈ <span class="hi">${wps.toFixed(2)}원</span> <small>(1트럭 기준)</small></div>`:''}
-  <input class="vq" id="vq" type="search" placeholder="아이템 검색 · 한국어 / 中文" aria-label="아이템 검색" value="${esc(VQ)}">
+  <input class="vq" id="vq" type="search" placeholder="아이템명 · 한국어 / 中文" aria-label="아이템 검색" value="${esc(VQ)}">
   <div class="vgs">${[['all','전체'],...gs.map(g=>[g,VGN[g].replace(/ \(.*\)$/,'')])].map(([g,t])=>`<button data-vg="${g}" aria-pressed="${VG===g}" class="${VG===g?'on':''}">${t}</button>`).join('')}</div>
   <div id="vl">${vlist()}</div>`
 }
@@ -1244,8 +1244,8 @@ function render() {
         e: m === 'a' ? 0 : 1
       },
       sb = (k, t) => `<button data-so="${k}" class="${so===k?'on':''}">${t}${so===k?`<span class="ar">${UP[k]^st.sd?'↑':'↓'}</span>`:''}</button>`;
-    if (r) basis.innerHTML = m==='a' ? '예상가 대비 환산 가치' : `1트럭 기준 · 1뽑 <span class="hi">${fmt(UT())}원</span>`;
-    h += `<div class="row thg"><div class="n">상품</div><div class="v"><i>${sb('p','예상가')}</i><i class="p">${sb('n','뽑')}</i><i>${sb('e',m==='a'?'효율':'1뽑')}</i><i class="ad" aria-label="수량"></i></div></div>` + SEC[tab].map(x=>packageRow(x,m)).join('') + `<div id="empty" role="status" hidden>이 탭에 검색 결과가 없습니다.${tab==='all'?'':'<button class="inlineAction" id="searchSales">판매 중에서 검색</button>'}</div>`;
+    if (r) basis.innerHTML = m==='a' ? '예상가 대비 환산 가치' : `1트럭 기준 1뽑 <span class="hi">${fmt(UT())}원</span>`;
+    h += `<div class="row thg"><div class="n">상품</div><div class="v"><i>${sb('p','예상가')}</i><i class="p">${sb('n','뽑')}</i><i>${sb('e',m==='a'?'효율':'1뽑')}</i><i class="ad" aria-label="수량"></i></div></div>` + SEC[tab].map(x=>packageRow(x,m)).join('') + `<div id="empty" role="status" hidden>검색 결과가 없습니다.${tab==='all'?'':'<button class="inlineAction" id="searchSales">판매 중에서 검색</button>'}</div>`;
   }
   renderNav(tab, SEC);
   const editingValue = tab==='v' && document.activeElement?.id==='vq';
@@ -1271,15 +1271,15 @@ function paypalNotice(c) {
 
 function openHelp() {
   const sections = [
-    ['1위안당 원화', '1트럭(¥648)의 원화 가격을 648로 나눈 값입니다. <b>상단 환율은 수수료 제외</b>, 상품 가격과 장바구니는 수수료 포함입니다.'],
+    ['1위안당 원화', '1트럭(¥648) 원화 가격 ÷ 648<br><b>환율</b>은 수수료 제외, <b>예상가와 장바구니</b>는 수수료 포함입니다.'],
     ['페이팔 통화 옵션', paypalNotice(st.cur==='hkd'?'HKD':'TWD') +
       '<br><br><b>통화 옵션</b><br>• TWD 사용 · HKD 사용 — 카드 발급기관의 환율이 적용됩니다.<br>• USD 사용 — PayPal 환율 적용 · 환전 수수료 1%<br>처음부터 USD로 결제하면 환전 수수료가 없습니다. 통화 옵션이 없는 카드는 결제창에 표시된 통화로 계산하세요.'],
-    ['통화별 가격', '위안 가격에 TWD는 4.61(올림), HKD는 1.15, USD는 0.15를 곱합니다. 알리페이는 건당 ¥200 초과 시 3%를 더합니다. 면제 대상은 수수료 설정에서 변경하세요.'],
-    ['카드 수수료', '트래블은 수수료 0% 기준입니다. 신용·체크는 브랜드와 카드사 수수료에 환율 차이 약 1%를 더합니다. 실제 내역은 <b>청구액으로 계산</b>에서 비교하세요.'],
+    ['통화별 가격', '¥1당 TWD 4.61 · HKD 1.15 · USD 0.15<br>TWD는 총액을 정수로 올립니다.<br>알리페이는 건당 ¥200 초과 시 3% 추가됩니다. 면제 여부는 수수료 설정에서 바꿀 수 있습니다.'],
+    ['카드 수수료', '<b>트래블</b> 0%<br><b>신용·체크</b> 브랜드 수수료 + 카드사 수수료 + 환율 차이 약 1%<br>실제 내역은 <b>청구액으로 계산</b>에서 비교하세요.'],
     ['1뽑과 1트럭', '<b>1뽑</b> = 합성옥 600개 또는 헤드헌팅 허가증 1장<br><b>1트럭</b> = ¥648 · 순오리지늄 185개 · 55.5뽑<br>초회는 금액별 1회입니다. 커널 허가증은 따로 셉니다.'],
-    ['패키지 효율', '<b>예상가</b>는 선택한 통화와 수수료를 적용한 결제 예상액입니다.<br><b>뽑기만</b>은 1트럭 대비 효율입니다. +20%면 같은 금액으로 20% 더 뽑습니다.<br><b>재료 포함</b>은 뽑기와 재료를 1트럭 기준으로 환산합니다. 환산액이 예상가의 1.2배면 효율은 +20%입니다.'],
-    ['장바구니와 한도', '상품마다 따로 결제한 금액을 더합니다. 월간 한도는 이번 달 미구매 기준입니다.<br>먼슬리 카드는 남은 기간을 합쳐 90일까지, 신입 팩의 30일은 별도입니다. 신입·복귀 상품은 전용 탭에서 확인하세요.'],
-    ['스크린샷 추가', '상점이나 공지 이미지를 붙여넣으세요. 인식한 내용을 수정해 <b>내 패키지</b>에 저장할 수 있습니다.<br>자동 인식을 켜면 클립보드 이미지를 읽습니다.'],
+    ['패키지 효율', '<b>뽑기만</b> +20%면 같은 돈으로 1트럭보다 20% 더 뽑습니다.<br><b>재료 포함</b> +20%면 뽑기와 재료의 환산액이 예상가의 1.2배입니다. 환산 기준은 1트럭입니다.'],
+    ['장바구니와 한도', '상품별 결제액을 합산합니다. 월간 한도는 이번 달 미구매 기준입니다.<br>먼슬리 카드는 남은 기간 포함 최대 90일입니다. 신입 팩 30일은 별도입니다.'],
+    ['스크린샷 추가', '상점·공지 이미지를 붙여넣고 결과를 수정한 뒤 <b>내 패키지</b>에 저장하세요.<br>자동 인식을 켜면 클립보드 이미지를 읽습니다.'],
   ];
   const sheet = $('#sheet');
   sheet.innerHTML = `<div class="nm">사용법<button class="shx" aria-label="닫기">×</button></div>
@@ -2195,8 +2195,8 @@ function pastRows(start=0) {
       '</div><div class="ic">'+pastChips(p)+'</div></summary>'+variants.slice(0,4).join('')+
       (variants.length>4?'<details class="older"'+(opened.get(p.key)?' open':'')+'><summary>다른 이름 보기</summary>'+variants.slice(4).join('')+'</details>':'')+'</details>';
   }).join('');
-  return (start?'':'<p class="pastNote">'+(byItems?'같은 가격·구성은 한 줄로 표시':'중국 서버 기준')+
-    (st.rate?' · 현재 환율 적용':'')+'</p>')+cards+(rows.length>limit?'<button class="pastMore">더 보기</button>':'');
+  return (start?'':'<p class="pastNote">'+(byItems?'같은 가격·구성 기준':'중섭 기준')+
+    (st.rate?' · 현재 환율':'')+'</p>')+cards+(rows.length>limit?'<button class="pastMore">더 보기</button>':'');
 }
 function updatePast() {
   pastView.limit=8;
@@ -2860,7 +2860,7 @@ async function fetchPacks() {
   } catch {
     saleRows = ld('saleArchive',SNAP);
     const t = ld('ytt', 0);
-    PKSRC = t ? `(패키지 갱신 실패 · ${md(new Date(t))} 저장본 사용 중)` : '(패키지 갱신 실패 · 내장 데이터 사용 중)'
+    PKSRC = t ? `(패키지 갱신 실패 · ${md(new Date(t))} 저장본 표시)` : '(패키지 갱신 실패 · 기본 목록 표시)'
   }
   pastPacks = saleRecords(saleRows,Date.now());
   PKREADY = true;

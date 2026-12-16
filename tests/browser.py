@@ -736,6 +736,42 @@ with sync_playwright() as p:
     theme.evaluate("document.fonts.ready")
     assert theme.evaluate('''['Chakra Petch','Noto Sans KR'].every(n=>[...document.fonts].some(f=>f.family.includes(n)&&f.status==='loaded'))''')
     assert theme.evaluate("document.querySelector('.og tbody tr:last-child').getBoundingClientRect().bottom<=innerHeight")
+    # 세로에서 가로로 돌려도 선택한 통화·초회·합계와 상품 순서가 유지된다.
+    def check_grid(columns):
+        boxes = theme.locator('.og tr[data-stone]').evaluate_all('''rows => rows.map(row => {
+          const card = row.getBoundingClientRect();
+          const art = row.querySelector('.offer').getBoundingClientRect();
+          const button = row.querySelector('.ad').getBoundingClientRect();
+          const unit = row.cells[3].getBoundingClientRect();
+          return [card.x,card.y,art.height,button.left >= card.left && button.right <= card.right &&
+                  unit.bottom <= card.bottom && (button.bottom <= art.bottom || unit.bottom <= button.top)];
+        })''')
+        assert len(boxes)==6 and all(height>=80 and fits for x,y,height,fits in boxes), boxes
+        assert len(set(x for x,y,*_ in boxes))==columns and len(set(y for x,y,*_ in boxes))==6//columns
+    check_grid(3)
+    theme.click('[data-c=hkd]')
+    theme.click('[data-ot=f]')
+    theme.click('[data-ck=o648f]')
+    selection = 'JSON.stringify([st.cur,st.ot,CART,document.querySelector("#cartb").textContent])'
+    current = theme.evaluate(selection)
+    for width,height,columns in [(320,740,3),(844,390,6),(390,844,3)]:
+        theme.set_viewport_size(dict(width=width,height=height))
+        check_grid(columns)
+        assert theme.evaluate(selection)==current
+        assert theme.evaluate("document.querySelector('.viewport').scrollWidth<=innerWidth")
+    assert theme.evaluate("document.querySelector('.og tbody tr:last-child').getBoundingClientRect().bottom<=document.querySelector('.viewport').clientHeight")
+    theme.click('[data-rm=o648f]')
+    assert not theme.is_visible('#cartbar')
+    theme.click('[data-c=twd]')
+    theme.click('[data-ot=b]')
+    theme.click('.ft summary')
+    assert theme.locator('.ft a:visible').count()==4
+    theme.click('.ft summary')
+    theme.click('[data-j=v]')
+    assert theme.locator('.vgs button').evaluate_all('els=>new Set(els.map(b=>b.offsetTop)).size')==2
+    theme.click('[data-j=past]')
+    assert theme.is_visible('#search') and theme.is_visible('[data-past=events]')
+    theme.click('[data-j=o]')
     # 기본 수량과 추가 수량, 상점 이미지, 장바구니와 뽑기까지 같은 기준으로 계산한다.
     assert not theme.evaluate("performance.getEntriesByType('resource').some(r=>r.name.endsWith('/lobby-amiya.webp'))")
     theme.set_viewport_size({'width':820,'height':910})
