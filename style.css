@@ -698,11 +698,6 @@ body:has(#sbg:not([hidden])) .viewport { overflow: hidden }
   color: #f04452
 }
 
-#fab.on {
-  color: var(--a);
-  background: var(--ab)
-}
-
 .shx {
   float: right;
   width: 36px;
@@ -1221,11 +1216,9 @@ main {
 .mast,
 .tools,
 .ph,
-.import,
 .cap,
 .date,
 .tools button,
-.import button,
 .product,
 .v,
 .ad,
@@ -1260,7 +1253,6 @@ h1 small {
 }
 
 .tools button,
-.import button,
 #search {
   justify-content: center;
   gap: 6px;
@@ -1428,7 +1420,35 @@ h1 small {
 }
 
 /* 상품 비교 */
-.jn { gap: 6px; flex-wrap: wrap }
+.jn { gap: 6px }
+#jn button {flex:1;white-space:nowrap}
+#packGroups {
+  display:flex;align-items:center;gap:0 4px;flex-wrap:wrap;
+  margin-top:6px;border-bottom:1px solid var(--g)
+}
+#packGroups button {
+  min-height:38px;padding:0 clamp(7px,2vw,14px);font-size:14px;font-weight:600;
+  color:var(--s);border-bottom:2px solid transparent
+}
+#packGroups .on {color:var(--a);border-color:currentColor}
+#packBasis {color:var(--s);font-size:14px;word-break:keep-all}
+#packBasis .hi {white-space:nowrap}
+#packBasis:not([hidden]) + #search {
+  order:1;width:36px;min-height:36px;margin-left:4px;border-radius:50%;color:var(--t)
+}
+#search[aria-expanded=true] {background:var(--ab);color:var(--a)}
+#packBasis:not([hidden]) + #search[aria-expanded=true] {color:var(--a)}
+#packGroups:not([hidden]) ~ .ph {margin:10px 0 0}
+@media(max-width:620px) {
+  #packBasis {font-size:12px}
+  #packGroups:not([hidden]) ~ .ph {margin-top:6px}
+  #packBasis:not([hidden]) + #search {margin-left:0;width:32px}
+  .ph:has(#packBasis:not([hidden])) .seg button {padding-inline:7px;white-space:nowrap}
+}
+@media(max-width:410px) {
+  #packGroups {gap:0}
+  #packGroups button {font-size:13px;padding:0 6px;flex:auto}
+}
 .jn button {
   background: var(--l);
   color: var(--t);
@@ -1760,18 +1780,6 @@ h1 small {
   overflow-wrap: anywhere
 }
 
-.import button {
-  font-size: 14px
-}
-
-.import #fab {
-  color: var(--a)
-}
-
-#rdr2 {
-  margin-left: auto
-}
-
 #rdr2:before {
   content: '';
   width: 26px;
@@ -1870,8 +1878,7 @@ h1 small {
   }
 
   .jn button:not(.on):hover,
-  .tools button:hover,
-  .import button:hover {
+  .tools button:hover {
     color: var(--a)
   }
 
@@ -1891,11 +1898,7 @@ h1 small {
   font-style: normal
 }
 
-.mast .import { margin-left: auto; padding: 0; border: 0; gap: 12px }
 .mast .tools { margin-left: 8px; gap: 6px }
-.mast .tools span { display: none }
-.mast #rdr2 { margin-left: auto }
-#fab { padding: 0 12px; border-radius: 22px; background: var(--ab) }
 
 .ph {
   margin-bottom: 12px
@@ -1938,7 +1941,6 @@ h1 small {
 @media(max-width:760px) {
   main { padding: 0 20px 28px }
   .mast { padding: 17px 0 }
-  .mast .import { order: 3; width: 100%; padding-top: 8px }
   h1 {
     font-size: 21px
   }
@@ -1961,23 +1963,6 @@ h1 small {
 
   .tools button {
     width: 34px
-  }
-
-  .tools span {
-    display: none
-  }
-
-  .mast .import {
-    padding: 6px 0 0;
-    gap: 14px
-  }
-
-  .import button {
-    font-size: 13px
-  }
-
-  #fab svg {
-    width: 17px
   }
 
   h1 {
@@ -2008,19 +1993,7 @@ h1 small {
     padding-inline: clamp(4px, 1.8vw, 10px)
   }
 
-  .jn:has(button:nth-child(7)) {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding: 8px 0
-  }
-
   #schedule { margin-top: 6px }
-  .jn:has(button:nth-child(9)) { grid-template-columns:repeat(3,minmax(0,1fr)) }
-
-  .jn:has(button:nth-child(7)) button {
-    min-height: 38px
-  }
-
   .ph {
     margin: 10px 0 6px;
     gap: 2px
@@ -2510,22 +2483,107 @@ h1 small {
 @media(min-width:761px) {
   html:not(.rhodes) .mast {flex-wrap:nowrap}
   html:not(.rhodes) h1 {flex:none}
-  html:not(.rhodes) .mast .import {gap:6px}
-  html:not(.rhodes) #fab {padding-inline:8px}
-  html:not(.rhodes) .mast .import button {font-size:13px;white-space:nowrap}
   html:not(.rhodes) .mast .tools {gap:3px}
   html:not(.rhodes) .themeSwitch button {padding-inline:6px}
 }
-@media(max-width:374px) {
+@media(max-width:389px) {
   .themeSwitch button {padding-inline:5px}
-  .tools #hlp,.tools #th {width:30px}
+  .tools #moreTools summary,.tools #th {width:32px}
 }
 @media(max-width:340px) {
   html:not(.rhodes) h1 {font-size:16px}
   html:not(.rhodes) .mast .tools {gap:1px}
+  html:not(.rhodes) .themeSwitch button {padding-inline:4px}
+}
+
+/* 스크린샷과 사용법 */
+#moreTools {position:relative;z-index:5}
+#moreTools summary {
+  display:grid;place-items:center;position:relative;cursor:pointer;
+  width:36px;height:36px;list-style:none;border-radius:50%;color:var(--s)
+}
+#moreTools summary::-webkit-details-marker {display:none}
+#moreTools[open] summary,#moreTools summary:hover {background:var(--l);color:var(--a)}
+#moreTools:has(#rdr2.on) summary::after {
+  content:'';position:absolute;right:3px;top:3px;width:7px;height:7px;
+  border-radius:50%;background:#00bf91
+}
+.toolPanel {
+  position:absolute;right:0;top:calc(100% + 6px);width:206px;
+  background:var(--b);border:1px solid var(--g);border-radius:14px;
+  padding:6px;box-shadow:0 6px 24px #0002
+}
+#moreTools button {
+  justify-content:flex-start;width:100%;min-height:44px;gap:10px;padding:0 10px;
+  background:transparent;color:var(--t);border-radius:9px;font-size:14px
+}
+#moreTools button:hover,#moreTools button:focus-visible {background:var(--l);color:var(--a)}
+#moreTools #rdr2::before {margin-inline:-3px}
+#moreTools #hlp {border-top:1px solid var(--g);border-radius:0}
+#moreTools #fab {color:var(--a)}
+#pickups summary em {display:none}
+@media(max-width:1079px) {
+  #schedule:has(#pickups:not([hidden])) {position:relative;--side:clamp(96px,27vw,138px)}
+  #schedule:has(#pickups:not([hidden])) #eventBanner {margin-right:var(--side)}
+  #eventBanner > * {min-height:60px;gap:8px;padding:7px 8px}
+  #eventBanner img {width:35%;max-width:150px;object-fit:cover;height:42px}
+  #eventBanner small {font-size:11px}
+  #eventBanner:not([hidden]) + #pickups {border-top:0}
+  #eventBanner:not([hidden]) + #pickups summary {
+    position:absolute;right:0;top:8px;width:var(--side);padding:0 6px 0 10px;
+    border-left:1px solid var(--g);display:grid;grid-template-columns:minmax(0,1fr) auto;
+    gap:3px;align-content:center
+  }
+  #eventBanner:not([hidden]) + #pickups summary span {display:none}
+  #eventBanner:not([hidden]) + #pickups summary em {
+    display:block;grid-column:1;font-size:12px;color:var(--s);font-style:normal;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+  }
+  #eventBanner:not([hidden]) + #pickups summary::after {grid-column:2;grid-row:1/3}
 }
 
 /* 로도스 — 로비와 구매센터 */
+@font-face {
+  font-family:'Chakra Petch';
+  src:url('vendor/ChakraPetch-ui.woff2') format('woff2');
+  font-weight:700;font-display:swap
+}
+@font-face {
+  font-family:'Noto Sans KR';
+  src:url('vendor/NotoSansKR-ui.woff2') format('woff2');
+  font-weight:750;font-display:swap
+}
+.rhodes :is(h1,.ph h2,#jn button,.cap b) {
+  font-family:'Noto Sans KR','Pretendard Variable',sans-serif
+}
+.rhodes :is(#cur b,#cur strong,.og .price,.v .price,.og td:nth-child(4),.v i:nth-child(3),.pastCost) {
+  letter-spacing:0;
+  font-family:'Chakra Petch','Pretendard Variable',sans-serif
+}
+.rhodes #moreTools summary {background:#151d23dd;color:white}
+.rhodes .toolPanel,.rhodes #moreTools button {border-radius:0}
+.rhodes .mast #th,.rhodes #moreTools summary {border-radius:0}
+.row[data-x]:not(.open) .ic {display:none}
+#list.searching .row[data-x]:not(.open) .ic {display:flex}
+.rhodes .n>div:has(.packArt) {display:flex;align-items:center;gap:10px}
+.rhodes .packArt {flex:none;width:56px;aspect-ratio:4/3;background:var(--cover) center / cover}
+.rhodes .packArt + .expand {min-width:0}
+@media(min-width:621px) {
+  .rhodes .row[data-x] {align-items:center;padding:13px 0}
+  .rhodes .n:has(.packArt) {position:relative;padding-left:70px;min-height:46px}
+  .rhodes .packArt {width:60px;position:absolute;top:0;left:0}
+}
+@media(max-width:620px) {
+  .row[data-x] {padding-block:9px}
+  .row[data-x] .ad {top:9px}
+  .rhodes .packArt + .expand {display:block}
+  .rhodes .packArt + .expand .shopName {line-height:1.25}
+  #jn {gap:4px}
+}
+@media(max-width:620px) {
+  .rhodes .n>div:has(.packArt) {gap:7px;padding-top:0}
+  .rhodes .packArt {width:44px}
+}
 .rhodes {
   --t:#1e252b; --s:#525f69; --g:#cdd3d6; --l:#e4e8ea; --b:#fff; --a:#00678d; --ab:#d3f1fc;
   --scene:url('i/lobby-day.webp'); --panel:rgb(250 252 253 / .95);
@@ -2556,11 +2614,8 @@ h1 small {
 .rhodes h1 {position:relative;padding-left:59px;font-weight:800;letter-spacing:-.04em;text-shadow:0 1px 6px #0009}
 .rhodes h1 small {font-size:12px;letter-spacing:.06em;color:#eef3f6}
 .rhodes .tower {display:block;position:absolute;left:0;top:0;width:48px;filter:drop-shadow(0 1px 4px #0006)}
-.rhodes .mast .import,.rhodes .mast .tools {gap:4px}
+.rhodes .mast .tools {gap:4px}
 .rhodes .mast button {border-radius:0;background:#151d23dd;color:#fff;min-height:38px;font-weight:600}
-.rhodes .mast #hlp,.rhodes .mast #th {width:36px;border-radius:0}
-.rhodes .mast #fab,.rhodes #rdr2 {padding-inline:14px}
-.rhodes .mast #fab {color:white;background:#151d23dd;border-left:3px solid var(--cyan);border-radius:0}
 .rhodes .themeSwitch {background:none;padding:0;border-radius:0}
 .rhodes .themeSwitch button {padding-inline:13px}
 .rhodes .themeSwitch button[aria-pressed=true] {color:#fff;background:#00789e;box-shadow:inset 0 -3px #58e4ff}
@@ -2590,9 +2645,9 @@ h1 small {
   content:'';position:absolute;width:64px;height:50px;right:0;bottom:0;z-index:-1;
   background:currentColor;opacity:.06;clip-path:polygon(0 100%,78% 0,100% 28%,100% 50%,78% 22%,17% 100%);
 }
-.rhodes #cur b {font-size:17px;font-weight:800}
+.rhodes #cur b {font-size:17px;font-weight:700}
 .rhodes #cur small {color:var(--s)}
-.rhodes #cur strong {font-size:clamp(20px,1.8vw,26px);width:100%;margin:0;font-weight:730;letter-spacing:-.035em}
+.rhodes #cur strong {font-size:clamp(20px,1.8vw,26px);width:100%;margin:0;font-weight:700;letter-spacing:.01em}
 .rhodes #cur button.on {
   color:white;background:linear-gradient(115deg,#005e82,#0084ad);box-shadow:inset 0 -3px #41d7ff;
 }
@@ -2705,9 +2760,7 @@ h1 small {
   .rhodes {--content:100%;--edge:20px;--inset:14px}
   .rhodes main {max-width:850px;position:relative}
   .rhodes main::before {position:absolute;width:420px;height:420px;inset:4px auto auto 41%}
-  .rhodes .mast {padding:16px 0 25px;min-height:168px;align-content:space-between;align-items:flex-start}
-  .rhodes .mast .import {order:3;width:100%;justify-content:flex-end;padding:0;gap:4px}
-  .rhodes .mast #rdr2 {margin:0}
+  .rhodes .mast {padding:16px 0 25px;min-height:116px;align-items:flex-start}
   .rhodes .quote {margin-bottom:12px}
   .rhodes #schedule {background:var(--l);margin-top:12px}
   .rhodes #eventBanner > * {border-radius:0}
@@ -2718,9 +2771,9 @@ h1 small {
   .rhodes .tower {width:38px}
   .rhodes h1 {padding-left:44px;font-size:18px}
   .rhodes main::before {width:338px;height:338px;left:44%}
-  .rhodes .mast {padding:13px 0;min-height:147px}
+  .rhodes .mast {padding:13px 0;min-height:112px}
   .rhodes .mast button {min-height:35px}
-  .rhodes .mast #fab,.rhodes #rdr2,.rhodes .themeSwitch button {padding-inline:10px}
+  .rhodes .themeSwitch button {padding-inline:10px}
   .rhodes #cur b {font-size:15px}
   .rhodes #cur strong {font-size:18px}
   .rhodes .jn button {font-size:13px;padding:0 6px}
@@ -2732,17 +2785,15 @@ h1 small {
   .rhodes main {padding-bottom:0}
   .rhodes .mast {
     display:grid;grid-template-columns:1fr max-content;align-items:center;
-    gap:6px 0;min-height:144px;padding:12px 12px 9px;
+    gap:6px 0;min-height:106px;padding:12px 12px 9px;
   }
-  .rhodes main::before {width:396px;height:396px;left:22%;top:-5px}
+  .rhodes main::before {width:320px;height:320px;left:21%;top:-9px}
   .rhodes .tower {display:none}
   .rhodes h1,.rhodes .mast .tools {grid-column:2;justify-self:end}
   .rhodes h1 {font-size:21px;text-align:right;line-height:1.1;padding:0;text-shadow:0 1px 5px #000}
   .rhodes h1 small {letter-spacing:0}
   .rhodes .mast .themeSwitch button {padding-inline:14px}
-  .rhodes .mast #hlp,.rhodes .mast #th {width:34px}
-  .rhodes .mast .import {grid-column:1/-1}
-  .rhodes .mast #rdr2,.rhodes .mast #fab {font-size:12px;padding-inline:8px}
+  .rhodes .mast #th,.rhodes #moreTools summary {width:34px}
   .rhodes .cap {padding-block:4px;margin-bottom:6px;font-size:11px}
   .rhodes .cap b {font-size:14px;margin-right:2px}
   .rhodes #pay {font-size:12px;padding-left:7px;gap:4px}
@@ -2755,10 +2806,7 @@ h1 small {
   .rhodes #cur strong {font-size:clamp(14px,4.1vw,18px)}
   .rhodes .rates {padding-bottom:9px}
   .rhodes .quote {margin-bottom:6px}
-  .rhodes .jn:has(button) {padding:0;gap:1px;justify-content:flex-start}
   .rhodes .jn button {min-height:38px}
-  .rhodes .jn:has(:nth-child(7):last-child) {display:flex}
-  .rhodes .jn:has(:nth-child(7):last-child) button {flex:1 1 23%}
   .rhodes .jn button.on {box-shadow:inset 0 3px var(--orange)}
   .rhodes .ph {margin:10px 0 6px}
   .rhodes .ph h2::before {margin-right:6px}
@@ -2773,9 +2821,8 @@ h1 small {
 @media(max-width:374px) {
   .rhodes {--inset:7px}
   .rhodes .mast {padding-inline:7px}
-  .rhodes main::before {width:360px;height:360px;top:-4px}
+  .rhodes main::before {width:312px;height:312px;top:-9px}
   .rhodes h1 {font-size:19px}
-  .rhodes .mast .import {justify-content:space-between}
   .rhodes .mast .tools {gap:2px}
   .rhodes .mast .themeSwitch button {padding-inline:12px}
   .rhodes .product::before {display:none}

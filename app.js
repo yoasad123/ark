@@ -635,12 +635,34 @@ function vcell(x, m) {
   return `<i>${wonPrice(x.p)}</i><i class="p">${pulls}</i><i class="${GOOD(E.r)?'gn':''}">${isNaN(E.u)?NA:fmt(E.u)+'원'}${isNaN(E.r)||!tlab(E.r)?'':`<small class="${PL(E.r)}">${tlab(E.r)}</small>`}</i>`
 }
 
+const packArt = new Map([
+  ['月卡', 'card'],
+  ['每月寻访组合包', 'headhunt'],
+  ['每月芯片自选组合包', 'chips'],
+  ['每月资金组合包', 'lmd'],
+  ['每月作战记录组合包', 'records'],
+  ['每月材料自选组合包', 'materials'],
+  ['新人组合包2023', 'start'],
+  ['新人同调补给包', 'supply'],
+  ['新人寻访组合包', 'hire'],
+  ['新人月卡组合包', 'monthly'],
+  ['新人养成组合包', 'growth'],
+  ['新人特训组合包', 'train'],
+  ['新人家具组合包', 'decor'],
+  ['新人适应补给包', 'adapt'],
+  ['归航定制礼盒', 'return'],
+  ['归航适应礼盒', 'choice'],
+  ['归航中坚寻访礼包', 'kernel'],
+]);
+
 function packageRow(x, mode) {
+  const cover = x.g !== 'u' && packArt.get(x.name);
+  const art = cover ? `<i class="packArt" aria-hidden="true" style="--cover:url('i/pack-${cover}.webp')"></i>` : '';
   const op = OPEN.has(x.id);
   const info = segs([x.sp, x.e, x.d ? `<span class="nt">${x.d}</span>` : '']);
   const items = op ? chipsD(x) : x.ch;
   return `<div class="row${op?' open':''}" data-x="${x.id}" aria-expanded="${op}">
-    <div class="n"><div><button class="expand" aria-expanded="${op}">
+    <div class="n"><div>${art}<button class="expand" aria-expanded="${op}">
       <span>${x.nm}<svg class="cv" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></span>${x.cn}
     </button></div><small>${info}</small></div>
     <div class="v">${vcell(x,mode)}${adb(x.id)}</div>
@@ -963,6 +985,7 @@ const limitedDay = x => x.g==='a' ? pastPacks.find(p=>p.name===x.name && p.end>D
 function filterProducts() {
   if ($('#pastRows')) return updatePast();
   const query = searchKey($('#find').value);
+  $('#list').classList.toggle('searching', !!query);
   let count = 0;
   for (const row of document.querySelectorAll('#list [data-x]')) {
     const x = PKM[row.dataset.x];
@@ -1106,7 +1129,7 @@ function renderEvent(tab, limited) {
     const {day,name,end,rerun,packages} = event;
     const until = koreaTime(end);
     const body = `<img src="i/events/${day}.webp" alt="">
-      <span><strong>${rerun?'<em>복각</em>':''}${name}</strong><small>스테이지 ${until}까지 (한국 시간)</small></span>`;
+      <span><strong>${rerun?'<em>복각</em>':''}${name}</strong><small title="스테이지 종료 시간">한국 ${until} 종료</small></span>`;
     box.innerHTML = packages && limited && tab!=='a'
       ? `<a href="#a" aria-label="${name} 한정 패키지 보기, 한국 시간 ${until} 종료">${body}</a>`
       : `<div>${body}</div>`;
@@ -1119,7 +1142,10 @@ function renderEvent(tab, limited) {
   const key = pools.map(p=>p.day).join(',');
   if (details.dataset.pools !== key) {
     details.dataset.pools = key;
-    $('#pickups summary span').textContent = pools.map(p=>p.label || p.six).join(' · ');
+    const labels = pools.map(p=>p.label || p.six);
+    $('#pickups summary').setAttribute('aria-label','현재 픽업 '+labels.join(' · '));
+    $('#pickups summary span').textContent = labels.join(' · ');
+    $('#pickups summary em').textContent = labels[0] + (labels.length>1 ? ' 외 '+(labels.length-1) : '');
     $('#pickupList').innerHTML = pools.map(p=>`
       <div class="pool">
         <div><strong>${p.title}</strong><small>${koreaTime(p.end)} 종료</small></div>
@@ -1129,6 +1155,23 @@ function renderEvent(tab, limited) {
           <div><b>5★</b><span>${p.five}</span></div>
         </div>
       </div>`).join('');
+  }
+}
+
+function renderNav(tab, sections) {
+  const groups = $('#packGroups');
+  const keys = Object.keys(sections).filter(k=>!['o','past','v'].includes(k));
+  const active = keys.includes(tab);
+  groups.hidden = !active;
+  $('#packages').hidden = !keys.length;
+  if (groups.dataset.keys !== keys.join(',')) {
+    groups.dataset.keys = keys.join(',');
+    groups.innerHTML = keys.map(k=>`<button data-j="${k}">${TABN[k]}</button>`).join('');
+  }
+  for (const button of document.querySelectorAll('#jn button,#packGroups button')) {
+    const selected = button.id === 'packages' ? active : button.dataset.j === tab;
+    button.classList.toggle('on',selected);
+    button.setAttribute('aria-pressed',selected);
   }
 }
 
@@ -1158,6 +1201,9 @@ function render() {
   $('.ph h2').textContent = ({
     all:'판매 중인 패키지', v:'아이템 가치표', o:TABN.o, u:TABN.u, past:TABN.past
   })[tab] || TABN[tab] + ' 패키지';
+  const basis = $('#packBasis');
+  basis.hidden = !r || ['o','v','past'].includes(tab);
+  $('.ph h2').hidden = !basis.hidden;
   $('#pastMode').hidden = tab!=='past';
   $('#pastMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.past===pastView.mode));
   $('#find').placeholder = tab==='past' ? '이벤트·패키지·구성품·위안 가격' : '상품명·구성품·위안 가격';
@@ -1177,10 +1223,10 @@ function render() {
         e: m === 'a' ? 0 : 1
       },
       sb = (k, t) => `<button data-so="${k}" class="${so===k?'on':''}">${t}${so===k?`<span class="ar">${UP[k]^st.sd?'↑':'↓'}</span>`:''}</button>`;
-    if (r) h += `<div class="bx">${m==='a'?'효율 · 예상가 대비 환산 가치':`1트럭 기준 · 1뽑 <span class="hi">${fmt(UT())}원</span>`}</div>`;
+    if (r) basis.innerHTML = m==='a' ? '예상가 대비 환산 가치' : `1트럭 기준 · 1뽑 <span class="hi">${fmt(UT())}원</span>`;
     h += `<div class="row thg"><div class="n">상품</div><div class="v"><i>${sb('p','예상가')}</i><i class="p">${sb('n','뽑')}</i><i>${sb('e',m==='a'?'효율':'1뽑')}</i><i class="ad" aria-label="수량"></i></div></div>` + SEC[tab].map(x=>packageRow(x,m)).join('') + `<div id="empty" role="status" hidden>이 탭에 검색 결과가 없습니다.${tab==='all'?'':'<button class="inlineAction" id="searchSales">판매 중에서 검색</button>'}</div>`;
   }
-  $('#jn').innerHTML = Object.entries(SEC).map(([g]) => `<button data-j="${g}" class="${g===tab?'on':''}">${TABN[g]}</button>`).join('');
+  renderNav(tab, SEC);
   const editingValue = tab==='v' && document.activeElement?.id==='vq';
   const selection = editingValue && [$('#vq').selectionStart,$('#vq').selectionEnd];
   $('#list').innerHTML = h;
@@ -1193,7 +1239,7 @@ function render() {
   if ($('#search').hidden && filterOpen) toggleSearch(false);
   else if (filterOpen && tab!=='past') filterProducts();
   renderRates();
-  document.querySelectorAll('main .seg button,.jn button').forEach(b => b.setAttribute('aria-pressed', b.classList.contains('on')));
+  document.querySelectorAll('main .seg button').forEach(b => b.setAttribute('aria-pressed', b.classList.contains('on')));
   cartB();
   if (!$('#sbg').hidden && $('#sheet .cartTitle')) $('#sheet').innerHTML = cartHTML();
 }
@@ -1902,13 +1948,12 @@ async function setRadar(on) {
       toast('클립보드 권한을 허용해 주세요')
     }
   }
-  $('#fab').classList.toggle('on', RADAR);
-  $('#rdr2').classList.toggle('on', RADAR);
-  $('#rdr2').setAttribute('aria-pressed', RADAR);
+  reflectRadar();
   if (RADAR && initial?.b && document.hasFocus() && $('#sbg').hidden) {
     CLIP=initial.s;
     scan([initial.b]);
-  } else if (RADAR) toast('자동 인식을 시작합니다.')
+  } else if (RADAR) toast('클립보드 이미지를 자동으로 읽습니다.')
+  else if (!on) toast('자동 인식을 껐습니다.')
 }
 
 function toast(t, ms = 1800) {
@@ -2196,6 +2241,7 @@ function openS() {
   sheet.setAttribute('aria-label', title?.firstChild?.textContent.trim() || '패키지 수정');
   $('#toast').classList.remove('on');
   if ($('#sbg').hidden) {
+    dismissTools();
     LAST = document.activeElement;
     $('#sbg').hidden = false;
     $('main').inert = $('#cartbar').inert = true;
@@ -2520,7 +2566,32 @@ function syncHash() {
 }
 addEventListener('hashchange', syncHash);
 addEventListener('popstate', syncHash);
-$('#hlp').onclick = openHelp;
+const toolsMenu = $('#moreTools');
+function dismissTools() {
+  if (!toolsMenu.open) return;
+  toolsMenu.open = false;
+  toolsMenu.querySelector('summary').focus({preventScroll:true});
+}
+toolsMenu.addEventListener('keydown', e=>{
+  if (e.key === 'Escape') dismissTools();
+});
+document.addEventListener('click', e=>{
+  if (!toolsMenu.contains(e.target)) toolsMenu.open = false;
+});
+document.addEventListener('focusin', e=>{
+  if (!toolsMenu.contains(e.target)) toolsMenu.open = false;
+});
+$('#hlp').onclick = () => { dismissTools(); openHelp(); };
+$('#packages').onclick = () => {
+  const first = $('#packGroups [data-j]');
+  if (first && st.tab !== first.dataset.j) goTab(first.dataset.j, 1);
+};
+$('#packGroups').onclick = e => {
+  const tab = e.target.closest('[data-j]');
+  if (!tab) return;
+  goTab(tab.dataset.j, 1);
+  $('#packGroups .on')?.focus({preventScroll:true});
+};
 $('#jn').onclick = e => {
   const b = e.target.closest('[data-j]');
   if (!b) return;
@@ -2686,11 +2757,16 @@ $('#list').addEventListener('click', e => {
   });
   active?.scrollIntoView({block:'nearest', inline:'nearest'});
 }, true);
-$('#fab').onclick = () => $('#file').click();
-$('#rdr2').onclick = () => setRadar(!RADAR);
-$('#rdr2').classList.toggle('on', RADAR);
-$('#rdr2').setAttribute('aria-pressed', RADAR);
-$('#fab').classList.toggle('on', RADAR);
+$('#fab').onclick = () => { dismissTools(); $('#file').click(); };
+$('#rdr2').onclick = () => { dismissTools(); setRadar(!RADAR); };
+function reflectRadar() {
+  $('#rdr2').classList.toggle('on', RADAR);
+  $('#rdr2').setAttribute('aria-pressed', RADAR);
+  const summary = toolsMenu.querySelector('summary');
+  summary.title = RADAR ? '클립보드 자동 인식 중 · 스크린샷과 사용법' : '스크린샷과 사용법';
+  summary.setAttribute('aria-label', summary.title);
+}
+reflectRadar();
 $('#file').onchange = e => {
   if (e.target.files.length) scan([...e.target.files]);
   e.target.value = ''

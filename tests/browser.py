@@ -31,8 +31,10 @@ def serve(route):
         route.fulfill(path=root/address.split('/')[-1], content_type="text/css" if address.endswith(".css") else "text/javascript")
     elif address.startswith(url+"i/events/") and address.endswith(".webp"):
         route.fulfill(path=root/"i/events"/address.split("/")[-1], content_type="image/webp")
-    elif address.startswith(url+"i/lobby-") and address.endswith(".webp"):
+    elif address.startswith((url+"i/lobby-",url+"i/pack-")) and address.endswith(".webp"):
         route.fulfill(path=root/"i"/address.split("/")[-1], content_type="image/webp")
+    elif address in {url+'vendor/ChakraPetch-ui.woff2',url+'vendor/NotoSansKR-ui.woff2'}:
+        route.fulfill(path=root/"vendor"/address.split("/")[-1], content_type="font/woff2")
     elif not offline and 'currency-api@2026-12-' in address:
         day = address.split('@')[-1].split('/')[0]
         if day=="2026-12-09":
@@ -55,7 +57,11 @@ with sync_playwright() as p:
     page.set_default_timeout(3500)
     page.clock.set_fixed_time("2026-12-13T04:00:00Z")
     page.goto(url + "#o")
-    click = lambda selector: page.locator(selector).first.click()
+    def click(selector):
+        button = page.locator(selector).first
+        if selector.startswith('[data-j=') and not button.is_visible():
+            page.locator('#packages').click()
+        button.click()
     js = page.evaluate
     # CSP에서 eval을 허용하지 않고 실제 배포와 같은 조건으로 확인한다.
     def wait(condition, target=page, timeout=3500):
@@ -67,7 +73,21 @@ with sync_playwright() as p:
 
     wait("document.querySelector('#crl').textContent.includes('실패')")
     assert not js("document.documentElement.classList.contains('rhodes')")
-    assert not js("performance.getEntriesByType('resource').some(x=>x.name.includes('/lobby-'))")
+    assert page.locator('#jn button:visible').all_text_contents()==['오리지늄','패키지','판매 기록','가치표']
+    assert page.is_hidden('#packGroups') and page.is_hidden('#fab') and page.is_hidden('#rdr2')
+    click('#moreTools summary')
+    assert page.is_visible('#rdr2') and page.is_visible('#fab')
+    page.keyboard.press('Escape')
+    assert page.is_hidden('#fab') and js("document.activeElement.matches('#moreTools summary')")
+    click('#moreTools summary')
+    click('#packages')
+    assert page.is_hidden('#fab') and page.is_visible('[data-j=mo]') and page.url.endswith('#all')
+    assert page.is_hidden('.row[data-x] .ic')
+    click('.row .expand')
+    assert page.is_visible('.row.open .ic')
+    click('.row.open .expand')
+    click('[data-j=o]')
+    assert not js("performance.getEntriesByType('resource').some(x=>/lobby-|pack-|ui[.]woff2/.test(x.name))")
     # 처음 접속한 브라우저에서 모든 외부 연결이 실패해도 위안 가격으로 비교할 수 있다.
     assert js("!st.rate") and page.locator(".og tbody tr").count()==6
     assert "¥648" in page.inner_text(".og") and "55.5" in page.inner_text(".og")
@@ -115,8 +135,9 @@ with sync_playwright() as p:
     click("#endFind")
     assert js("document.activeElement.id==='search'")
     click("[data-m=a]")
-    assert "환산" in page.inner_text("#list") and "예상가" in page.inner_text("#list")
+    assert "예상가 대비 환산 가치" in page.inner_text("#packBasis") and "예상가" in page.inner_text("#list")
     assert not page.locator("#basis").count() and "계산 기준" not in page.inner_text("#list")
+    click("#moreTools summary")
     click("#hlp")
     assert all(t not in page.text_content(".help") for t in ("저장 및 외부 연결","상점에서 찾기","월헤헌","월정액"))
     assert "자동 인식을 켜면 클립보드 이미지를 읽습니다." in page.text_content(".help")
@@ -133,6 +154,7 @@ with sync_playwright() as p:
     wait("!history.state?.sh")
     click("[data-m=g]")
     click("[data-j=o]")
+    click("#moreTools summary")
     click("#hlp")
     page.get_by_text("1뽑과 1트럭",exact=True).click()
     assert "합성옥 600" in page.inner_text(".help")
@@ -438,6 +460,8 @@ with sync_playwright() as p:
     click('#pok')
     wait('!history.state?.sh')
     wait('feeP()===2.35',other)
+    if other.locator('#packGroups').is_hidden():
+        other.locator('#packages').click()
     other.locator('[data-j=all]').click()
     assert js('JSON.parse(localStorage.pay5).p.fee===2.35')
     other.locator("#resetCart").click(timeout=4000)
@@ -669,7 +693,8 @@ with sync_playwright() as p:
     timer.clock.fast_forward(12*3600000-1)
     assert '내스티' not in pools.inner_text()
     timer.clock.fast_forward(1)
-    assert '내스티 · 표준 · 커널' in pools.inner_text()
+    assert '내스티 · 표준 · 커널' in pools.locator('summary').get_attribute('aria-label')
+    assert '내스티 외 2' in pools.inner_text()
     for title in ('진실 너머 600미터','케언 · 재신타','12/30 05:00','치우바이','사가 · 헬라그'):
         assert title in pools.inner_text(), title
     assert timer.locator('.pool').count()==3
@@ -694,6 +719,27 @@ with sync_playwright() as p:
     theme.goto(url+'?theme=rhodes#o')
     wait("PKREADY && st.rate",theme)
     assert theme.locator('[data-theme=rhodes]').get_attribute('aria-pressed')=='true'
+    theme.evaluate("document.fonts.ready")
+    assert theme.evaluate('''['Chakra Petch','Noto Sans KR'].every(n=>[...document.fonts].some(f=>f.family.includes(n)&&f.status==='loaded'))''')
+    assert theme.evaluate("document.querySelector('.og tbody tr:last-child').getBoundingClientRect().bottom<=innerHeight")
+    theme.click('#packages')
+    theme.click('[data-j=mo]')
+    assert theme.url.endswith('#mo') and theme.is_visible('#packBasis')
+    assert theme.locator('.packArt:visible').count()==6 and theme.is_hidden('.row .ic')
+    theme.click('[data-theme=base]')
+    assert theme.is_hidden('.packArt') and theme.url.endswith('#mo')
+    theme.click('[data-theme=rhodes]')
+    theme.click('#moreTools summary')
+    with theme.expect_file_chooser() as chooser:
+        theme.click('#fab')
+    assert chooser.value.is_multiple() and theme.is_hidden('#fab')
+    theme.evaluate("Object.defineProperty(navigator,'clipboard',{value:{read:async()=>[]}})")
+    for enabled in [True,False]:
+        theme.click('#moreTools summary')
+        theme.click('#rdr2')
+        wait('RADAR==='+str(enabled).lower(),theme)
+        assert ('자동 인식 중' in theme.get_attribute('#moreTools summary','aria-label'))==enabled
+    theme.click('[data-j=o]')
     theme.click('#th')
     theme.click('[data-c=hkd]')
     theme.click('[data-ot=f]')

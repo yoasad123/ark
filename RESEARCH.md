@@ -219,3 +219,5 @@
 
 - [로비 주간·야간 테마](https://prts.wiki/w/界面主题一览)와 [상점 화면](https://arknights.wiki.gg/wiki/Store)을 참고했다. 기본 테마에서는 로도스 테마의 배경과 상품 이미지를 불러오지 않는다.
 - [로비 배경](https://arknights.wiki.gg/wiki/Home_Screen/Background)의 Vision·Nighttime, [아미야 기본 일러스트](https://prts.wiki/w/阿米娅), [중섭 오리지늄 상점](https://github.com/ArknightsAssets/ArknightsAssets/tree/cn/assets/torappu/dynamicassets/arts/shop/cash_hub)의 diamond_back 이미지를 WebP로 변환했다. 상점 원본의 번호는 보너스 전 수량이며, 계산기에는 해당 가격대의 실제 지급 수량을 표시한다. 명일방주 이미지의 권리는 Hypergryph 등 각 권리자에게 있다.
+- [PRTS 구매센터](https://prts.wiki/w/采购中心/组合包)의 월간·신입·복귀 상품 그림을 중섭 원문으로 연결했다. 스타터 적응 패키지는 용문폐 10만과 합성옥 800개를 지급하는 2026년판이다. 상품과 연결된 이미지가 없으면 제목과 중섭 원문만 표시한다.
+- [PRTS의 서체 가이드](https://mooncellwiki.github.io/prts-design/foundations/typography)를 참고해 숫자·통화 코드에는 Chakra Petch, 한글 제목에는 Noto Sans KR을 적용했다. 게임 전용 글꼴을 추출하지 않았다. 출처와 라이선스는 [글꼴 안내](vendor/NOTICE.md)에 있다.
