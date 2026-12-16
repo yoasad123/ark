@@ -1251,7 +1251,7 @@ function render() {
   $('#mode').style.display = ['o','v','past'].includes(tab) ? 'none' : '';
   $('#ots').style.display = tab === 'o' ? '' : 'none';
   document.querySelectorAll('#ots button').forEach(b => b.classList.toggle('on', b.dataset.ot === st.ot));
-  document.title = (tab === 'o' ? '' : TABN[tab] + ' · ') + '명일방주 환율 계산기 · 중섭 비리비리';
+  document.title = (tab === 'o' ? '' : TABN[tab] + ' · ') + '명일방주 환율 계산기 · 중국 서버 · 비리비리';
   if (tab === 'o') h += originiumTable();
   else if (tab === 'v') h += vtab();
   else if (tab === 'past') h += pastPage();
