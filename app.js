@@ -919,7 +919,7 @@ function originiumTable() {
       pulls = stones * .3;
     const name = price === 648 && !first;
     const key = 'o' + price + (first ? 'f' : '');
-    return `<tr>
+    return `<tr data-stone="${price}">
       <td><div class="product"><img src="${ICON('至纯源石')}" width="34" height="34" alt="">
         <span><b>${stones}개${name?'<span class="truckLabel"> · 1트럭</span>':''}</b><small>¥${price}<span class="normalBill">${FX[st.cur]?' ('+bill(price,st.cur)+')':a3m(price)}</span></small></span></div></td>
       <td>${wonPrice(price)}<small class="mobileBill">${FX[st.cur]?bill(price,st.cur):a3m(price)}</small></td><td>${fP(pulls)}</td>
@@ -2527,10 +2527,29 @@ $('#jn').onclick = e => {
   goTab(b.dataset.j, 1);
   $('#jn .on')?.focus({preventScroll:true});
 };
+function syncTheme() {
+  const rhodes = document.documentElement.classList.contains('rhodes');
+  const dark = document.documentElement.classList.contains('dark');
+  document.querySelectorAll('.themeSwitch button').forEach(b=>{
+    b.setAttribute('aria-pressed', b.dataset.theme === (rhodes ? 'rhodes' : 'base'));
+  });
+  document.querySelector('meta[name=theme-color]').content = rhodes ? '#192229' : dark ? '#16181c' : '#ffffff';
+}
+$('.themeSwitch').onclick = e => {
+  const theme = e.target.closest('[data-theme]')?.dataset.theme;
+  if (!theme) return;
+  document.documentElement.classList.toggle('rhodes', theme === 'rhodes');
+  sv('theme',theme);
+  const url = new URL(location.href);
+  if (url.searchParams.has('theme')) {
+    url.searchParams.delete('theme');
+    history.replaceState(history.state, '', url);
+  }
+  syncTheme();
+};
 const setTheme = d => {
   document.documentElement.classList.toggle('dark', d);
-  const tc = document.querySelector('meta[name=theme-color]');
-  if (tc) tc.content = d ? '#16181c' : '#ffffff';
+  syncTheme();
   const t = $('#th');
   if (t) t.innerHTML = d ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>' : TH0
 };

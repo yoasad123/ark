@@ -2501,3 +2501,284 @@ h1 small {
 }
 
 .past .eventTitle img:is([src$="2025-10-20.webp"],[src$="2026-04-01.webp"]) {object-fit:contain;background:var(--l)}
+
+/* 화면 테마. 기본 화면의 배치와 계산 상태는 그대로 둔다. */
+.tower {display:none}
+.themeSwitch {display:flex;background:var(--l);border-radius:9px;padding:2px}
+.themeSwitch button {width:auto;min-height:32px;font-size:12px;padding:0 9px;border-radius:7px;white-space:nowrap}
+.themeSwitch [aria-pressed=true] {color:var(--t);background:var(--b);font-weight:700;box-shadow:0 1px 4px #0001}
+@media(min-width:761px) {
+  html:not(.rhodes) .mast {flex-wrap:nowrap}
+  html:not(.rhodes) h1 {flex:none}
+  html:not(.rhodes) .mast .import {gap:6px}
+  html:not(.rhodes) #fab {padding-inline:8px}
+  html:not(.rhodes) .mast .import button {font-size:13px;white-space:nowrap}
+  html:not(.rhodes) .mast .tools {gap:3px}
+  html:not(.rhodes) .themeSwitch button {padding-inline:6px}
+}
+@media(max-width:374px) {
+  .themeSwitch button {padding-inline:5px}
+  .tools #hlp,.tools #th {width:30px}
+}
+@media(max-width:340px) {
+  html:not(.rhodes) h1 {font-size:16px}
+  html:not(.rhodes) .mast .tools {gap:1px}
+}
+
+/* 로도스 — 로비와 구매센터 */
+.rhodes {
+  --t:#1e252b; --s:#525f69; --g:#cdd3d6; --l:#e4e8ea; --b:#fff; --a:#00678d; --ab:#d3f1fc;
+  --scene:url('i/lobby-day.webp'); --panel:rgb(250 252 253 / .95);
+  --glass:rgb(25 32 38 / .9); --cyan:#00abde; --orange:#fa6c21;
+  --edge:clamp(24px,3.8vw,78px); --inset:clamp(14px,1.45vw,24px);
+  --content:min(59vw,860px); --left:calc(100vw - 2 * var(--edge) - var(--content));
+  --shadow:0 4px 15px #0003;
+}
+.rhodes.dark {
+  --t:#f4f7f8; --s:#b5c3cc; --g:#414a52; --l:#303840; --b:#22272d; --a:#6cdaff; --ab:#143b50;
+  --scene:url('i/lobby-night.webp'); --panel:rgb(30 35 41 / .96);
+}
+.rhodes body {background:#192229;isolation:isolate}
+.rhodes body::before,.rhodes main::before {
+  position:fixed;inset:0;content:'';pointer-events:none;z-index:-1;
+}
+.rhodes body::before {
+  background:linear-gradient(180deg,#12191fc9,transparent 23%,transparent 62%,#10161fc9),
+    var(--scene) 45% center / cover no-repeat;
+}
+.rhodes main::before {
+  background:url('i/lobby-amiya.webp') center top / contain no-repeat;
+  width:min(125vh,95vw);height:min(125vh,95vw);inset:7vh auto auto calc(var(--edge) + var(--left)*.46);
+  transform:translateX(-50%);filter:drop-shadow(3px 5px 12px #121b2077);
+}
+.rhodes main {padding:0 var(--edge) 24px;max-width:none}
+.rhodes .mast {padding:24px 0;color:white}
+.rhodes h1 {position:relative;padding-left:59px;font-weight:800;letter-spacing:-.04em;text-shadow:0 1px 6px #0009}
+.rhodes h1 small {font-size:12px;letter-spacing:.06em;color:#eef3f6}
+.rhodes .tower {display:block;position:absolute;left:0;top:0;width:48px;filter:drop-shadow(0 1px 4px #0006)}
+.rhodes .mast .import,.rhodes .mast .tools {gap:4px}
+.rhodes .mast button {border-radius:0;background:#151d23dd;color:#fff;min-height:38px;font-weight:600}
+.rhodes .mast #hlp,.rhodes .mast #th {width:36px;border-radius:0}
+.rhodes .mast #fab,.rhodes #rdr2 {padding-inline:14px}
+.rhodes .mast #fab {color:white;background:#151d23dd;border-left:3px solid var(--cyan);border-radius:0}
+.rhodes .themeSwitch {background:none;padding:0;border-radius:0}
+.rhodes .themeSwitch button {padding-inline:13px}
+.rhodes .themeSwitch button[aria-pressed=true] {color:#fff;background:#00789e;box-shadow:inset 0 -3px #58e4ff}
+.rhodes #rdr2::before {border-radius:1px}
+.rhodes #rdr2.on::before {background:radial-gradient(circle at 18px 8px,#fff 5px,transparent 6px),#009bc4}
+.rhodes :is(.workspace,.ft) {width:var(--content);margin-left:auto}
+.rhodes .quote,.rhodes .products {background:var(--panel);box-shadow:var(--shadow)}
+.rhodes .quote {margin-bottom:16px}
+.rhodes .rates {position:relative;padding:0 var(--inset) 12px}
+.rhodes .cap {
+  background:linear-gradient(112deg,#192127 54%,#364048 54%,#2a333a 78%,#192127 78%);
+  margin:0 calc(-1 * var(--inset)) 9px;padding:5px var(--inset);font-size:12px;color:#d3dce2;
+  border-left:4px solid var(--orange)
+}
+.rhodes .cap b {font-size:17px;letter-spacing:-.035em;color:white;margin-right:6px}
+.rhodes .date {color:#dfebf0}
+.rhodes #rf {color:#fff}
+.rhodes .cml {font-weight:650;gap:5px}
+.rhodes .cml span {border:0}
+.rhodes #cur {background:none;margin:3px 0 0;gap:5px;padding:0}
+.rhodes #cur button {
+  isolation:isolate;position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:baseline;
+  justify-content:center;gap:2px 7px;padding:10px 2px;background:var(--l);
+  color:var(--t);border-radius:0;box-shadow:inset 0 -2px #0001;
+}
+.rhodes #cur button::before {
+  content:'';position:absolute;width:64px;height:50px;right:0;bottom:0;z-index:-1;
+  background:currentColor;opacity:.06;clip-path:polygon(0 100%,78% 0,100% 28%,100% 50%,78% 22%,17% 100%);
+}
+.rhodes #cur b {font-size:17px;font-weight:800}
+.rhodes #cur small {color:var(--s)}
+.rhodes #cur strong {font-size:clamp(20px,1.8vw,26px);width:100%;margin:0;font-weight:730;letter-spacing:-.035em}
+.rhodes #cur button.on {
+  color:white;background:linear-gradient(115deg,#005e82,#0084ad);box-shadow:inset 0 -3px #41d7ff;
+}
+.rhodes #cur button.on::after {
+  position:absolute;content:'';top:4px;left:4px;border:5px solid transparent;border-left-color:white;border-top-color:white
+}
+.rhodes #cur .on :is(small,strong) {color:white}
+.rhodes :is(#pay,#pay u,.seg,.seg button,.useg,.useg button,.sheet,.sheet button,.sheet input,.sheet select,#find,.past select,.chips button,.row .ad,.og .ad,.ca,.ic,.eventTitle img,.vr,.toast,#cartbar) {border-radius:0}
+.rhodes #pay {background:var(--l);font-weight:600;padding:0 0 0 10px;min-height:34px}
+.rhodes #pay u {align-self:stretch;display:flex;align-items:center;padding:0 12px;background:#323c43;color:white}
+.rhodes .rateOptions {margin-top:10px;gap:12px}
+.rhodes .products {padding:0 var(--inset) 16px}
+.rhodes .jn {
+  background:#232c33;margin-inline:calc(-1 * var(--inset));padding:0;gap:1px;
+}
+.rhodes .jn button {
+  flex:auto;min-height:46px;padding-inline:8px;background:#343e46;color:#f3f5f6;
+  font-weight:600;position:relative;border-radius:0
+}
+.rhodes .jn button.on {box-shadow:inset 0 4px var(--orange);color:var(--t);background:var(--b);font-weight:800}
+.rhodes .ph {margin:16px 0 10px}
+.rhodes .ph h2 {font-weight:800}
+.rhodes .ph h2::before {content:'';display:inline-block;width:4px;height:.78em;margin-right:9px;background:var(--cyan)}
+.rhodes .seg {gap:1px;padding:0;background:var(--l)}
+.rhodes .seg button.on {box-shadow:none;background:#263139;color:#fff}
+.rhodes.dark .seg button.on {background:#dce6eb;color:#151c20}
+.rhodes .row.open {background:var(--l)}
+.rhodes .row[data-x] .ad,.rhodes .og td .ad,.rhodes .ca:only-child {border-radius:1px}
+.rhodes .ft {
+  color:#eff4f7;margin:12px 0 0 auto;background:#151b20dc;font-size:11px;gap:2px 14px;padding:8px 12px
+}
+.rhodes .ft a {text-decoration-color:#97a9b5}
+.rhodes .ft a:hover {color:#71e3ff}
+.rhodes #cartbar {background:#141c23;color:white;border-left:4px solid var(--cyan);box-shadow:var(--shadow)}
+.rhodes .sheet {border-top:4px solid var(--cyan)}
+.rhodes .sheetbg {background:#0a1018a8}
+.rhodes .sheet .sb button.p {background:#00779e;color:white}
+.rhodes button:focus-visible,.rhodes summary:focus-visible {outline:2px solid #05b6ea;outline-offset:-2px}
+@media(hover:hover) {
+  .rhodes .mast button:hover,.rhodes .jn button:not(.on):hover {background:#455763;color:white}
+  .rhodes #cur button:not(.on):hover {background:var(--ab);color:var(--t)}
+  .rhodes .ca:hover:not(:disabled) {color:#fff;background:#00779e}
+}
+
+/* 로비 왼쪽의 행사 배너와 픽업 */
+.rhodes #schedule {border-radius:0}
+.rhodes #schedule img,.rhodes #schedule em {border-radius:0}
+@media(min-width:1080px) {
+  .rhodes #schedule {
+    position:fixed;left:var(--edge);bottom:clamp(20px,5vh,64px);
+    width:min(420px,var(--left) - 22px);max-height:calc(100dvh - 124px);overflow-y:auto;
+    background:var(--glass);color:#fff;box-shadow:var(--shadow);scrollbar-width:thin;
+    --t:#fff;--s:#d9e3e9;--g:#51606b;--a:#58dfff;--ab:#00597b;
+    border-bottom:3px solid var(--orange);margin:0;
+  }
+  .rhodes #eventBanner > * {background:transparent;display:block;padding:0;position:relative}
+  .rhodes #eventBanner img {width:100%;max-width:none;display:block}
+  .rhodes #eventBanner strong {font-size:17px}
+  .rhodes #eventBanner em {background:#fff;color:#19242b;font-weight:800;padding:2px 5px;margin-right:8px}
+  .rhodes #eventBanner span {display:block;padding:12px 14px}
+  .rhodes #eventBanner a::after {position:absolute;bottom:27px;right:14px}
+  .rhodes #pickups {margin:0 14px}
+  .rhodes #pickups summary {min-height:48px;gap:16px;font-size:14px}
+  .rhodes #schedule:has(details[open]) #eventBanner img {display:none}
+  .rhodes #cartbar {margin-right:var(--edge);width:var(--content);max-width:none}
+}
+
+/* 오리지늄은 수량별 구매센터 그림을 사용한다. */
+.rhodes [data-stone="6"] {--art:url('i/lobby-6.webp')}
+.rhodes [data-stone="30"] {--art:url('i/lobby-30.webp')}
+.rhodes [data-stone="98"] {--art:url('i/lobby-98.webp')}
+.rhodes [data-stone="198"] {--art:url('i/lobby-198.webp')}
+.rhodes [data-stone="328"] {--art:url('i/lobby-328.webp')}
+.rhodes [data-stone="648"] {--art:url('i/lobby-648.webp')}
+@media(min-width:761px) {
+  .rhodes .og {display:block;white-space:normal}
+  .rhodes .og thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .rhodes .og tbody {display:grid;gap:5px;grid-template-columns:repeat(6,minmax(0,1fr))}
+  .rhodes .og tr {
+    display:flex;flex-direction:column;text-align:center;min-width:0;position:relative;
+    background:var(--b);border-bottom:3px solid var(--g);box-shadow:0 1px 6px #0002;
+  }
+  .rhodes .og tr:last-child {border-color:#efaa21}
+  .rhodes .og td {padding:2px 0;width:auto;border:none;font-size:13px}
+  .rhodes .og .product {display:block;text-align:center}
+  .rhodes .product img {display:none}
+  .rhodes .product b {
+    position:relative;
+    display:block;background:linear-gradient(#000b,transparent 52%),var(--art) center 42%/cover;
+    height:clamp(124px,16vh,178px);color:white;padding:9px 0 0;
+    font-size:19px;font-weight:740;text-shadow:0 1px 3px #0006
+  }
+  .rhodes .product .truckLabel {display:block;font-size:11px;background:#342805d9;padding:2px 6px 2px 3px;position:absolute;bottom:0;right:0}
+  .rhodes .product small {margin-top:8px;font-weight:600;font-size:12px}
+  .rhodes .product .normalBill {display:block;font-weight:500;font-size:11px}
+  .rhodes .og td:nth-child(1) {padding-top:0}
+  .rhodes .og td:nth-child(2) {font-size:clamp(15px,1.23vw,18px);letter-spacing:-.035em}
+  .rhodes .og .price {font-weight:760}
+  .rhodes .og td:nth-child(3) {margin:5px 6px 0;padding-top:8px;border-top:1px solid var(--g)}
+  .rhodes .og td:nth-child(3)::after {content:'뽑'}
+  .rhodes .og td:nth-child(4) {color:var(--a);font-size:14px}
+  .rhodes .og td:nth-child(4)::before {content:'1뽑 ';font-size:11px;font-weight:600}
+  .rhodes .og td:last-child {margin-top:auto;padding:9px 0 8px}
+  .rhodes .og td .ad {width:min(90%,92px);margin:auto}
+  .rhodes .og .ca:only-child {width:40px;margin-inline:auto;background:var(--l)}
+  .rhodes .og .ca:only-child:hover {background:var(--ab);color:var(--a)}
+}
+
+@media(max-width:1079px) {
+  .rhodes {--content:100%;--edge:20px;--inset:14px}
+  .rhodes main {max-width:850px;position:relative}
+  .rhodes main::before {position:absolute;width:420px;height:420px;inset:4px auto auto 41%}
+  .rhodes .mast {padding:16px 0 25px;min-height:168px;align-content:space-between;align-items:flex-start}
+  .rhodes .mast .import {order:3;width:100%;justify-content:flex-end;padding:0;gap:4px}
+  .rhodes .mast #rdr2 {margin:0}
+  .rhodes .quote {margin-bottom:12px}
+  .rhodes #schedule {background:var(--l);margin-top:12px}
+  .rhodes #eventBanner > * {border-radius:0}
+  .rhodes .jn button {min-height:42px}
+}
+@media(max-width:760px) {
+  .rhodes {--edge:10px;--inset:10px}
+  .rhodes .tower {width:38px}
+  .rhodes h1 {padding-left:44px;font-size:18px}
+  .rhodes main::before {width:338px;height:338px;left:44%}
+  .rhodes .mast {padding:13px 0;min-height:147px}
+  .rhodes .mast button {min-height:35px}
+  .rhodes .mast #fab,.rhodes #rdr2,.rhodes .themeSwitch button {padding-inline:10px}
+  .rhodes #cur b {font-size:15px}
+  .rhodes #cur strong {font-size:18px}
+  .rhodes .jn button {font-size:13px;padding:0 6px}
+  .rhodes .product img {display:none}
+  .rhodes .product::before {content:'';flex:none;width:48px;height:42px;background:var(--art) center 42% / cover}
+}
+@media(max-width:620px) {
+  .rhodes {--edge:0px;--inset:12px}
+  .rhodes main {padding-bottom:0}
+  .rhodes .mast {
+    display:grid;grid-template-columns:1fr max-content;align-items:center;
+    gap:6px 0;min-height:144px;padding:12px 12px 9px;
+  }
+  .rhodes main::before {width:396px;height:396px;left:22%;top:-5px}
+  .rhodes .tower {display:none}
+  .rhodes h1,.rhodes .mast .tools {grid-column:2;justify-self:end}
+  .rhodes h1 {font-size:21px;text-align:right;line-height:1.1;padding:0;text-shadow:0 1px 5px #000}
+  .rhodes h1 small {letter-spacing:0}
+  .rhodes .mast .themeSwitch button {padding-inline:14px}
+  .rhodes .mast #hlp,.rhodes .mast #th {width:34px}
+  .rhodes .mast .import {grid-column:1/-1}
+  .rhodes .mast #rdr2,.rhodes .mast #fab {font-size:12px;padding-inline:8px}
+  .rhodes .cap {padding-block:4px;margin-bottom:6px;font-size:11px}
+  .rhodes .cap b {font-size:14px;margin-right:2px}
+  .rhodes #pay {font-size:12px;padding-left:7px;gap:4px}
+  .rhodes #pay u {padding-inline:8px}
+  .rhodes .rateOptions {gap:8px;margin-top:8px}
+  .rhodes #cur {gap:3px}
+  .rhodes #cur button {padding-block:8px}
+  .rhodes #cur small {width:100%;font-size:11px}
+  .rhodes #cur b {font-size:14px;width:100%}
+  .rhodes #cur strong {font-size:clamp(14px,4.1vw,18px)}
+  .rhodes .rates {padding-bottom:9px}
+  .rhodes .quote {margin-bottom:6px}
+  .rhodes .jn:has(button) {padding:0;gap:1px;justify-content:flex-start}
+  .rhodes .jn button {min-height:38px}
+  .rhodes .jn:has(:nth-child(7):last-child) {display:flex}
+  .rhodes .jn:has(:nth-child(7):last-child) button {flex:1 1 23%}
+  .rhodes .jn button.on {box-shadow:inset 0 3px var(--orange)}
+  .rhodes .ph {margin:10px 0 6px}
+  .rhodes .ph h2::before {margin-right:6px}
+  .rhodes #schedule {margin-top:10px}
+  .rhodes .product::before {width:32px;height:35px}
+  .rhodes .ft {margin:0}
+}
+@media(max-width:410px) {
+  .rhodes .product::before {width:25px;height:32px}
+  .rhodes #list {--cart-gap:4px;--cart:84px}
+}
+@media(max-width:374px) {
+  .rhodes {--inset:7px}
+  .rhodes .mast {padding-inline:7px}
+  .rhodes main::before {width:360px;height:360px;top:-4px}
+  .rhodes h1 {font-size:19px}
+  .rhodes .mast .import {justify-content:space-between}
+  .rhodes .mast .tools {gap:2px}
+  .rhodes .mast .themeSwitch button {padding-inline:12px}
+  .rhodes .product::before {display:none}
+  .rhodes #cur {gap:2px}
+  .rhodes .jn button {padding-inline:4px}
+}

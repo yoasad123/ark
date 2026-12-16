@@ -214,3 +214,8 @@
 - [중국 공식 공지와 배너](https://ak.hypergryph.com/news/4912.html)에 따라 한국 시간으로 12월 16일 05시부터 26일 05시 직전까지 ‘허락받지 못한 땅’ 복각 스테이지를 표시한다. 교환소는 30일 05시까지 열린다. ‘진실 너머 600미터’ 픽업은 16일 17시부터 30일 05시 직전까지다. [이전 행사](https://ak.hypergryph.com/news/4913)의 교환 기간은 스테이지 기간에서 제외했다.
 - [표준](https://www.taptap.cn/moment/877199156039387842)과 [커널](https://www.taptap.cn/moment/879833982303207618) 명단은 공지와 [PRTS 배너](https://prts.wiki/w/卡池一览)를 대조했다. 한국어 이름은 [한국 서버 데이터](https://github.com/ArknightsAssets/ArknightsGamedata/tree/master/kr/gamedata/excel)를 우선했고, [재신타](https://www.namu.moe/w/재신타)는 한국어 커뮤니티 표기다.
 - 다음 일정은 [중섭 데이터](https://github.com/Kengxxiao/ArknightsGameData/tree/master/zh_CN/gamedata/excel)의 activity_table과 gacha_table, 공식 공지를 대조해 catalog.js의 EVENT_WINDOWS와 PICKUPS에 추가한다. +08:00으로 시작과 종료 경계를 기록하며 게임 데이터의 마지막 초에는 1초를 더한다. 화면은 등록된 일정만 자동 전환한다.
+
+## 로도스 테마
+
+- [로비 주간·야간 테마](https://prts.wiki/w/界面主题一览)와 [상점 화면](https://arknights.wiki.gg/wiki/Store)을 참고했다. 기본 테마에서는 로도스 테마의 배경과 상품 이미지를 불러오지 않는다.
+- [로비 배경](https://arknights.wiki.gg/wiki/Home_Screen/Background)의 Vision·Nighttime, [아미야 기본 일러스트](https://prts.wiki/w/阿米娅), [중섭 오리지늄 상점](https://github.com/ArknightsAssets/ArknightsAssets/tree/cn/assets/torappu/dynamicassets/arts/shop/cash_hub)의 diamond_back 이미지를 WebP로 변환했다. 상점 원본의 번호는 보너스 전 수량이며, 계산기에는 해당 가격대의 실제 지급 수량을 표시한다. 명일방주 이미지의 권리는 Hypergryph 등 각 권리자에게 있다.

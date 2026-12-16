@@ -31,6 +31,8 @@ def serve(route):
         route.fulfill(path=root/address.split('/')[-1], content_type="text/css" if address.endswith(".css") else "text/javascript")
     elif address.startswith(url+"i/events/") and address.endswith(".webp"):
         route.fulfill(path=root/"i/events"/address.split("/")[-1], content_type="image/webp")
+    elif address.startswith(url+"i/lobby-") and address.endswith(".webp"):
+        route.fulfill(path=root/"i"/address.split("/")[-1], content_type="image/webp")
     elif not offline and 'currency-api@2026-12-' in address:
         day = address.split('@')[-1].split('/')[0]
         if day=="2026-12-09":
@@ -64,6 +66,8 @@ with sync_playwright() as p:
             target.wait_for_timeout(40)
 
     wait("document.querySelector('#crl').textContent.includes('실패')")
+    assert not js("document.documentElement.classList.contains('rhodes')")
+    assert not js("performance.getEntriesByType('resource').some(x=>x.name.includes('/lobby-'))")
     # 처음 접속한 브라우저에서 모든 외부 연결이 실패해도 위안 가격으로 비교할 수 있다.
     assert js("!st.rate") and page.locator(".og tbody tr").count()==6
     assert "¥648" in page.inner_text(".og") and "55.5" in page.inner_text(".og")
@@ -682,6 +686,38 @@ with sync_playwright() as p:
     timer.clock.fast_forward(4*86400000)  # 30일 05시
     assert timer.locator('#schedule').is_hidden() and not timer.locator('.pool').count()
     timer.close()
+    # 테마와 색상 모드는 독립적이며, 테마 전환 중 기존 계산과 선택 상태를 유지한다.
+    theme = browser.new_page(viewport={"width":390,"height":844},color_scheme='light')
+    theme.on("pageerror", lambda e: errors.append(str(e)))
+    theme.route("**/*", serve)
+    theme.clock.set_fixed_time('2026-12-16T09:00:00Z')
+    theme.goto(url+'?theme=rhodes#o')
+    wait("PKREADY && st.rate",theme)
+    assert theme.locator('[data-theme=rhodes]').get_attribute('aria-pressed')=='true'
+    theme.click('#th')
+    theme.click('[data-c=hkd]')
+    theme.click('[data-ot=f]')
+    theme.click('[data-ck=o648f]')
+    theme.click('#pickups summary')
+    snapshot = "()=>JSON.stringify([st.cur,st.pay,st.ot,CART,document.querySelector('#list').textContent,document.querySelector('#cartbar').textContent])"
+    before = theme.evaluate(snapshot)
+    for choice in ['base','rhodes']:
+        theme.click('[data-theme='+choice+']')
+        assert theme.evaluate(snapshot)==before and theme.locator('#pickups[open]').count()==1
+        assert theme.evaluate("document.documentElement.classList.contains('dark')")
+    assert theme.url==url+'#o'
+    theme.reload()
+    wait("PKREADY && st.rate",theme)
+    assert theme.locator('html.rhodes.dark').count()==1
+    for w in (320,360,375,390,540,621,760,761,1024,1080,1280,1920):
+        theme.set_viewport_size({'width':w,'height':780})
+        for t in ('o','all','mo','n','r','v','past'):
+            theme.locator('[data-j='+t+']').evaluate('b=>b.click()')
+            assert theme.evaluate("""() => {
+                const v=document.querySelector('.viewport');
+                return v.scrollWidth<=v.clientWidth && [...document.querySelectorAll('#cur button,.og td,.row .n,#cartbar')].every(el=>el.scrollWidth<=el.clientWidth+2)
+            }"""), (w,t)
+    theme.close()
     assert not js("RADAR")
     js("localStorage.radar='true'")
     page.reload()
