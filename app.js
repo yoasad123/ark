@@ -81,10 +81,17 @@ const esc = v => String(v).replace(/[&<>"']/g, c => ({
   '"': '&quot;',
   "'": '&#39;'
 })[c]);
-const ld = (k, d) => {
+// 저장본은 이전 버전·다른 탭과 공유한다. 잘못된 항목만 기본값으로 대체한다.
+const record = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const positive = v => Number.isFinite(v) && v > 0;
+const ld = (k, d, valid) => {
     try {
       const v = JSON.parse(LS.getItem(k));
-      return v ?? d
+      if (v == null) return d;
+      if (valid) return valid(v) ? v : d;
+      if (Array.isArray(d)) return Array.isArray(v) ? v : d;
+      if (record(d)) return record(v) ? v : d;
+      return typeof v === typeof d ? v : d
     } catch {
       return d
     }
@@ -109,7 +116,18 @@ function stoneOffer([price, base, extra, intro], first) {
   const plus = first ? intro : extra;
   return {price, base, plus, total:base + plus};
 }
-let BASEP = ld('yt', SNAP);
+function storedPacks(key) {
+  const rows = ld(key, []).filter(d => Array.isArray(d) && Number.isSafeInteger(d[0]) &&
+    typeof d[1] === 'string' && positive(d[2]) && record(d[5]));
+  return rows.length ? rows : SNAP;
+}
+const customPacks = () => ld('custom', []).filter(p => typeof p?.id === 'string' &&
+  typeof p.name === 'string' && positive(p.price) && record(p.items));
+const storedCart = () => Object.fromEntries(Object.entries(ld('cart', {}))
+  .filter(([,q]) => Number.isSafeInteger(q) && q > 0));
+const storedPay = fallback => ld('pay5',fallback,v=>
+  [v.a,v.p].every(p => ['t','c','m'].includes(p?.kind)));
+let BASEP = storedPacks('yt');
 LS.removeItem('ytp');
 document.addEventListener('error', e=>{
   if (e.target instanceof HTMLImageElement) e.target.remove();
@@ -153,19 +171,20 @@ const kernelPulls = items => Object.entries(items).reduce((n,[item,qty]) =>
   n + (KERN(item) && item.includes('寻访凭证') ? qty * (item.includes('十连') ? 10 : 1) : 0), 0);
 const GRP = n => PULL[n] != null ? '가챠' : n === '龙门币' ? '용문폐' : /作战记录/.test(n) ? '경험치' : /技巧概要/.test(n) ? '스킬 개론' : /芯片|印刻仪/.test(n) ? '칩' : /特训|技巧集|邀请函|模组|数据增补/.test(n) ? '육성권' : n === '应急理智加强剂' ? '이성' : /时装|主题|名片/.test(n) ? '꾸미기' : '재료';
 
+const currencies = ['cny', 'twd', 'hkd', 'usd'];
 let st = {
-  rate: ld('rate', null),
-  cur: ld('cur', 'twd'),
-  mode: ld('mode', 'g'),
+  rate: ld('rate', null, r => ['KRW','TWD','HKD','USD'].every(k=>positive(r[k]))),
+  cur: ld('cur', 'twd', c => currencies.includes(c)),
+  mode: ld('mode', 'g', m => m==='g' || m==='a'),
   tab: (location.hash.slice(1) || ld('tab', 'o')),
-  ot: ld('ot', 'b'),
+  ot: ld('ot', 'b', o => o==='f' || o==='b'),
   sorts: ld('sorts', {}),
-  so: ld('so', 'e'),
-  custom: ld('custom', []),
+  so: ld('so', 'e', k => ['e','n','p'].includes(k)),
+  custom: customPacks(),
   sd: ld('sd', false),
   ov: ld('ov', {}),
   hide: ld('hide', []),
-  pay: ld('pay5', null)
+  pay: storedPay(null)
 };
 const save = () => {
   ['cur', 'mode', 'custom', 'ov', 'hide'].forEach(k => sv(k, st[k]));
@@ -178,7 +197,7 @@ const save = () => {
 };
 
 // 장바구니와 구매 한도
-let CART = ld('cart', {});
+let CART = storedCart();
 
 function cItem(k) {
   if (k[0] === 'o') {
@@ -264,19 +283,19 @@ let clearedCart = null,
   undoTimer;
 addEventListener('storage', e => {
   if (e.key === 'pay5') {
-    st.pay = ld('pay5', st.pay);
+    st.pay = storedPay(st.pay);
     render();
     return;
   }
   if (e.key === 'custom') {
-    st.custom = ld('custom', []);
+    st.custom = customPacks();
     render();
     return;
   }
   if (e.key !== 'cart' && e.key !== null) return;
   clearTimeout(undoTimer);
   clearedCart = null;
-  CART = ld('cart', {});
+  CART = storedCart();
   render();
 });
 
@@ -417,10 +436,11 @@ const ADD = {
 // 가격 자료의 상시 칩 8종 중 실제 한정 판매 중인 직군만 사용한다.
 const decemberSale = {start:1796184000000,end:1797364800000};
 const decemberChip = {...decemberSale,name:'术师芯片礼包',price:30};
-let chipSales = ld('chipSales',[decemberChip]);
+let chipSales = ld('chipSales',[decemberChip]).filter(s =>
+  typeof s?.name==='string' && positive(s.price) && positive(s.start) && s.end>s.start);
 function chipSchedule(data) {
   return (data?.recommendList || []).flatMap(row=>{
-    const sale = row.templateParam?.normalGiftParam;
+    const sale = row?.templateParam?.normalGiftParam;
     if (!sale || !CHIP8.test(sale.giftPackageName) || !(sale.price>0 && sale.showEndTs>sale.showStartTs)) return [];
     return [{name:sale.giftPackageName,price:sale.price,start:sale.showStartTs*1000,end:(sale.showEndTs+1)*1000}];
   });
@@ -429,7 +449,7 @@ async function refreshChipSales() {
   const now = Date.now();
   if (chipSales.some(s=>s.start<=now && now<s.end) || now-ld('chipChecked',0)<6*3600000) return;
   const data = await J('https://cdn.jsdelivr.net/gh/Kengxxiao/ArknightsGameData@master/zh_CN/gamedata/excel/shop_client_table.json');
-  if (!data?.recommendList?.length) return;
+  if (!Array.isArray(data?.recommendList) || !data.recommendList.length) return;
   chipSales = chipSchedule(data).filter(s=>s.end>Date.now());
   sv('chipSales',chipSales);
   sv('chipChecked',now);
@@ -509,7 +529,7 @@ function amt(p, c = st.cur) {
 }
 
 if (!st.pay) {
-  const o = ld('pay4', null) || {
+  const o = ld('pay4', null, record) || {
     kind: 't',
     br: 'v',
     sv: .25,
@@ -905,7 +925,6 @@ function vtab() {
 }
 
 /* 상품 한 건의 결제액 비교. 합계는 장바구니에서 상품별로 계산한다. */
-const currencies = ['cny', 'twd', 'hkd', 'usd'];
 const bill = (p, c) => (FX[c]?.[1] || '¥') + amt(p, c).toLocaleString('ko-KR', {
   minimumFractionDigits: FX[c]?.[3] || 0,
   maximumFractionDigits: 2
@@ -1293,7 +1312,8 @@ function openHelp() {
 }
 
 const med = a => {
-  a = a.filter(x => x > 0).sort((x, y) => x - y);
+  // 숫자 문자열이 섞여도 중앙 두 값을 더할 때 문자열이 이어 붙지 않게 한다.
+  a = a.map(x => typeof x === 'string' ? Number(x) : x).filter(positive).sort((x,y) => x-y);
   const n = a.length;
   return n ? (n % 2 ? a[n >> 1] : (a[n / 2 - 1] + a[n / 2]) / 2) : 0
 };
@@ -2568,6 +2588,8 @@ $('#pay').onclick = () => {
   openPay('s');
 };
 
+// 탭 표시가 없는 첫 주소도 뒤로 가기에서 방문 당시의 탭을 복원한다.
+if (!location.hash && !history.state?.sh) history.replaceState({tab:st.tab}, '');
 function goTab(g, push, keepSearch=false) {
   if (filterOpen && !keepSearch) toggleSearch(false);
   if (push && location.hash !== '#' + g) history.pushState(null, '', '#' + g);
@@ -2577,7 +2599,7 @@ function goTab(g, push, keepSearch=false) {
 }
 
 function syncHash() {
-  const h = location.hash.slice(1) || st.tab;
+  const h = location.hash.slice(1) || history.state?.tab || st.tab;
   if (h && h !== st.tab) {
     if (filterOpen) toggleSearch(false);
     st.tab = h;
@@ -2858,7 +2880,7 @@ async function fetchPacks() {
       PKSRC = ''
     } else throw 0
   } catch {
-    saleRows = ld('saleArchive',SNAP);
+    saleRows = storedPacks('saleArchive');
     const t = ld('ytt', 0);
     PKSRC = t ? `(패키지 갱신 실패 · ${md(new Date(t))} 저장본 표시)` : '(패키지 갱신 실패 · 기본 목록 표시)'
   }

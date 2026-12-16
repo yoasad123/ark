@@ -663,6 +663,44 @@ with sync_playwright() as p:
     click("[data-j=past]")
     assert page.locator(".eventTitle").count()==2
     assert page.locator(".eventTitle .ongoing").count()==1
+    # 일부 저장값이 손상되고 네트워크가 끊겨도 정상 상품과 사용자가 저장한 항목은 유지된다.
+    damaged = browser.new_page()
+    damaged.route("**/*", lambda route: serve(route) if route.request.url.startswith(url) else route.abort())
+    damaged.on("pageerror",lambda e: errors.append(str(e)))
+    damaged.add_init_script("""
+        const broken = {
+          cur:'krw', ot:'invalid', mode:'unknown', pay5:{kind:'c'}, sorts:[], hide:{}, rate:{KRW:180},
+          cart:{o6:2,o30:-1,o648:'bad'}, yt:{}, saleArchive:[null], chipSales:{},
+          custom:[null,{id:'ptest',name:'저장한 패키지',price:10,items:{合成玉:600}}]
+        };
+        for (const [k,v] of Object.entries(broken)) localStorage.setItem(k,JSON.stringify(v))
+    """)
+    damaged.goto(url+'#mo')
+    wait("rateFailed && PKREADY",damaged)
+    assert '월간 헤드헌팅 패키지' in damaged.inner_text('#list')
+    assert damaged.evaluate("!st.rate && st.cur==='twd' && st.mode==='g' && st.ot==='b'")
+    assert damaged.evaluate("CART.o6===2 && cartL().length===1 && st.custom[0].id==='ptest'")
+    assert not re.search(r'NaN|undefined|Infinity',damaged.inner_text('body'))
+    # 문자열과 숫자가 섞인 두 환율 응답의 중앙값, 잘못된 입력 제외
+    assert damaged.evaluate("med(['35',37,null,false,-1,Infinity,''])") == 36
+    damaged.close()
+    # 주소 끝에 탭이 없는 첫 방문도 새로고침 뒤 원래 탭으로 되돌아간다.
+    entry = browser.new_page()
+    entry.route('**/*', serve)
+    entry.on('pageerror', lambda e: errors.append(str(e)))
+    entry.goto(url)
+    wait("PKREADY && st.tab==='o'",entry)
+    entry.click('#packages')
+    entry.click('[data-j=mo]')
+    entry.reload()
+    wait("PKREADY && st.tab==='mo'",entry)
+    entry.go_back()
+    wait("st.tab==='all'",entry)
+    entry.go_back()
+    wait("!location.hash && st.tab==='o' && document.querySelector('.og')!==null",entry)
+    entry.go_forward()
+    wait("st.tab==='all'",entry)
+    entry.close()
     # 열린 페이지에서 행사 종료 시각을 넘긴다. 로컬 시간대에 관계없이 한국 시각 표기.
     offline = False
     timer = browser.new_page(viewport={"width":320,"height":720},timezone_id='America/New_York')
