@@ -1070,7 +1070,7 @@ let eventTimer, nextEventChange = Infinity;
 function scheduleEventChange() {
   const now = Date.now();
   clearTimeout(eventTimer);
-  const times = [...EVENT_WINDOWS,decemberSale,...chipSales].flatMap(s=>[s.start,s.end]);
+  const times = [...EVENT_WINDOWS,...PICKUPS,decemberSale,...chipSales].flatMap(s=>[s.start,s.end]);
   nextEventChange = Math.min(...times.filter(t=>t>now));
   if (Number.isFinite(nextEventChange)) {
     eventTimer = setTimeout(checkEventTime, Math.min(nextEventChange-now, 2147483647));
@@ -1087,25 +1087,49 @@ document.addEventListener('visibilitychange',()=>{
   if (!document.hidden) checkEventTime();
 });
 
+function koreaTime(ms) {
+  const date = new Date(ms+9*3600000);
+  return (date.getUTCMonth()+1)+'/'+date.getUTCDate()+' '+date.toISOString().slice(11,16);
+}
+
 function renderEvent(tab, limited) {
   scheduleEventChange();
-  const box = $('#eventBanner');
   const now = Date.now();
-  const event = EVENT_WINDOWS.find(e=>e.start<=now && now<e.end);
-  box.hidden = !event || !['o','all','a'].includes(tab);
-  if (box.hidden) {
-    box.replaceChildren();
-    return;
+  const active = item => item.start <= now && now < item.end;
+  const event = EVENT_WINDOWS.find(active);
+  const pools = PICKUPS.filter(active);
+  $('#schedule').hidden = !['o','all','a','mo'].includes(tab) || (!event && !pools.length);
+
+  const box = $('#eventBanner');
+  box.hidden = !event;
+  if (event) {
+    const {day,name,end,rerun,packages} = event;
+    const until = koreaTime(end);
+    const body = `<img src="i/events/${day}.webp" alt="">
+      <span><strong>${rerun?'<em>복각</em>':''}${name}</strong><small>스테이지 ${until}까지 (한국 시간)</small></span>`;
+    box.innerHTML = packages && limited && tab!=='a'
+      ? `<a href="#a" aria-label="${name} 한정 패키지 보기, 한국 시간 ${until} 종료">${body}</a>`
+      : `<div>${body}</div>`;
+  } else box.replaceChildren();
+
+  const details = $('#pickups');
+  details.hidden = !pools.length;
+  if (details.hidden) details.open = false;
+  // 통화나 수량을 바꿔도 열린 목록과 키보드 초점을 유지한다.
+  const key = pools.map(p=>p.day).join(',');
+  if (details.dataset.pools !== key) {
+    details.dataset.pools = key;
+    $('#pickups summary span').textContent = pools.map(p=>p.label || p.six).join(' · ');
+    $('#pickupList').innerHTML = pools.map(p=>`
+      <div class="pool">
+        <div><strong>${p.title}</strong><small>${koreaTime(p.end)} 종료</small></div>
+        <img loading="lazy" src="i/events/pickup-${p.day}.webp" alt="">
+        <div class="operators">
+          <div><b>6★</b><span>${p.six}</span></div>
+          <div><b>5★</b><span>${p.five}</span></div>
+        </div>
+      </div>`).join('');
   }
-  const {day,end} = event;
-  const name = SALE_EVENTS[day][0];
-  const date = new Date(end+9*3600000);
-  const until = (date.getUTCMonth()+1)+'/'+date.getUTCDate()+' '+date.toISOString().slice(11,16);
-  const body = `<img src="i/events/${SHARED_BANNERS[day]||day}.webp" alt="">
-    <span><strong>${name}</strong><small>${until}까지 (한국 시간)</small></span>`;
-  box.innerHTML = limited && tab!=='a'
-    ? `<a href="#a" aria-label="${name} 한정 패키지 보기, 한국 시간 ${until} 종료">${body}</a>`
-    : `<div>${body}</div>`;
 }
 
 function render() {

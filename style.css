@@ -1384,19 +1384,47 @@ h1 small {
   text-decoration: none;
   font-size: 12px;
 }
-#eventBanner {margin-top:16px}
+#schedule {margin-top:16px;border-radius:14px;background:var(--l);overflow:hidden}
 #eventBanner > * {
   display:flex;align-items:center;gap:clamp(9px,3vw,16px);
   padding:9px;border-radius:14px;background:var(--l);color:var(--t);text-decoration:none
 }
-#eventBanner img {width:40%;max-width:210px;aspect-ratio:480/154;border-radius:8px}
+#eventBanner img {width:38%;max-width:210px;aspect-ratio:480/154;border-radius:8px}
 #eventBanner strong {display:block;font-size:15px;letter-spacing:-.03em;word-break:keep-all}
+#eventBanner em {display:inline-block;font:inherit;font-size:11px;color:var(--a);background:var(--ab);padding:3px 5px;border-radius:5px;vertical-align:2px;margin-right:5px}
 #eventBanner small {display:block;color:var(--s);font-size:12px;margin-top:4px;word-break:keep-all}
 #eventBanner a::after {content:'';flex:none;width:7px;height:7px;border:solid var(--s);border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin:0 6px 0 auto}
 #eventBanner a:hover {background:var(--ab)}
+#pickups {margin:0 12px;font-size:13px}
+#eventBanner:not([hidden]) + #pickups {border-top:1px solid var(--g)}
+#pickups summary {display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer;list-style:none}
+#pickups summary::-webkit-details-marker {display:none}
+#pickups summary b {color:var(--a)}
+#pickups summary span {font-weight:600}
+#pickups summary::after {content:'';width:7px;height:7px;border:solid var(--s);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-4px 5px 0 auto}
+#pickups[open] summary::after {transform:rotate(225deg);margin-top:4px}
+#pickups small {font-size:12px;color:var(--s)}
+#pickups > small {display:block;text-align:right;padding-bottom:10px}
+#eventBanner:not([hidden]) + #pickups > small {display:none}
+.pool {display:grid;grid-template-columns:32% 1fr;align-items:center;gap:8px 14px;padding:12px 0;border-top:1px solid var(--g);word-break:keep-all}
+.pool > div:first-child {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.pool strong {font-size:14px}
+.pool img {width:100%;height:auto;border-radius:7px}
+.operators {line-height:1.5}
+.operators div {display:flex;gap:6px}
+.operators div+div {margin-top:3px;color:var(--s)}
+.operators b {flex:none;font-variant-numeric:tabular-nums}
 @media(max-width:420px) {
   #eventBanner strong {font-size:14px}
   #eventBanner small {font-size:11px}
+  .pool {column-gap:10px;font-size:12px;grid-template-columns:30% 1fr}
+  #pickups small {font-size:11px}
+}
+@media(max-width:359px) {
+  #eventBanner img {width:32%}
+  #eventBanner strong {font-size:13px}
+  #eventBanner em {vertical-align:1px}
+  .pool strong {font-size:13px}
 }
 
 /* 상품 비교 */
@@ -1986,7 +2014,7 @@ h1 small {
     padding: 8px 0
   }
 
-  #eventBanner { margin-top: 6px }
+  #schedule { margin-top: 6px }
   .jn:has(button:nth-child(9)) { grid-template-columns:repeat(3,minmax(0,1fr)) }
 
   .jn:has(button:nth-child(7)) button {

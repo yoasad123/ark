@@ -208,3 +208,9 @@
 - [우정은 마법](https://m.inven.co.kr/board/party/6553/705), [적묵 작전](https://www.inven.co.kr/board/party/6553/695), [시간이여, 앞으로!](https://d4y-br34k.tistory.com/365), [물 위를 걷는 달](https://www.youtube.com/watch?v=4CLE6T4PxMs)을 참고했다. 한국 서버 정식 명칭이 확인되지 않은 항목에는 임시 번역도 있다. 같은 날 별개 행사가 겹친 경우 대표 명칭을 사용한다.
 - i/events의 축소 이미지는 [PRTS 행사 연표](https://prts.wiki/w/活动一览)에 수록된 명일방주 공지 이미지와 [춘절](https://prts.wiki/w/洪炉示岁), [여명의 전주곡](https://prts.wiki/w/明日方舟：黎明前奏), [음악회 패키지](https://ak.hypergryph.com/news/7397.html), [프로필 아이콘](https://prts.wiki/w/个人头像一览), [만우절 패키지](https://prts.wiki/w/愚人节活动/2026)에서 가져왔다. 동일 행사의 추가 판매는 대표 이미지를 공유한다. 개별 소품은 [게임 리소스](https://github.com/yuanyan3060/ArknightsGameResource) 또는 종류별 기호를 사용한다. 게임 이미지 권리는 각 권리자에게 있다.
 - 한정 패키지 상세의 비교는 판매가와 모든 구성품 이름·수량이 일치할 때만 표시한다. [이번 행사](https://ak.hypergryph.com/news/4913), [2026년 감사 축제](https://ak.hypergryph.com/news/0787.html), [2024년 감사 축제](https://ak.hypergryph.com/news/7306)에서 해당 구성품을 대조했다. 현재 판매가와 과거 가격은 一图流 기록을 사용한다.
+
+## 2026-12-16 중섭 복각과 픽업
+
+- [중국 공식 공지와 배너](https://ak.hypergryph.com/news/4912.html)에 따라 한국 시간으로 12월 16일 05시부터 26일 05시 직전까지 ‘허락받지 못한 땅’ 복각 스테이지를 표시한다. 교환소는 30일 05시까지 열린다. ‘진실 너머 600미터’ 픽업은 16일 17시부터 30일 05시 직전까지다. [이전 행사](https://ak.hypergryph.com/news/4913)의 교환 기간은 스테이지 기간에서 제외했다.
+- [표준](https://www.taptap.cn/moment/877199156039387842)과 [커널](https://www.taptap.cn/moment/879833982303207618) 명단은 공지와 [PRTS 배너](https://prts.wiki/w/卡池一览)를 대조했다. 한국어 이름은 [한국 서버 데이터](https://github.com/ArknightsAssets/ArknightsGamedata/tree/master/kr/gamedata/excel)를 우선했고, [재신타](https://www.namu.moe/w/재신타)는 한국어 커뮤니티 표기다.
+- 다음 일정은 [중섭 데이터](https://github.com/Kengxxiao/ArknightsGameData/tree/master/zh_CN/gamedata/excel)의 activity_table과 gacha_table, 공식 공지를 대조해 catalog.js의 EVENT_WINDOWS와 PICKUPS에 추가한다. +08:00으로 시작과 종료 경계를 기록하며 게임 데이터의 마지막 초에는 1초를 더한다. 화면은 등록된 일정만 자동 전환한다.

@@ -15,7 +15,7 @@
 <script>try{var D=JSON.parse(localStorage.getItem('dark'));if(D===null?matchMedia('(prefers-color-scheme: dark)').matches:D){document.documentElement.classList.add('dark');document.querySelector('meta[name=theme-color]').content='#16181c'}}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b64da'/%3E%3Cpath d='M16 5 25 16 16 27 7 16z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preload" href="vendor/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=06f3c8a0254a">
+<link rel="stylesheet" href="style.css?v=539c85ecf049">
 </head>
 <body>
 <div class="viewport">
@@ -38,7 +38,14 @@
     </aside>
     <section class="products">
       <nav class="jn" id="jn" aria-label="상품 분류"></nav>
-      <div id="eventBanner" hidden></div>
+      <section id="schedule" aria-label="중섭 일정" hidden>
+        <div id="eventBanner" hidden></div>
+        <details id="pickups" hidden>
+          <summary><b>현재 픽업</b><span></span></summary>
+          <div id="pickupList"></div>
+          <small>한국 시간 기준</small>
+        </details>
+      </section>
       <div class="ph"><h2>오리지늄</h2><button id="search" hidden aria-label="현재 분류에서 상품 검색" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button><div class="seg" id="mode"><button data-m="g">뽑기만</button><button data-m="a">재료 포함</button></div><div class="seg" id="pastMode" hidden><button data-past="events">이벤트별</button><button data-past="contents">구성 비교</button></div><div class="seg" id="ots"><button data-ot="b">일반</button><button data-ot="f">초회</button></div></div>
       <div id="findBox" hidden><input type="search" placeholder="상품명 또는 구성품 검색" aria-label="상품명 또는 구성품 검색" id="find"><button id="endFind">닫기</button></div>
       <div id="list"></div>
@@ -56,7 +63,7 @@
 </div>
 <div class="drop" id="drop" hidden></div>
 <div class="sheetbg" id="sbg" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="설정" tabindex="-1"></div></div>
-<script src="catalog.js?v=05bb395f4b7e"></script>
-<script src="app.js?v=c79a0e24daa4"></script>
+<script src="catalog.js?v=c91f72822f62"></script>
+<script src="app.js?v=a3790951154a"></script>
 </body>
 </html>

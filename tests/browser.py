@@ -651,10 +651,36 @@ with sync_playwright() as p:
     timer.wait_for_url('**/#a')
     assert banner.is_visible()
     timer.clock.fast_forward(5000)
-    assert banner.is_hidden() and not timer.locator('[data-j=a]').count()
+    assert '허락받지 못한 땅' in banner.inner_text() and '복각' in banner.inner_text()
+    assert '12/26 05:00' in banner.inner_text() and '별은' not in banner.inner_text()
+    assert not timer.locator('#eventBanner a,[data-j=a]').count()
     assert timer.evaluate("st.tab==='all' && location.hash==='#all'")
     timer.locator('[data-j=past]').evaluate('el=>el.click()')
     assert timer.locator(".eventTitle").count()==1 and not timer.locator(".ongoing").count()
+    assert timer.locator('#schedule').is_hidden()
+    timer.locator('[data-j=o]').evaluate('el=>el.click()')
+    timer.locator('#pickups summary').evaluate('el=>el.click()')
+    pools = timer.locator('#pickups')
+    assert '내스티' not in pools.inner_text() and timer.locator('.pool').count()==2
+    timer.clock.fast_forward(12*3600000-1)
+    assert '내스티' not in pools.inner_text()
+    timer.clock.fast_forward(1)
+    assert '내스티 · 표준 · 커널' in pools.inner_text()
+    for title in ('진실 너머 600미터','케언 · 재신타','12/30 05:00','치우바이','사가 · 헬라그'):
+        assert title in pools.inner_text(), title
+    assert timer.locator('.pool').count()==3
+    wait("[...document.querySelectorAll('#schedule img')].every(i=>i.naturalWidth>0)",timer)
+    assert timer.evaluate("document.body.scrollWidth<=320")
+    timer.locator('[data-j=mo]').evaluate('el=>el.click()')
+    assert pools.is_visible() and timer.locator('#pickups[open]').count()==1
+    timer.clock.fast_forward(12*3600000)  # 17일 05시
+    assert '치우바이' not in pools.inner_text() and '사가' in pools.inner_text()
+    timer.clock.fast_forward(7*86400000)  # 24일 05시
+    assert '사가' not in pools.inner_text() and '내스티' in pools.inner_text()
+    timer.clock.fast_forward(2*86400000)  # 26일 05시
+    assert banner.is_hidden() and pools.is_visible() and '내스티' in pools.inner_text()
+    timer.clock.fast_forward(4*86400000)  # 30일 05시
+    assert timer.locator('#schedule').is_hidden() and not timer.locator('.pool').count()
     timer.close()
     assert not js("RADAR")
     js("localStorage.radar='true'")
