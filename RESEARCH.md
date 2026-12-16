@@ -221,3 +221,9 @@
 - [로비 배경](https://arknights.wiki.gg/wiki/Home_Screen/Background)의 Vision·Nighttime, [아미야 기본 일러스트](https://prts.wiki/w/阿米娅), [중섭 오리지늄 상점](https://github.com/ArknightsAssets/ArknightsAssets/tree/cn/assets/torappu/dynamicassets/arts/shop/cash_hub)의 diamond_back 이미지를 WebP로 변환했다. 상점 원본의 번호는 보너스 전 수량이며, 계산기에는 해당 가격대의 실제 지급 수량을 표시한다. 명일방주 이미지의 권리는 Hypergryph 등 각 권리자에게 있다.
 - [PRTS 구매센터](https://prts.wiki/w/采购中心/组合包)의 월간·신입·복귀 상품 그림을 중섭 원문으로 연결했다. 스타터 적응 패키지는 용문폐 10만과 합성옥 800개를 지급하는 2026년판이다. 상품과 연결된 이미지가 없으면 제목과 중섭 원문만 표시한다.
 - [PRTS의 서체 가이드](https://mooncellwiki.github.io/prts-design/foundations/typography)를 참고해 숫자·통화 코드에는 Chakra Petch, 한글 제목에는 Noto Sans KR을 적용했다. 게임 전용 글꼴을 추출하지 않았다. 출처와 라이선스는 [글꼴 안내](vendor/NOTICE.md)에 있다.
+
+### 상점 수량과 메뉴 그림
+
+- [중섭 상점 수량표](https://prts.wiki/w/采购中心#源石交易所)와 [상점 표시 이미지](https://github.com/ArknightsAssets/ArknightsAssets/tree/cn/assets/torappu/dynamicassets/arts/shop/cash_hub)를 대조했다. `diamond_back`의 숫자는 기본 수량, `diamond`의 숫자는 총 지급량이다. 초회는 일반 추가분을 대체한다. ¥6은 1+2개, ¥648은 일반 130+55개와 초회 130+130개다. 목록과 장바구니는 같은 수량표를 쓴다.
+- [로도스 주간 로비 메뉴](https://github.com/ArknightsAssets/ArknightsAssets/tree/cn/assets/torappu/dynamicassets/arts/ui/hometheme/%5Buc%5Dtm_rhodes_day)의 로고와 단말·창고·기록·임무 버튼을 사용한다. 버튼 안 문양만 보이도록 CSS로 표시 영역을 지정했다.
+- [중섭 오퍼레이터 초상화](https://github.com/yuanyan3060/ArknightsGameResource/tree/main/avatar)는 캐릭터 데이터의 식별자에 맞춰 연결했다. 12월 16일자 [복각 공지](https://ak.hypergryph.com/news/4912.html)의 娜斯提·响石·嘉辛塔는 내스티·케언·재신타에 해당한다. 새 일정에 초상화가 없으면 이름을 표시한다. 배너와 초상화는 해당 픽업의 종료 시각에 함께 사라진다.

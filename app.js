@@ -96,14 +96,19 @@ const ld = (k, d) => {
   };
 const fmt = n => Math.round(n).toLocaleString('ko-KR');
 
+// 위안 가격, 기본 수량, 일반 추가분, 초회 추가분
 const TIERS = [
-  [6, 1, 3],
-  [30, 7, 12],
-  [98, 24, 40],
-  [198, 50, 80],
-  [328, 90, 132],
-  [648, 185, 260]
+  [6, 1, 0, 2],
+  [30, 6, 1, 6],
+  [98, 20, 4, 20],
+  [198, 40, 10, 40],
+  [328, 66, 24, 66],
+  [648, 130, 55, 130]
 ];
+function stoneOffer([price, base, extra, intro], first) {
+  const plus = first ? intro : extra;
+  return {price, base, plus, total:base + plus};
+}
 let BASEP = ld('yt', SNAP);
 LS.removeItem('ytp');
 document.addEventListener('error', e=>{
@@ -180,10 +185,12 @@ function cItem(k) {
     const f = k.endsWith('f'),
       p = parseInt(k.slice(1)),
       T = TIERS.find(t => t[0] === p);
-    return T && {
-      nm: '오리지늄 ' + (f ? T[2] : T[1]) + '개' + (f ? ' (초회)' : ''),
+    if (!T) return;
+    const {total} = stoneOffer(T, f);
+    return {
+      nm: '오리지늄 ' + total + '개' + (f ? ' (초회)' : ''),
       p,
-      pu: (f ? T[2] : T[1]) * .3
+      pu: total * .3
     }
   }
   const x = findP(k);
@@ -936,19 +943,23 @@ function wonPrice(price) {
 
 function originiumTable() {
   const first = st.ot === 'f';
-  const rows = TIERS.map(([price, regular, bonus]) => {
-    const stones = first ? bonus : regular,
-      pulls = stones * .3;
+  const rows = TIERS.map(tier => {
+    const {price, base, plus, total} = stoneOffer(tier, first);
+    const pulls = total * .3;
+    const label = plus ? `기본 ${base}개, ${first?'초회':'추가'} ${plus}개, 총 ${total}개` : `${base}개`;
     const name = price === 648 && !first;
     const key = 'o' + price + (first ? 'f' : '');
     return `<tr data-stone="${price}">
       <td><div class="product"><img src="${ICON('至纯源石')}" width="34" height="34" alt="">
-        <span><b>${stones}개${name?'<span class="truckLabel"> · 1트럭</span>':''}</b><small>¥${price}<span class="normalBill">${FX[st.cur]?' ('+bill(price,st.cur)+')':a3m(price)}</span></small></span></div></td>
+        <span class="stoneInfo" title="${label}">
+          <span class="offer${plus?'':' single'}" style="--offer:url('i/offer-${total}.webp')" aria-hidden="true"></span>
+          <b class="amount" aria-label="${label}"><span class="pieces">${base}${plus?`<span>+${plus}</span>`:'개'}</span><span class="sum">${total}개</span>${name?'<span class="truckLabel"> · 1트럭</span>':''}</b>
+          <small>¥${price}<span class="normalBill">${FX[st.cur]?' ('+bill(price,st.cur)+')':a3m(price)}</span></small></span></div></td>
       <td>${wonPrice(price)}<small class="mobileBill">${FX[st.cur]?bill(price,st.cur):a3m(price)}</small></td><td>${fP(pulls)}</td>
       <td>${st.rate ? fmt(cost(price)/pulls)+'원' : NA}</td><td>${adb(key)}</td>
     </tr>`;
   }).join('');
-  return `<table class="og"><thead><tr><th>상품</th><th>예상가</th><th>뽑</th><th>1뽑</th><th aria-label="수량"></th></tr></thead><tbody>${rows}</tbody></table>`;
+  return `<table class="og"><thead><tr><th>기본 + 추가</th><th>예상가</th><th>뽑</th><th>1뽑</th><th aria-label="수량"></th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 let filterOpen = false;
@@ -1115,6 +1126,15 @@ function koreaTime(ms) {
   return (date.getUTCMonth()+1)+'/'+date.getUTCDate()+' '+date.toISOString().slice(11,16);
 }
 
+function portrait(name) {
+  const key = PICKUP_FACES.get(name);
+  return key ? `<img src="i/events/face-${key}.webp" alt="" title="${esc(name)}" width="34" height="34" loading="lazy">` : '';
+}
+function lineup(stars, names) {
+  const list = names.split(' · ').map(name=>`<span>${portrait(name)}${esc(name)}</span>`);
+  return `<div class="rank"><b>${stars}★</b><div>${list.join('')}</div></div>`;
+}
+
 function renderEvent(tab, limited) {
   scheduleEventChange();
   const now = Date.now();
@@ -1129,7 +1149,7 @@ function renderEvent(tab, limited) {
     const {day,name,end,rerun,packages} = event;
     const until = koreaTime(end);
     const body = `<img src="i/events/${day}.webp" alt="">
-      <span><strong>${rerun?'<em>복각</em>':''}${name}</strong><small title="스테이지 종료 시간">한국 ${until} 종료</small></span>`;
+      <span><strong>${rerun?'<em>복각</em>':''}${name}</strong><small title="한국 시간 기준">${until} 종료</small></span>`;
     box.innerHTML = packages && limited && tab!=='a'
       ? `<a href="#a" aria-label="${name} 한정 패키지 보기, 한국 시간 ${until} 종료">${body}</a>`
       : `<div>${body}</div>`;
@@ -1144,16 +1164,17 @@ function renderEvent(tab, limited) {
     details.dataset.pools = key;
     const labels = pools.map(p=>p.label || p.six);
     $('#pickups summary').setAttribute('aria-label','현재 픽업 '+labels.join(' · '));
-    $('#pickups summary span').textContent = labels.join(' · ');
-    $('#pickups summary em').textContent = labels[0] + (labels.length>1 ? ' 외 '+(labels.length-1) : '');
+    $('.poolNames').textContent = labels.join(' · ');
+    $('.poolFaces').innerHTML = pools.flatMap(p=>p.six.split(' · ')).map(portrait).join('');
+    $('#pickups summary b').textContent = labels.length>1 ? `픽업 ${labels.length}종` : '현재 픽업';
+    $('#pickups summary em').textContent = labels[0] || '';
     $('#pickupList').innerHTML = pools.map(p=>`
-      <div class="pool">
-        <div><strong>${p.title}</strong><small>${koreaTime(p.end)} 종료</small></div>
-        <img loading="lazy" src="i/events/pickup-${p.day}.webp" alt="">
-        <div class="operators">
-          <div><b>6★</b><span>${p.six}</span></div>
-          <div><b>5★</b><span>${p.five}</span></div>
+      <div class="pool" data-pool="${p.day}">
+        <div class="poolHead">
+          <img loading="lazy" src="i/events/pickup-${p.day}.webp" alt="">
+          <div><strong>${p.title}</strong><small>${koreaTime(p.end)} 종료</small></div>
         </div>
+        <div class="operators">${lineup(6,p.six)}${lineup(5,p.five)}</div>
       </div>`).join('');
   }
 }

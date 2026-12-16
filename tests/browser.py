@@ -31,7 +31,7 @@ def serve(route):
         route.fulfill(path=root/address.split('/')[-1], content_type="text/css" if address.endswith(".css") else "text/javascript")
     elif address.startswith(url+"i/events/") and address.endswith(".webp"):
         route.fulfill(path=root/"i/events"/address.split("/")[-1], content_type="image/webp")
-    elif address.startswith((url+"i/lobby-",url+"i/pack-")) and address.endswith(".webp"):
+    elif address.startswith((url+"i/lobby-",url+"i/pack-",url+"i/menu-",url+"i/offer-")) and address.endswith(".webp"):
         route.fulfill(path=root/"i"/address.split("/")[-1], content_type="image/webp")
     elif address in {url+'vendor/ChakraPetch-ui.woff2',url+'vendor/NotoSansKR-ui.woff2'}:
         route.fulfill(path=root/"vendor"/address.split("/")[-1], content_type="font/woff2")
@@ -87,7 +87,7 @@ with sync_playwright() as p:
     assert page.is_visible('.row.open .ic')
     click('.row.open .expand')
     click('[data-j=o]')
-    assert not js("performance.getEntriesByType('resource').some(x=>/lobby-|pack-|ui[.]woff2/.test(x.name))")
+    assert not js("performance.getEntriesByType('resource').some(x=>/lobby-|pack-|ui[.]woff2|offer-|menu-/.test(x.name))")
     # 처음 접속한 브라우저에서 모든 외부 연결이 실패해도 위안 가격으로 비교할 수 있다.
     assert js("!st.rate") and page.locator(".og tbody tr").count()==6
     assert "¥648" in page.inner_text(".og") and "55.5" in page.inner_text(".og")
@@ -694,9 +694,21 @@ with sync_playwright() as p:
     assert '내스티' not in pools.inner_text()
     timer.clock.fast_forward(1)
     assert '내스티 · 표준 · 커널' in pools.locator('summary').get_attribute('aria-label')
-    assert '내스티 외 2' in pools.inner_text()
-    for title in ('진실 너머 600미터','케언 · 재신타','12/30 05:00','치우바이','사가 · 헬라그'):
+    assert '픽업 3종' in pools.inner_text()
+    assert pools.locator('.poolFaces img:visible').count()==1
+    for title in ('진실 너머 600미터','12/30 05:00','표준 헤드헌팅','커널 헤드헌팅'):
         assert title in pools.inner_text(), title
+    for index, (names, keys) in enumerate([
+        (['내스티'], ['nasti']),
+        (['케언','재신타'], ['cairn','jcinta']),
+        (['레이즈 더 썬더브링어','치우바이'], ['leizi2','qiubai']),
+        (['알라나','워미','티피'], ['alanna','warmy','tippi']),
+        (['사가','헬라그'], ['saga','helage']),
+        (['파이어워치','카제마루','히비스커스 더 퓨리파이어'], ['milu','kazema','hbisc2']),
+    ]):
+        rank = pools.locator('.rank').nth(index)
+        assert rank.locator('span').all_text_contents()==names
+        assert rank.locator('img').evaluate_all("imgs=>imgs.map(i=>i.getAttribute('src'))")==[f'i/events/face-{k}.webp' for k in keys]
     assert timer.locator('.pool').count()==3
     wait("[...document.querySelectorAll('#schedule img')].every(i=>i.naturalWidth>0)",timer)
     assert timer.evaluate("document.body.scrollWidth<=320")
@@ -704,8 +716,10 @@ with sync_playwright() as p:
     assert pools.is_visible() and timer.locator('#pickups[open]').count()==1
     timer.clock.fast_forward(12*3600000)  # 17일 05시
     assert '치우바이' not in pools.inner_text() and '사가' in pools.inner_text()
+    assert pools.locator('.rank img').count()==8 and pools.locator('.poolFaces img').count()==3
     timer.clock.fast_forward(7*86400000)  # 24일 05시
     assert '사가' not in pools.inner_text() and '내스티' in pools.inner_text()
+    assert pools.locator('.rank img').count()==3 and pools.locator('.poolFaces img').count()==1
     timer.clock.fast_forward(2*86400000)  # 26일 05시
     assert banner.is_hidden() and pools.is_visible() and '내스티' in pools.inner_text()
     timer.clock.fast_forward(4*86400000)  # 30일 05시
@@ -722,6 +736,22 @@ with sync_playwright() as p:
     theme.evaluate("document.fonts.ready")
     assert theme.evaluate('''['Chakra Petch','Noto Sans KR'].every(n=>[...document.fonts].some(f=>f.family.includes(n)&&f.status==='loaded'))''')
     assert theme.evaluate("document.querySelector('.og tbody tr:last-child').getBoundingClientRect().bottom<=innerHeight")
+    # 기본 수량과 추가 수량, 상점 이미지, 장바구니와 뽑기까지 같은 기준으로 계산한다.
+    theme.set_viewport_size({'width':820,'height':910})
+    for mode, extras, totals in [('f',[2,6,20,40,66,130],[3,12,40,80,132,260]), ('b',[0,1,4,10,24,55],[1,7,24,50,90,185])]:
+        theme.click(f'[data-ot={mode}]')
+        cards = theme.locator('.og tr[data-stone]')
+        assert cards.count()==6
+        for idx,base in enumerate([1,6,20,40,66,130]):
+            row = cards.nth(idx)
+            label = str(base) + ('+'+str(extras[idx]) if extras[idx] else '개')
+            assert row.locator('.pieces').text_content()==label
+            assert row.locator('.sum').inner_text()==str(totals[idx])+'개'
+            assert f'offer-{totals[idx]}.webp' in row.locator('.offer').evaluate("el=>getComputedStyle(el,'::before').backgroundImage")
+            assert float(row.locator('td').nth(2).text_content())==round(totals[idx]*.3,1)
+            assert round(row.locator('[data-ck]').evaluate("el=>cItem(el.dataset.ck).pu"),1)==round(totals[idx]*.3,1)
+    assert theme.evaluate("getComputedStyle(document.querySelector('main'),'::before').content==='none'")
+    theme.set_viewport_size({'width':390,'height':844})
     theme.click('#packages')
     theme.click('[data-j=mo]')
     assert theme.url.endswith('#mo') and theme.is_visible('#packBasis')

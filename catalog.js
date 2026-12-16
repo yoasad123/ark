@@ -1020,6 +1020,12 @@ const EVENT_WINDOWS = [
     start:Date.parse('2026-12-16T04:00:00+08:00'), end:Date.parse('2026-12-26T04:00:00+08:00')}
 ];
 // 공지에서 대상이 확인된 픽업만 표시한다. 첫 항목부터 노출한다.
+// 이름이 있는 오퍼레이터만 초상화를 표시한다. 픽업 기간은 아래 일정과 함께 관리한다.
+const PICKUP_FACES = new Map([
+  ['내스티','nasti'], ['케언','cairn'], ['재신타','jcinta'],
+  ['레이즈 더 썬더브링어','leizi2'], ['치우바이','qiubai'], ['알라나','alanna'], ['워미','warmy'], ['티피','tippi'],
+  ['사가','saga'], ['헬라그','helage'], ['파이어워치','milu'], ['카제마루','kazema'], ['히비스커스 더 퓨리파이어','hbisc2']
+]);
 const PICKUPS = [
   {day:'2026-12-16', title:'진실 너머 600미터', six:'내스티', five:'케언 · 재신타',
     start:Date.parse('2026-12-16T16:00:00+08:00'), end:Date.parse('2026-12-30T04:00:00+08:00')},
