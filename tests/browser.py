@@ -737,6 +737,7 @@ with sync_playwright() as p:
     assert theme.evaluate('''['Chakra Petch','Noto Sans KR'].every(n=>[...document.fonts].some(f=>f.family.includes(n)&&f.status==='loaded'))''')
     assert theme.evaluate("document.querySelector('.og tbody tr:last-child').getBoundingClientRect().bottom<=innerHeight")
     # 기본 수량과 추가 수량, 상점 이미지, 장바구니와 뽑기까지 같은 기준으로 계산한다.
+    assert not theme.evaluate("performance.getEntriesByType('resource').some(r=>r.name.endsWith('/lobby-amiya.webp'))")
     theme.set_viewport_size({'width':820,'height':910})
     for mode, extras, totals in [('f',[2,6,20,40,66,130],[3,12,40,80,132,260]), ('b',[0,1,4,10,24,55],[1,7,24,50,90,185])]:
         theme.click(f'[data-ot={mode}]')

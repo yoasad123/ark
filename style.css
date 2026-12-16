@@ -2663,14 +2663,13 @@ h1 small {
 }
 .rhodes body {background:#192229;isolation:isolate}
 .rhodes body::before,.rhodes main::before {
-  position:fixed;inset:0;content:'';pointer-events:none;z-index:-1;
+  position:fixed;inset:0;pointer-events:none;z-index:-1;
 }
 .rhodes body::before {
-  background:linear-gradient(180deg,#0d1722d9,transparent 26%,transparent 60%,#10161fa6),
+  content:'';background:linear-gradient(180deg,#0d1722d9,transparent 26%,transparent 60%,#10161fa6),
     var(--scene) 45% center / cover no-repeat;
 }
 .rhodes main::before {
-  background:url('i/lobby-amiya.webp') center top / contain no-repeat;
   width:min(112vh,88vw);height:min(112vh,88vw);inset:6vh auto auto calc(var(--edge) + var(--left)*.48);
   transform:translateX(-50%);filter:drop-shadow(3px 5px 12px #121b2077);
 }
@@ -2857,7 +2856,6 @@ h1 small {
 @media(max-width:1079px) {
   .rhodes {--content:100%;--edge:20px;--inset:14px}
   .rhodes main {max-width:850px;position:relative}
-  .rhodes main::before {content:none}
   .rhodes .mast {padding:18px 0;min-height:82px;align-items:center;flex-wrap:nowrap}
   .rhodes .quote {margin-bottom:12px}
   .rhodes #schedule {background:var(--l);margin-top:12px}
@@ -2941,6 +2939,6 @@ h1 small {
   .rhodes #eventBanner img {max-height:15vh;object-fit:cover}
   .rhodes main::before {top:4vh}
 }
-@media(min-width:1080px) and (max-height:450px) {
-  .rhodes main::before {content:none}
+@media(min-width:1080px) and (min-height:451px) {
+  .rhodes main::before {content:'';background:url('i/lobby-amiya.webp') center top / contain no-repeat}
 }
