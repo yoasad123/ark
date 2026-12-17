@@ -1024,6 +1024,7 @@ const EVENT_WINDOWS = [
 const PICKUP_FACES = new Map([
   ['내스티','nasti'], ['케언','cairn'], ['재신타','jcinta'],
   ['레이즈 더 썬더브링어','leizi2'], ['치우바이','qiubai'], ['알라나','alanna'], ['워미','warmy'], ['티피','tippi'],
+  ['아스카론','ascln'], ['비나 빅토리아','siege2'], ['칸타빌레','ctable'], ['파이어휘슬','firwhl'], ['루나컵','lunacu'],
   ['사가','saga'], ['헬라그','helage'], ['파이어워치','milu'], ['카제마루','kazema'], ['히비스커스 더 퓨리파이어','hbisc2']
 ]);
 const PICKUPS = [
@@ -1031,6 +1032,8 @@ const PICKUPS = [
     start:Date.parse('2026-12-16T16:00:00+08:00'), end:Date.parse('2026-12-30T04:00:00+08:00')},
   {day:'2026-12-03', title:'표준 헤드헌팅', label:'표준', six:'레이즈 더 썬더브링어 · 치우바이', five:'알라나 · 워미 · 티피',
     start:Date.parse('2026-12-03T04:00:00+08:00'), end:Date.parse('2026-12-17T04:00:00+08:00')},
+  {day:'2026-12-17', title:'표준 헤드헌팅', label:'표준', six:'아스카론 · 비나 빅토리아', five:'칸타빌레 · 파이어휘슬 · 루나컵',
+    start:Date.parse('2026-12-17T04:00:00+08:00'), end:Date.parse('2026-12-31T04:00:00+08:00')},
   {day:'2026-12-10', title:'커널 헤드헌팅', label:'커널', six:'사가 · 헬라그', five:'파이어워치 · 카제마루 · 히비스커스 더 퓨리파이어',
     start:Date.parse('2026-12-10T04:00:00+08:00'), end:Date.parse('2026-12-24T04:00:00+08:00')}
 ];

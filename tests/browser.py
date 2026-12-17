@@ -752,15 +752,26 @@ with sync_playwright() as p:
     assert timer.evaluate("document.body.scrollWidth<=320")
     timer.locator('[data-j=mo]').evaluate('el=>el.click()')
     assert pools.is_visible() and timer.locator('#pickups[open]').count()==1
-    timer.clock.fast_forward(12*3600000)  # 17일 05시
+    timer.clock.fast_forward(12*3600000-1)
+    assert '치우바이' in pools.inner_text() and '아스카론' not in pools.inner_text()
+    timer.clock.fast_forward(1)  # 17일 05시
     assert '치우바이' not in pools.inner_text() and '사가' in pools.inner_text()
-    assert pools.locator('.rank img').count()==8 and pools.locator('.poolFaces img').count()==3
+    standard = pools.locator('[data-pool="2026-12-17"]')
+    assert standard.locator('.rank span').all_text_contents()==['아스카론','비나 빅토리아','칸타빌레','파이어휘슬','루나컵']
+    assert '12/31 05:00' in standard.inner_text()
+    assert pools.locator('.rank img').count()==13 and pools.locator('.poolFaces img').count()==5
+    wait("[...document.querySelectorAll('#schedule img')].every(i=>i.naturalWidth>0)",timer)
+    assert timer.evaluate("document.body.scrollWidth<=320")
     timer.clock.fast_forward(7*86400000)  # 24일 05시
     assert '사가' not in pools.inner_text() and '내스티' in pools.inner_text()
-    assert pools.locator('.rank img').count()==3 and pools.locator('.poolFaces img').count()==1
+    assert pools.locator('.rank img').count()==8 and pools.locator('.poolFaces img').count()==3
     timer.clock.fast_forward(2*86400000)  # 26일 05시
     assert banner.is_hidden() and pools.is_visible() and '내스티' in pools.inner_text()
     timer.clock.fast_forward(4*86400000)  # 30일 05시
+    assert timer.locator('.pool').count()==1 and '아스카론' in pools.inner_text()
+    timer.clock.fast_forward(86400000-1)
+    assert '아스카론' in pools.inner_text()
+    timer.clock.fast_forward(1)  # 31일 05시
     assert timer.locator('#schedule').is_hidden() and not timer.locator('.pool').count()
     timer.close()
     # 테마와 색상 모드는 독립적이며, 테마 전환 중 기존 계산과 선택 상태를 유지한다.

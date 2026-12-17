@@ -227,3 +227,8 @@
 - [중섭 상점 수량표](https://prts.wiki/w/采购中心#源石交易所)와 [상점 표시 이미지](https://github.com/ArknightsAssets/ArknightsAssets/tree/cn/assets/torappu/dynamicassets/arts/shop/cash_hub)를 대조했다. `diamond_back`의 숫자는 기본 수량, `diamond`의 숫자는 총 지급량이다. 초회는 일반 추가분을 대체한다. ¥6은 1+2개, ¥648은 일반 130+55개와 초회 130+130개다. 목록과 장바구니는 같은 수량표를 쓴다.
 - [로도스 주간 로비 메뉴](https://github.com/ArknightsAssets/ArknightsAssets/tree/cn/assets/torappu/dynamicassets/arts/ui/hometheme/%5Buc%5Dtm_rhodes_day)의 로고와 단말·창고·기록·임무 버튼을 사용한다. 버튼 안 문양만 보이도록 CSS로 표시 영역을 지정했다.
 - [중섭 오퍼레이터 초상화](https://github.com/yuanyan3060/ArknightsGameResource/tree/main/avatar)는 캐릭터 데이터의 식별자에 맞춰 연결했다. 12월 16일자 [복각 공지](https://ak.hypergryph.com/news/4912.html)의 娜斯提·响石·嘉辛塔는 내스티·케언·재신타에 해당한다. 새 일정에 초상화가 없으면 이름을 표시한다. 배너와 초상화는 해당 픽업의 종료 시각에 함께 사라진다.
+
+## 2026-12-17 표준 헤드헌팅
+
+- [중국 서버 공지](https://www.taptap.cn/moment/881972400642590155) 기준 표준 픽업은 아스카론·비나 빅토리아와 칸타빌레·파이어휘슬·루나컵이다. 중국 시간 12월 17일 04:00부터 31일 03:59까지이며 한국 시간 31일 05:00에 내린다.
+- [PRTS 배너](https://prts.wiki/w/卡池一览)와 초상화를 사이트에 포함했다. 등록한 시작·종료 시각에 맞춰 픽업을 표시하고 내린다.
