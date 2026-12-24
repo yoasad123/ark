@@ -3778,7 +3778,7 @@ html.rhodes[data-character=amiya-guard-alt]{--lobby-character:url('i/lobby-amiya
 .skinFormModes button{flex:1;min-width:0;min-height:40px;background:#45535c;color:white;padding:8px}
 .skinFormModes button[aria-pressed=true]{color:#17212a;background:#c0d9e6;font-weight:700}
 
-/* Local-only high resolution source-composited animation. */
+/* Original transparent lobby motion, same coordinate system as the still. */
 #lobbyMotion{position:fixed;display:none;z-index:-1;pointer-events:none;object-fit:contain;background:transparent}
 #lobbyMotion[hidden]{display:none!important}
 @media(min-width:1080px) and (min-height:451px),(min-width:900px) and (orientation:landscape) and (min-height:451px){
@@ -3818,7 +3818,7 @@ html.rhodes[data-character=zuole]{--char-x:0.498;--char-y:0.405;--char-zoom:3.15
 html.rhodes[data-character=zuole] main::before{background-image:url('i/hd-static-zuole.webp')}
 html.rhodes:is([data-character=rosmontis],[data-character=amiya-guard],[data-character=amiya-guard-alt],[data-character=amiya-medic],[data-character=moon],[data-character=logos-new]) main::before,html.rhodes:is([data-character=rosmontis],[data-character=amiya-guard],[data-character=amiya-guard-alt],[data-character=amiya-medic],[data-character=moon],[data-character=logos-new]) #lobbyMotion:not([hidden]){--motion-stage-width:calc(var(--left) + var(--edge)*.60);width:160dvh;height:100dvh;inset:0 auto auto min(0px,calc(var(--motion-stage-width)*.5 - 56.4706dvh));mask-image:linear-gradient(to right,#000 0%,#000 90%,transparent 100%);mask-composite:add;}
 html.rhodes:is([data-character=rosmontis],[data-character=amiya-guard],[data-character=amiya-guard-alt],[data-character=amiya-medic],[data-character=moon],[data-character=logos-new]) main::before{background-size:100% 100%;background-position:0 0;background-repeat:no-repeat;}
-html.rhodes:is([data-character=rosmontis],[data-character=amiya-guard],[data-character=amiya-guard-alt],[data-character=amiya-medic],[data-character=moon],[data-character=logos-new]) #lobbyMotion:not([hidden]){display:block;object-fit:fill;object-position:0 0;}
+html.rhodes:is([data-character=rosmontis],[data-character=amiya-guard],[data-character=amiya-guard-alt],[data-character=amiya-medic],[data-character=moon],[data-character=logos-new]) #lobbyMotion:not([hidden]){display:block;object-fit:contain;object-position:0 0;filter:drop-shadow(2px 4px 9px #121b2066);}
 html.rhodes[data-character=rosmontis] main::before{background-image:url('i/private-posters/wide-rosmontis.webp')}
 html.rhodes[data-character=amiya-guard] main::before{background-image:url('i/private-posters/wide-amiya-guard.webp')}
 html.rhodes[data-character=amiya-guard-alt] main::before{background-image:url('i/private-posters/wide-amiya-guard-alt.webp')}

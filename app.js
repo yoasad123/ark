@@ -1752,7 +1752,7 @@ function openHelp() {
   ];
   const sheet = $('#sheet');
   sheet.innerHTML = `<div class="nm helpTitle">사용법<button type="button" class="shx" aria-label="닫기">×</button></div>
-    <div class="help help--guide"><p class="helpIntro">현재 판매 중인 패키지와 스킨의 가격을 결제 통화별로 비교하고, 패키지 효율을 확인할 수 있습니다. 과거 패키지 판매 기록과 이벤트·스킨 정보도 함께 볼 수 있습니다.</p>
+    <div class="help help--guide"><p class="helpIntro">현재 판매 중인 패키지와 스킨의 가격을 결제 통화별로 비교하고, 패키지 효율을 확인할 수 있습니다.<br>과거 패키지 판매 기록과 이벤트·스킨 정보도 함께 볼 수 있습니다.</p>
       <div class="helpTopicList">${sections.map(([title,body],i)=>`<details name="help-topic" ${i===0?'open':''}><summary>${title}</summary><p>${body}</p></details>`).join('')}</div></div>
     <div class="sb helpActions"><button type="button" class="p" id="pok">닫기</button></div>`;
   sheet.onchange = null;
@@ -3137,24 +3137,85 @@ let skinPage=0;
 const skinPortrait = key => 'i/skin-'+key+'.webp';
 const characterOrder=['logos','logos-new','rosmontis','skybox','amiya','moon','amiya-guard','amiya-guard-alt','amiya-medic','ascalon','ascalon-new','zuole'];
 const orderedCharacters=()=>[...LOBBY_CHARACTERS].sort((a,b)=>characterOrder.indexOf(a[0])-characterOrder.indexOf(b[0]));
-// Personal/local lobby only: real source layers pre-rendered to transparent video.
-const LOCAL_FULL_MOTION=Object.freeze({'amiya-guard':true,'amiya-guard-alt':true,'rosmontis':true,'amiya-medic':true,'moon':true,'logos-new':true});
+// Original silent lobby crops share the 2080×1664 poster coordinate system.
+const LOCAL_FULL_MOTION=Object.freeze(Object.fromEntries(['amiya-guard','amiya-guard-alt','rosmontis','amiya-medic','moon','logos-new'].map(k=>[k,'i/motion/adjust-'+k+'.webm'])));
 const lobbyVideo=$('#lobbyMotion'),reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-let playingLobby='',lobbyGeneration=0;
+let playingLobby='',lobbyGeneration=0,lobbyAttempt=0,lobbyTimer=0,lobbyDecoded=false,lobbyFailed='',lastLobbyKey='';
 function videoHasAlpha(v){
- try{const c=document.createElement('canvas');c.width=c.height=24;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(v,0,0,24,24);const a=ctx.getImageData(0,0,24,24).data;let clear=false,solid=false;for(let i=3;i<a.length;i+=4){if(a[i]<15)clear=true;if(a[i]>200)solid=true;}return clear&&solid;}catch{return false;}
+ try{
+  const c=document.createElement('canvas');c.width=80;c.height=64;
+  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(v,0,0,c.width,c.height);
+  const a=ctx.getImageData(0,0,c.width,c.height).data;let clear=false,solid=false;
+  for(let i=3;i<a.length;i+=4){if(a[i]<15)clear=true;if(a[i]>200)solid=true;}
+  return clear&&solid;
+ }catch{return false;}
 }
 function stopLobbyMotion(){
- ++lobbyGeneration;playingLobby='';delete document.documentElement.dataset.lobbyMotionReady;lobbyVideo.hidden=true;unloadVideo(lobbyVideo);
+ if(!playingLobby&&!lobbyVideo.hasAttribute('src'))return;
+ ++lobbyGeneration;++lobbyAttempt;clearTimeout(lobbyTimer);lobbyTimer=0;playingLobby='';lobbyDecoded=false;
+ delete document.documentElement.dataset.lobbyMotionReady;lobbyVideo.hidden=true;unloadVideo(lobbyVideo);
+ lobbyVideo.preload='none';
 }
-function syncLobbyMotion(){stopLobbyMotion();}
+function lobbyCovered(){
+ const sheet=$('#sbg'),adjust=$('#lobbyAdjustPanel');
+ return Boolean(document.querySelector('dialog[open]')||(sheet&&!sheet.hidden)||(adjust&&!adjust.hidden));
+}
+function lobbyEligible(key){
+ return Boolean(LOCAL_FULL_MOTION[key]&&!document.hidden&&!compactSchedule.matches&&!reducedMotion.matches&&!navigator.connection?.saveData&&!['slow-2g','2g'].includes(navigator.connection?.effectiveType)&&
+ (lobbyVideo.canPlayType('video/webm; codecs="vp9"')||lobbyVideo.canPlayType('video/webm')));
+}
+function syncLobbyMotion(){
+ const key=document.documentElement.dataset.character;
+ if(lastLobbyKey!==key){lastLobbyKey=key;lobbyFailed='';}
+ if(!lobbyEligible(key)){stopLobbyMotion();return;}
+ if(playingLobby&&playingLobby!==key)stopLobbyMotion();
+ if(lobbyCovered()){
+  if(playingLobby===key&&!lobbyVideo.paused){++lobbyAttempt;lobbyVideo.pause();}
+  return;
+ }
+ if(lobbyFailed===key)return;
+ if(playingLobby===key){
+  if(lobbyDecoded&&lobbyVideo.paused)playLobbyFrame(lobbyGeneration);
+  return;
+ }
+ playingLobby=key;lobbyDecoded=false;const gen=++lobbyGeneration;
+ const fail=()=>{if(gen!==lobbyGeneration)return;lobbyFailed=key;stopLobbyMotion();};
+ lobbyVideo.onloadeddata=()=>{
+  if(gen!==lobbyGeneration)return;
+  clearTimeout(lobbyTimer);lobbyTimer=0;
+  if(lobbyVideo.videoWidth!==2080||lobbyVideo.videoHeight!==1664||!videoHasAlpha(lobbyVideo)){fail();return;}
+  lobbyDecoded=true;playLobbyFrame(gen);
+ };
+ lobbyVideo.onerror=fail;
+ lobbyVideo.defaultMuted=true;lobbyVideo.muted=true;lobbyVideo.volume=0;
+ lobbyVideo.preload='auto';
+ lobbyTimer=setTimeout(fail,20000);
+ lobbyVideo.src=LOCAL_FULL_MOTION[key];lobbyVideo.load();
+}
+function playLobbyFrame(gen){
+ if(gen!==lobbyGeneration||!lobbyDecoded||lobbyCovered()||!lobbyEligible(playingLobby))return;
+ const attempt=++lobbyAttempt,key=playingLobby;
+ lobbyVideo.play().then(()=>{
+  if(gen!==lobbyGeneration||attempt!==lobbyAttempt)return;
+  if(lobbyCovered()||!lobbyEligible(key)){lobbyVideo.pause();return;}
+  lobbyVideo.hidden=false;document.documentElement.dataset.lobbyMotionReady='true';
+ }).catch(e=>{
+  if(gen!==lobbyGeneration||attempt!==lobbyAttempt||lobbyCovered())return;
+  lobbyFailed=key;stopLobbyMotion();
+ });
+}
 compactSchedule.addEventListener('change',syncLobbyMotion);
 reducedMotion.addEventListener('change',syncLobbyMotion);
 navigator.connection?.addEventListener?.('change',syncLobbyMotion);
 document.addEventListener('visibilitychange',syncLobbyMotion);
-for(const id of ['bulletinDialog','mobileScheduleDialog','characterDialog','skinDetailDialog']){
- const dialog=$('#'+id);if(dialog)new MutationObserver(syncLobbyMotion).observe(dialog,{attributes:true,attributeFilter:['open']});
-}
+window.addEventListener('pagehide',stopLobbyMotion);
+window.addEventListener('pageshow',syncLobbyMotion);
+new MutationObserver(syncLobbyMotion).observe(document.documentElement,{attributes:true,attributeFilter:['data-character']});
+new MutationObserver(records=>{
+ if(records.some(({target,type,addedNodes})=>type==='attributes'?
+   (target.tagName==='DIALOG'||target.id==='sbg'||target.id==='lobbyAdjustPanel'):
+   [...addedNodes].some(n=>n.nodeType===1&&(n.tagName==='DIALOG'||n.id==='lobbyAdjustPanel'||n.querySelector?.('dialog,#lobbyAdjustPanel')))))syncLobbyMotion();
+}).observe(document.body,{attributes:true,attributeFilter:['open','hidden'],childList:true,subtree:true});
 function unloadVideo(v){if(!v)return;v.pause();v.onloadeddata=null;v.onerror=null;if(v.hasAttribute('src')){v.removeAttribute('src');v.load();}}
 // Extracted client localization; Skybox is not in the KR skin table (CN-derived provisional translation).
 const SKIN_OFFICIAL_DATA=Object.freeze({"moon":{"locale":"kr","name":"일렁이는 달빛","group":"테스트 컬렉션/XXIII","model":"Amiya","drawer":["温泉瓜"],"colors":["#76a480","#f0ab92","#99bba1","#76a480","#faa180"],"dialog":"테스트 컬렉션 시리즈 - 일렁이는 달빛. 우정을 띠로 삼고 축복을 비단으로 삼아, 모두의 마음을 엮어 만든 새 옷을 걸쳤습니다. 은은한 달빛 아래 마음은 따뜻해지고, 기뻐서 살짝 흔들리는 아미야의 두 귀는 한층 더 복슬복슬해졌습니다."},"logos-new":{"locale":"kr","name":"검은 날개 아래","group":"테스트 컬렉션/XXIII","model":"Logos","drawer":["Skade"],"colors":["#242e46","#ff9a46","#242e46","#242e46","#f58340"],"dialog":"테스트 컬렉션 시리즈 - 검은 날개 아래. 노래가 두 날개에 깃들어 협곡 사이로 피어오른 옅은 안개를 걷어냅니다. 젊은 밴시는 우산을 쓰고 나직이 영창하며 방황하는 여행자를 위로합니다."},"ascalon-new":{"locale":"kr","name":"옥빛 누대 위에","group":"테스트 컬렉션/XXIII","model":"Ascalon","drawer":["若干爪"],"colors":["#3db5b6","#c05286","#1f4773","#1f4773","#c05286"],"dialog":"테스트 컬렉션 시리즈 - 옥빛 누대 위에. 뒤돌아보지 않아도 아스카론은 등 뒤의 풍경을 알고 있습니다. 자잘한 웃음소리와 서로를 쫓으며 스쳐 지나가는 기류, 그 모든 것이 바로 그녀의 친구들입니다. 그래서 그녀는 이곳에 조용히 앉아 잠시나마 평안을 누리기로 합니다."},"skybox":{"locale":"zh_CN","name":"하늘 탐색","group":"EPOQUE LXII","model":"Skybox","drawer":["臼"],"colors":["#a85131","#2f9084","#8a3f23","#335965","#1f3638"],"dialog":"교대 시간, 좋아하는 바이커 재킷을 걸친 스카이박스가 국경 초소에서 압수한 천체망원경을 꺼냅니다."},"zuole":{"locale":"kr","name":"적막의 파국","group":"테스트 컬렉션/XVIII","model":"Zuo Le","drawer":["九日九号"],"colors":["#5d7284","#eff0ee","#903152","#172434","#546e81"],"dialog":"테스트 컬렉션 시리즈 - 적막의 파국. 좌락이 둔 신의 한 수. 바둑판의 19줄에서 흑백의 64칸에 이르기까지, 이 칼을 쥔 자는 오래도록 자신과 대국하며, 드디어 대국마다 천차만별이지만 그 이치는 하나로 통한다는 걸 깨달았습니다."},"rosmontis":{"locale":"kr","name":"산들바람 같은 꿈","group":"테스트 컬렉션/XVIII","model":"Rosmontis","drawer":["Liyu黎"],"colors":["#9281b0","#eafbfe","#2a3b52","#172434","#9281b0"],"dialog":"테스트 컬렉션 시리즈 - 산들바람 같은 꿈. 이건 로즈몬티스의 연보랏빛 꿈입니다. 꿈속에서, 기억의 깊은 곳에는 부드러운 꽃들이 만개했고, 로즈몬티스는 치맛자락을 나부끼며 동료들과 함께 그 설레는 미래로 향합니다."},"amiya-guard":{"locale":"kr","name":"천만 개의 우주 속에서","group":"테스트 컬렉션/XVIII","model":"Amiya","drawer":["三目YYB"],"colors":["#3b7d9a","#eaf0f9","#2a3349","#1b1e31","#3b7d9a"],"dialog":"테스트 컬렉션 시리즈 - 천만 개의 우주 속에서. 아미야는 희망을 찾는 길에 올랐습니다. 설령 오리지늄으로 인해 세상이 파괴된다 해도, 그녀는 수천수만 개의 우주 속에서 당신을, 그리고 희망을 찾아낼 것입니다."},"amiya-medic":{"locale":"kr","name":"우주에 울리는 독주","group":"테스트 컬렉션/XIV","model":"Amiya","drawer":["min"],"colors":["#010625","#0524e3","#3c0513","#323145","#826c76"],"dialog":"테스트 탄생 기념 컬렉션 1101 - 우주에 울리는 독주. 방주가 실은 꿈의 고치가 은하수로 날아가 빛나는 실이 되었고, 모두의 사랑이 그 실을 엮어 아미야만을 위한 옷을 만들었습니다. 그리고 남은 실은 소원과 함께 바이올린이 되었습니다."}});

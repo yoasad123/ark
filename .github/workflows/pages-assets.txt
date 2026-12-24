@@ -351,6 +351,12 @@ i/menu-terminal.webp
 i/mod_unlock_token.webp
 i/mod_update_token_1.webp
 i/mod_update_token_2.webp
+i/motion/adjust-amiya-guard-alt.webm
+i/motion/adjust-amiya-guard.webm
+i/motion/adjust-amiya-medic.webm
+i/motion/adjust-logos-new.webm
+i/motion/adjust-moon.webm
+i/motion/adjust-rosmontis.webm
 i/motion/full-amiya-guard-alt.webm
 i/motion/full-amiya-guard.webm
 i/motion/full-amiya-medic.webm

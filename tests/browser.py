@@ -97,14 +97,20 @@ def preflight():
     for remote, entry in bulletin['images'].items():
         f = PurePosixPath(entry['file'])
         assert not f.is_absolute() and '..' not in f.parts and (root/'i/bulletin-official'/f).is_file(), remote
-    approved = {'i/motion/full-'+k+'.webm' for k in MOTION_KEYS}
+    approved = {'i/motion/'+prefix+'-'+k+'.webm' for prefix in ('full','adjust') for k in MOTION_KEYS}
     approved |= {'i/private-posters/'+prefix+'-'+k+'.webp' for prefix in ('wide','adjust') for k in MOTION_KEYS}
     actual = {f.relative_to(root).as_posix() for sub in ('i/motion','i/private-posters') for f in (root/sub).rglob('*') if f.is_file()}
     assert actual==approved, ('release previews differ',sorted(approved-actual),sorted(actual-approved))
     if shutil.which('ffprobe'):
         for name in sorted(f for f in approved if f.endswith('.webm')):
-            streams = json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_name,codec_type','-of','json', str(root/name)]))['streams']
-            assert streams==[{'codec_name':'vp9','codec_type':'video'}], (name,streams)
+            streams = json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries',
+                'stream=codec_name,codec_type,width,height:stream_tags=alpha_mode','-of','json',str(root/name)]))['streams']
+            assert len(streams)==1, (name,streams)
+            stream = streams[0]
+            expected_size = (2080,1664) if name.startswith('i/motion/adjust-') else (1024,1024)
+            alpha = {k.lower():v for k,v in stream.get('tags',{}).items()}
+            assert (stream['codec_name'],stream['codec_type'])==('vp9','video'), (name,stream)
+            assert (stream['width'],stream['height'])==expected_size and alpha.get('alpha_mode')=='1', (name,stream)
     manifest = root/'.github/workflows/pages-assets.txt'
     if manifest.exists():
         names = manifest.read_text('utf8').splitlines()
@@ -336,6 +342,40 @@ def run_browser():
         # Bundled OCR parser still ignores dates and unrelated banner prices.
         rows=js(r"""parse("2023 年 01 月 01 日 00:00 - 2023 年 01 月 15 日 03:59\n(2) 至 纯 源 石 *51、 十 连 寻 访 凭证 *1、 合 成 玉 *2100、 家 具 零 件 *1000\n¥328  ¥128")""")
         assert len(rows)==1 and not rows[0]['price'] and rows[0]['items']=={'至纯源石':51,'十连寻访凭证':1,'合成玉':2100,'家具零件':1000}
+        # Actual lobby media: start only when motion is allowed; pause under dialogs
+        # without reloading the chosen clip, unload in compact/reduced modes.
+        click('#characterMenu')
+        click('[data-character-choice=moon]'); click('#arkAssistantConfirm')
+        lobby = page.locator('#lobbyMotion')
+        unloaded = "(()=>{const v=document.querySelector('#lobbyMotion');return v.hidden && !v.hasAttribute('src') && !document.documentElement.dataset.lobbyMotionReady})()"
+        ready = "(()=>{const v=document.querySelector('#lobbyMotion');return v.readyState>=2 && !v.hidden && !v.paused && document.documentElement.dataset.lobbyMotionReady==='true'})()"
+        wait(unloaded)
+        page.emulate_media(reduced_motion='no-preference')
+        wait(ready,20)
+        assert lobby.get_attribute('src')=='i/motion/adjust-moon.webm'
+        assert js("""() => {
+            const v=document.querySelector('#lobbyMotion'), r=v.getBoundingClientRect(),
+                art=getComputedStyle(document.querySelector('main'),'::before');
+            return v.muted && v.volume===0 && v.videoWidth===2080 && v.videoHeight===1664 &&
+              videoHasAlpha(v) && art.opacity==='0' &&
+              Math.abs(r.width-parseFloat(art.width))<=1 &&
+              Math.abs(r.height-parseFloat(art.height))<=1 &&
+              Math.abs(r.left-parseFloat(art.left))<=1 &&
+              Math.abs(r.top-parseFloat(art.top))<=1;
+        }""")
+        start = lobby.evaluate('v=>v.currentTime')
+        wait(f"Math.abs(document.querySelector('#lobbyMotion').currentTime-{start})>.05",5)
+        click('#characterMenu')
+        wait("(()=>{const v=document.querySelector('#lobbyMotion');return v.hidden && v.paused && !document.documentElement.dataset.lobbyMotionReady})()")
+        assert lobby.get_attribute('src')=='i/motion/adjust-moon.webm'
+        click('#characterDialog [data-close-dialog]')
+        wait(ready,20)
+        page.set_viewport_size({'width':390,'height':844})
+        wait(unloaded)
+        page.set_viewport_size({'width':1920,'height':960})
+        wait(ready,20)
+        page.emulate_media(reduced_motion='reduce')
+        wait(unloaded)
         assert not missing,missing
         assert not errors,errors
         browser.close()
