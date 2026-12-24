@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="rhodes">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-2pzZn5n5PNzrKedyYUY3b3E8KyI35hIBP/2NfZl3Rzc='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; worker-src 'self'; connect-src 'self' https://open.er-api.com/v6/latest/USD https://cdn.jsdelivr.net/npm/ https://cdn.jsdelivr.net/gh/ https://api.frankfurter.dev/v1/ https://backend.yituliu.cn/item/v5/store/pack">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-4FoiRHcHjnu8SDBstIhGTYKnt4tFchgomAsK9GXVSMg='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; frame-src 'none'; worker-src 'self'; connect-src 'self' https://open.er-api.com/v6/latest/USD https://cdn.jsdelivr.net/npm/ https://cdn.jsdelivr.net/gh/ https://api.frankfurter.dev/v1/ https://backend.yituliu.cn/item/v5/store/pack">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>명일방주 환율 계산기 · 중국 서버 · 비리비리</title>
@@ -11,16 +11,16 @@
 <meta property="og:description" content="중국 서버 · 비리비리 1위안당 원화 환율과 패키지 1뽑당 가격 비교">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yoasad123.github.io/ark/">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#192229">
 <script>
 {
   let dark = matchMedia('(prefers-color-scheme: dark)').matches;
-  let theme = new URLSearchParams(location.search).get('theme');
+  let character='amiya';
   try {
-    theme ??= JSON.parse(localStorage.getItem('theme'));
     dark = JSON.parse(localStorage.getItem('dark')) ?? dark;
+    character=JSON.parse(localStorage.getItem('lobbyCharacter'))||character;
   } catch {}
-  if (theme === 'rhodes') document.documentElement.classList.add('rhodes');
+  document.documentElement.dataset.character=['amiya','moon','logos','logos-new','ascalon','ascalon-new','amiya-guard','amiya-guard-alt','amiya-medic','rosmontis','zuole','skybox'].includes(character)?character:'amiya';
   if (dark) {
     document.documentElement.classList.add('dark');
     document.querySelector('meta[name=theme-color]').content = '#16181c';
@@ -29,24 +29,31 @@
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b64da'/%3E%3Cpath d='M16 5 25 16 16 27 7 16z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preload" href="vendor/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=6d10215547ad">
+<link rel="stylesheet" href="style.css?v=844421e18d22">
+<link rel="stylesheet" href="bulletin-official.css?v=dbed4109a2f1">
+<link rel="stylesheet" href="scene-ui.css?v=6ecf6336b860">
+<link rel="stylesheet" href="rhodes-standard.css?v=02bafa841230">
+<link rel="stylesheet" href="assistant-ui.css?v=733535279f61">
+<link rel="stylesheet" href="popup-typography.css?v=c6f243d977d6">
+<link rel="stylesheet" href="icon-quality.css?v=621d3e741716">
+<link rel="stylesheet" href="scrollbars.css?v=fbf1bd59171c">
 </head>
 <body>
-<div class="viewport">
+<div class="viewport" tabindex="0" role="region" aria-label="계산기 화면">
 <main>
+  <video id="lobbyMotion" muted playsinline loop preload="none" aria-hidden="true" hidden></video>
   <header class="mast">
     <h1><span class="tower" aria-hidden="true"></span>명일방주 환율 계산기<small>중국 서버 · 비리비리</small></h1>
     <div class="tools">
-      <div class="themeSwitch" role="group" aria-label="화면 테마">
-        <button data-theme="base" aria-pressed="true">기본</button>
-        <button data-theme="rhodes" aria-pressed="false">로도스</button>
-      </div>
+      <button class="rf" id="characterMenu" aria-haspopup="dialog" aria-label="로비 캐릭터 선택">캐릭터</button>
       <button class="rf" id="th" aria-label="다크 모드 전환"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
       <details id="moreTools">
-        <summary aria-label="스크린샷과 사용법" title="스크린샷과 사용법">
+        <summary aria-label="더보기" title="더보기">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
         </summary>
         <div class="toolPanel">
+          <button id="mobileScheduleMenu" aria-haspopup="dialog"><span>이벤트·픽업 일정</span></button>
+          <button id="shopNoticeMenu" data-bulletin="notice" aria-haspopup="dialog"><span>상점 공지</span></button>
           <button class="rf" id="fab" aria-label="스크린샷 추가" title="구성품과 수량이 보이는 상점이나 공지 이미지를 올려 주세요"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-4.5-4.5L5 21"/></svg><span>스크린샷 추가</span></button>
           <button class="at" id="rdr2" title="자동 인식을 켜면 클립보드 이미지를 읽습니다.">클립보드 자동 인식</button>
           <button id="hlp" aria-label="사용법"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.24Q12 12.5 12 14M12 17h.01"/></svg><span>사용법</span></button>
@@ -58,7 +65,7 @@
     <aside>
       <section class="quote">
         <div class="rates">
-          <div class="cap"><span><b>1위안당 원화</b> · ¥648 기준 · 수수료 제외</span><div class="date"><span id="crl"></span><button class="rfs" id="rf" aria-label="환율 새로고침"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg></button></div></div>
+          <div class="cap"><span><b>1위안당 원화</b> · ¥648 기준 · 수수료 제외</span><div class="date"><span id="crl"></span><span id="rateFeedback" role="status" aria-live="polite" hidden></span><button class="rfs" id="rf" aria-label="환율 새로고침"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg></button></div></div>
           <div class="cml"><span>알리페이</span><span>페이팔</span></div>
           <div id="cur" role="group" aria-label="결제 통화 선택"></div>
           <div class="rateOptions"><button id="pay"></button><span id="feeNote"></span></div>
@@ -70,20 +77,17 @@
         <button data-j="o">오리지늄</button>
         <button id="packages" aria-controls="packGroups">패키지</button>
         <button data-j="past">판매 기록</button>
-        <button data-j="v">가치표</button>
+        <button data-j="v">환산표</button>
       </nav>
       <nav id="packGroups" aria-label="패키지 분류" hidden></nav>
-      <section id="schedule" aria-label="중섭 일정" hidden>
+      <section id="schedule" aria-label="중섭 일정">
         <div id="eventBanner" hidden></div>
-        <details id="pickups" hidden>
-          <summary><span class="poolFaces" aria-hidden="true"></span><b>현재 픽업</b><span class="poolNames"></span><em></em></summary>
-          <div id="pickupList"></div>
-          <small>한국 시간 기준</small>
-        </details>
+        <div id="smallEventTitle" hidden></div>
       </section>
-      <div class="ph"><h2>오리지늄</h2><div id="packBasis" hidden></div><button id="search" hidden aria-label="현재 분류에서 상품 검색" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button><div class="seg" id="mode"><button data-m="g">뽑기만</button><button data-m="a">재료 포함</button></div><div class="seg" id="pastMode" hidden><button data-past="events">이벤트별</button><button data-past="contents">구성 비교</button></div><div class="seg" id="ots"><button data-ot="b">일반</button><button data-ot="f">초회</button></div></div>
+      <div class="ph"><h2>오리지늄</h2><div id="packBasis" hidden></div><button id="search" hidden aria-label="현재 분류에서 상품 검색" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button><div class="seg" id="mode"><button data-m="g">뽑기만</button><button data-m="a">재료 포함</button></div><div class="seg" id="ots"><button data-ot="b">일반</button><button data-ot="f">초회</button></div></div>
       <div id="findBox" hidden><input type="search" placeholder="상품명 또는 구성품 검색" aria-label="상품명 또는 구성품 검색" id="find"><button id="endFind">닫기</button></div>
-      <div id="list"></div>
+      <div id="list" tabindex="0" role="region" aria-label="상품 및 판매 기록 목록"></div>
+      <section id="extraShop" hidden><button data-bulletin="history" class="skinHistoryButton">스킨 판매 기록 보기</button></section>
     </section>
   </div>
   <footer class="ft">
@@ -96,6 +100,32 @@
   </footer>
 </main>
 </div>
+<dialog id="mobileScheduleDialog" class="lobbyDialog" aria-labelledby="mobileScheduleTitle">
+  <header><h2 id="mobileScheduleTitle">이벤트·픽업 일정</h2><button data-close-dialog aria-label="닫기">×</button></header>
+  <div id="mobileScheduleGallery"></div>
+</dialog>
+<dialog id="bulletinDialog" class="lobbyDialog" aria-labelledby="bulletinTitle">
+  <header><h2 id="bulletinTitle">중섭 일정</h2><button id="bulletinBackList" type="button">목록</button><button data-close-dialog aria-label="닫기">×</button></header>
+  <nav aria-label="일정 분류" class="bulletinTabs">
+    <button data-bulletin-mode="event"><span class="bulletinIcon eventIcon" aria-hidden="true"></span>이벤트</button><button data-bulletin-mode="pickup"><span class="bulletinIcon pickupIcon" aria-hidden="true"></span>픽업</button><button data-bulletin-mode="notice"><span class="bulletinIcon shopIcon" aria-hidden="true"></span>상점 공지</button>
+  </nav>
+  <div class="mobileNoticeStep"><button id="mobileNoticePrev" aria-label="이전 공지">‹</button><button id="mobileNoticeNext" aria-label="다음 공지">›</button></div>
+  <div class="bulletinWorkspace"><nav id="bulletinList" aria-label="공지 목록"></nav><div class="bulletinBody">
+    <section id="eventDetail" hidden></section>
+    <details id="pickups" hidden><summary><span class="poolFaces" aria-hidden="true"></span><b>현재 픽업</b><span class="poolNames"></span><em></em></summary><div id="pickupList"></div></details>
+    <details id="skinSales" hidden><summary><b>현재 판매 스킨</b><span id="skinCount"></span></summary><div id="skinSaleList"></div></details>
+    <details id="upcomingSales" hidden><summary><b>이벤트 · 상점 일정</b><span id="noticeCount"></span></summary><div id="annualList"></div></details>
+    <p id="bulletinEmpty" hidden>현재 표시할 일정이 없습니다.</p>
+  </div></div>
+</dialog>
+<dialog id="skinDetailDialog" class="lobbyDialog" aria-labelledby="skinDetailTitle">
+  <header><button class="skinGameBack" data-close-dialog aria-label="뒤로가기"><img src="i/official-shop/detail-btn-back.png" alt=""></button><h2 id="skinDetailTitle">스킨 상세</h2></header>
+  <section class="skinDetailBody" id="skinDetailBody"></section>
+</dialog>
+<dialog id="characterDialog" class="lobbyDialog characterDialog" aria-labelledby="characterTitle">
+  <header><h2 id="characterTitle">로비 캐릭터 선택</h2><button data-close-dialog aria-label="닫기">×</button></header>
+  <div id="characterOptions" class="characterChoices"></div>
+</dialog>
 <input type="file" id="file" accept="image/*" multiple hidden>
 <div class="toast" id="toast" role="status"></div>
 <div class="cartb" id="cartbar" hidden>
@@ -105,7 +135,13 @@
 </div>
 <div class="drop" id="drop" hidden></div>
 <div class="sheetbg" id="sbg" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="설정" tabindex="-1"></div></div>
-<script src="catalog.js?v=b9ed63512073"></script>
-<script src="app.js?v=78811da42e27"></script>
+<script src="catalog.js?v=4d9438699130"></script>
+<script src="app.js?v=e1bbd2f26843"></script>
+<script src="bulletin-official.js?v=dfa801566e87"></script>
+<script src="scene-catalog.js?v=e7637fa188e9"></script>
+<script src="scene-ui.js?v=f4b19ec09d1c"></script>
+<script src="rhodes-standard.js?v=5994a24b91bd"></script>
+<script src="assistant-ui.js?v=1233237a2c82"></script>
+<script src="icon-quality.js?v=dff7169abb8b"></script>
 </body>
 </html>

@@ -1,0 +1,67 @@
+/* Scoped popup typography only: existing full Korean face and exact OFL Han fallback.
+   Official scene/skin names, descriptions, artist names, palette, art and controls stay intact. */
+@font-face {
+  font-family:'Ark Popup Han';
+  src:url('vendor/ark-popup-han.woff2') format('woff2');
+  font-weight:100 900;
+  font-display:swap;
+  unicode-range:U+4E09,U+4E5D,U+5316,U+5347,U+53F7,U+5E55,U+5E72,U+5E8F,U+626C,U+65E5,U+6CC9,U+6E29,U+6F14,U+722A,U+74DC,U+76EE,U+81FC,U+82E5,U+9ECE;
+}
+#arkSceneDialog,#skinDetailDialog{
+  font-family:'Pretendard Variable','Ark Popup Han',system-ui,sans-serif;
+  font-synthesis:none; text-rendering:optimizeLegibility; letter-spacing:-.015em;
+}
+#arkSceneDialog :is(.arkSceneToggle,#arkSceneSort,.arkSceneCard,.arkSceneActions button),
+#skinDetailDialog :is(.skinDetailCaption,.skinDetailSlide span,.skinDetailTitle){
+  font-family:'Pretendard Variable','Ark Popup Han',system-ui,sans-serif;
+}
+#arkSceneDialog .arkSceneToggle{font-size:clamp(14px,1.12vw,21px);font-weight:650;line-height:1.3}
+#arkSceneDialog #arkSceneSort{font-size:clamp(14px,1vw,19px);font-weight:650;line-height:1.3}
+#arkSceneDialog .arkSceneCardName{
+  font-size:clamp(15px,1.1vw,22px);font-weight:650;line-height:1.3;letter-spacing:-.02em;
+  text-shadow:none;background:linear-gradient(transparent,#0b1015d9 70%);
+}
+#arkSceneDialog #arkSceneName{font-size:clamp(22px,1.7vw,34px);font-weight:720;line-height:1.22;text-shadow:none}
+#arkSceneDialog #arkSceneDescription{
+  font-size:clamp(14px,1.02vw,19px);font-weight:450;line-height:1.53;color:#f2f4f6;
+  word-break:keep-all;overflow-wrap:anywhere;text-shadow:none
+}
+#arkSceneDialog #arkSceneLocale{font-size:clamp(12px,.82vw,15px);line-height:1.4}
+#arkSceneDialog .arkSceneActions button{font-weight:650;line-height:1.25}
+#skinDetailDialog .skinDetailInfo .skinDetailCaptionName{
+  font-size:clamp(19px,1.24vw,24px);font-weight:700;line-height:1.25;letter-spacing:-.015em;
+  text-shadow:none
+}
+#skinDetailDialog .skinDetailCaptionName small{
+  font-size:clamp(14px,.9vw,17px);font-weight:550;line-height:1.4;color:inherit;
+  letter-spacing:0;text-shadow:none
+}
+#skinDetailDialog .skinDetailInfo .skinDescription{
+  font-size:clamp(15px,1.02vw,18px);font-weight:450;line-height:1.6;
+  color:inherit;word-break:keep-all;overflow-wrap:anywhere;text-shadow:none
+}
+#skinDetailDialog .skinDetailGift b{font-size:14px;line-height:1.35;font-weight:650}
+#skinDetailDialog .skinDetailGift small{font-size:12px;line-height:1.35}
+#skinDetailDialog .skinDetailSlide span{
+  font-size:clamp(12px,3.4cqw,17px);font-weight:650;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;
+  text-shadow:none
+}
+/* Preserve source palette; choose legible ink on originally bright background/name colors.
+   Moon source card white-on-green contrast is under 3:1. No background recoloring. */
+#skinDetailDialog .skinDetailInfo:has(.skinDetailSlide.current[data-detail-select="moon"]) .skinDetailCaption{color:#14251d}
+#skinDetailDialog .skinDetailInfo:has(.skinDetailSlide.current:is([data-detail-select="moon"],[data-detail-select="logos-new"],[data-detail-select="ascalon-new"],[data-detail-select="rosmontis"])) .skinDetailCaptionName{color:#08090b}
+@media(max-width:899px),(max-width:1079px) and (orientation:portrait){
+  #arkSceneDialog .arkSceneToggle,#arkSceneDialog #arkSceneSort{font-size:clamp(14px,2.4vw,16px)}
+  #arkSceneDialog .arkSceneCardName{font-size:clamp(14px,2.5vw,16px)}
+  #arkSceneDialog #arkSceneName{font-size:clamp(21px,3.8vw,25px)}
+  #arkSceneDialog #arkSceneDescription{font-size:clamp(14px,2.4vw,16px)}
+  #skinDetailDialog .skinDetailInfo .skinDescription{font-size:clamp(14px,2.4vw,16px);line-height:1.6}
+  #skinDetailDialog .skinDetailInfo .skinDetailCaptionName{font-size:clamp(19px,3.2vw,23px)}
+  #skinDetailDialog .skinDetailCaptionName small{font-size:clamp(14px,2.2vw,16px)}
+  #skinDetailDialog .skinDetailSlide span{font-size:clamp(12px,2.15vw,15px)}
+}
+@media(max-height:450px) and (orientation:landscape){
+  #arkSceneDialog #arkSceneName{font-size:19px}
+  #arkSceneDialog #arkSceneDescription{font-size:13px;line-height:1.4}
+  #arkSceneDialog .arkSceneCardName{font-size:14px}
+}

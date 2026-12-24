@@ -1,0 +1,143 @@
+/* Standard Rhodes UI is already defined in style.css. This file preserves only the
+   accepted one-axis navigation invariant and the same desktop bottom alignment.
+   No color, font, art, product/currency geometry, or scene layout redesign. */
+html.rhodes #jn{
+ display:flex!important;flex-flow:row nowrap!important;min-width:0!important;max-width:none!important;
+ box-sizing:border-box;align-items:stretch!important;
+}
+html.rhodes #jn>button:not([hidden]){
+ flex:1 1 0%!important;width:auto!important;min-width:0!important;max-width:none!important;white-space:nowrap!important;
+}
+html.rhodes #jn>button[hidden]{display:none!important}
+@media(max-width:480px){html.rhodes #jn>button:not([hidden]){padding-inline:4px!important}}
+html.rhodes #packGroups:not([hidden]){display:flex!important;flex-flow:row nowrap!important;min-width:0!important;max-width:none!important;overflow-x:auto!important;overflow-y:hidden;scrollbar-width:none;box-sizing:border-box}
+html.rhodes #packGroups:not([hidden])::-webkit-scrollbar{display:none}
+html.rhodes #packGroups:not([hidden])>button{flex:1 0 auto!important;white-space:nowrap!important;min-width:max-content!important}
+/* The existing six-card originium page supplies the shared desktop rail's height:
+   six equal art slots (with five 7px gaps), 194:234 art, and the existing
+   card/rates/navigation typography. The list changes, never the outer rail.
+   Keep the original narrower portrait/phone document scroll unchanged. */
+@media (min-width:1080px) and (min-height:501px),
+       (min-width:900px) and (max-width:1079px) and (orientation:landscape) and (min-height:501px){
+ html.rhodes{
+   --dock-inset:clamp(20px,5vh,64px);
+   --dock-product-height:calc((var(--content) - 2 * var(--inset) - 35px) * 234 / 1164 + 310px);
+ }
+ html.rhodes main{
+   position:relative;display:flex;flex-direction:column;box-sizing:border-box;
+   height:100%;min-height:0;padding-bottom:var(--dock-inset)!important;
+ }
+ html.rhodes main>.mast,html.rhodes main>.ft{flex:none}
+ html.rhodes main>.workspace{
+   display:flex;flex-direction:column;flex:0 1 auto;min-height:0;
+   margin-top:auto!important;
+ }
+ html.rhodes main>.workspace>aside{flex:none}
+ html.rhodes main>.workspace>.products{
+   display:flex;flex-direction:column;
+   flex:0 1 auto;height:var(--dock-product-height);min-height:0;box-sizing:border-box;
+ }
+ html.rhodes main>.workspace>.products>:not(#list,#schedule){flex:none}
+ html.rhodes main #list{
+   flex:1 1 auto;min-height:0;min-width:0;overflow:auto;
+   overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:var(--g) transparent;
+ }
+ /* Anchor within the same available viewport as the right footer, including
+    when the existing cart bar below it occupies body space. */
+ html.rhodes main #schedule{position:absolute;bottom:var(--dock-inset)}
+}
+@media (min-width:1080px) and (min-height:501px) and (max-height:800px){
+ html.rhodes{--dock-product-height:calc((var(--content) - 2 * var(--inset) - 35px) * 234 / 1164 + 284px)}
+}
+@media (min-width:1080px) and (min-height:501px) and (max-height:640px){
+ html.rhodes{--dock-inset:16px}
+}
+@media (min-width:900px) and (max-width:1079px) and (orientation:landscape) and (min-height:501px){
+ html.rhodes{--dock-inset:14px;--dock-product-height:calc((var(--content) - 2 * var(--inset) - 35px) * 234 / 1164 + 277px)}
+}
+/* Only the very narrow Rhodes origin tile: keep the official icon outside the label. */
+@media(max-width:340px){html.rhodes #jn [data-j=o]::before{width:14px;height:14px;right:1px}}
+
+
+/* Product workspace: reclaim the unused desktop area, not the font/row size.
+   Existing right footer and left lobby banner share the original dock inset.
+   Only the desktop split rail; portrait/mobile keeps original document scroll. */
+@media (min-width:1080px) and (min-height:501px),
+       (min-width:900px) and (max-width:1079px) and (orientation:landscape) and (min-height:501px) {
+ html.rhodes main>.workspace{flex:1 1 0%;margin-top:0!important}
+ html.rhodes main>.workspace>.products{flex:1 1 0%;height:auto;min-height:0}
+ html.rhodes main>.mast{padding-block:12px 10px}
+ html.rhodes main>.workspace .quote{margin-bottom:8px}
+ html.rhodes main>.workspace .rates{padding-bottom:8px}
+ html.rhodes main>.workspace .rates .cap{margin-bottom:5px}
+ html.rhodes main>.workspace .rates #cur button{padding-block:6px}
+ html.rhodes main>.workspace .rateOptions{margin-top:6px}
+ html.rhodes main>.workspace .products{padding-bottom:12px}
+ html.rhodes main>.workspace #packGroups{margin-top:3px}
+ html.rhodes main>.workspace #packGroups:not([hidden])~.ph{margin-top:5px}
+ html.rhodes main>.workspace .products>.ph{margin-block:9px 6px}
+ html.rhodes main>.ft{margin-top:8px}
+}
+
+@media (min-width:1600px) and (min-height:501px) {
+ html.rhodes main>.workspace .rates .cap{min-height:42px}
+ html.rhodes main>.workspace .rates .rateOptions{
+  position:absolute;top:4px;left:295px;right:98px;
+  margin:0;display:flex;flex-wrap:nowrap;gap:8px;align-items:center;
+  justify-content:center;min-width:0;z-index:1;
+ }
+ html.rhodes main>.workspace .rates .rateOptions #pay{flex:none;white-space:nowrap}
+ html.rhodes main>.workspace .rates .rateOptions #feeNote{flex:1 1 auto;color:#d3dce2;min-width:0;line-height:1.3}
+ html.rhodes main>.workspace .rates .rateOptions #feeNote b{color:#fff}
+}
+
+
+/* Originium only: six existing portrait cards, source art 194 x 491.
+   The former 194 x 234 viewport cut the native tall art. Display its
+   native aspect as room allows, never enlarge width/height independently.
+   Keep the original two-layer offer badge size, type, controls and all data. */
+@media (min-width:1080px) and (min-height:501px),
+       (min-width:900px) and (max-width:1079px) and (orientation:landscape) and (min-height:501px){
+ html.rhodes main #list:has(.og){container-name:ore-cards;container-type:size}
+ @container ore-cards (min-height:300px){
+  html.rhodes #list .og .offer{
+   width:100%;aspect-ratio:194/491;
+   max-height:max(calc((100cqw - 35px)/6 * 234/194),calc(100cqh - 182px));
+   height:auto;background-size:cover;background-position:center;
+  }
+  html.rhodes #list .og .offer::before{
+   background-size:auto min(39%,calc((100cqw - 35px)/6 * 234/194 * .39)),cover;
+  }
+  html.rhodes #list .og .offer.single::before{
+   background-size:auto min(26%,calc((100cqw - 35px)/6 * 234/194 * .26)),cover;
+  }
+ }
+ /* At tall displays keep six columns, full native art and position the
+    existing metric rows evenly inside each available card, not an empty slab
+    under the cards. No extra copy or imagery. */
+ @container ore-cards (min-height:560px){
+  html.rhodes #list .og,html.rhodes #list .og tbody{height:min(100%,620px)}
+  html.rhodes #list .og tbody tr[data-stone]>td:nth-child(n+2){
+   flex:1 1 0;display:flex;align-items:center;justify-content:center;min-height:0;
+  }
+  html.rhodes #list .og tbody tr[data-stone]>td:last-child{margin-top:0}
+ }
+}
+
+/* Size the shared split-screen rail to the native full portrait cards and
+   the existing FHD chrome, while staying flex-shrinkable in shorter views.
+   No height breakpoint: max-height binds continuously as spare room grows.
+   The narrower desktop header retains its existing non-inline fee row.
+   All tabs share one cap, the left banner/right footer keep their dock,
+   and long product/history lists retain their existing internal scrolling. */
+@media (min-width:1080px) and (min-height:501px){
+ html.rhodes main>.workspace{
+  max-height:calc((var(--content) - 2 * var(--inset) - 35px) * 491 / 1164 + 492px);
+  margin-top:auto!important;
+ }
+}
+@media (min-width:1600px) and (min-height:501px){
+ html.rhodes main>.workspace{
+  max-height:calc((var(--content) - 2 * var(--inset) - 35px) * 491 / 1164 + 467px);
+ }
+}

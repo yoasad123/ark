@@ -1,0 +1,361 @@
+(() => {
+'use strict';
+const dialog=document.querySelector('#bulletinDialog');
+if (!dialog || dialog.querySelector('.officialBulletinRoot')) return;
+const legacyOpen=window.openBulletin;
+const base=new URL('i/bulletin-official/',document.baseURI);
+const cats=[{id:1,title:'이벤트 공지',icon:'event'}];
+const byKey={'event-2026-12-23':'4830','event-2026-12-16':'7574','pool-2026-12-16':'4832','pool-2026-12-17':'0499','pool-2026-12-10':'7573','pool-2026-12-24':'8201','pool-2027-01-01':'8202','skin-test23':'2926','skin-test18':'3345','skin-test14':'9117','skin-epoque62':'4831'};
+// A banner can refer to a subsection of a composite official article. Match the
+// unique official image and its immediate source-language heading, never a
+// translated string, a guessed numeric scroll offset, or a future notice.
+const bannerSections=Object.freeze({
+ 'pool-2026-12-24':Object.freeze({cid:'8201',image:'https://web.hycdn.cn/announce/images/20261218/ae6a160eb21ece4b12030fd256db4032.jpg',heading:'二、【跨年欢庆·中坚】限时寻访开启'})
+});
+const state={category:1,cid:null,view:'list',lists:new Map(),selected:new Map(),invoker:null,token:0,data:null,translations:null};
+const E=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!=null)el.textContent=String(text);return el;};
+function btn(cls,label,fn){const b=E('button',cls,label);b.type='button';if(fn)b.addEventListener('click',fn);return b;}
+const root=E('section','officialBulletinRoot');root.hidden=true;
+const title=E('h2','obSr','공식 게임 공지');title.id='obDialogTitle';root.append(title);
+const head=E('header','obHead'),tabs=E('nav','obTabs');
+tabs.setAttribute('aria-label','공지 종류');
+const tabButtons=new Map();
+for(const c of cats){
+ const b=btn('obTab',null,()=>switchCat(c.id,null,{mobileList:true}));
+ b.dataset.category=c.id;b.setAttribute('aria-pressed','false');
+ const icon=E('span','obIcon obIcon-'+c.icon);icon.setAttribute('aria-hidden','true');
+ b.append(icon,E('span','obTabText',c.title));tabs.append(b);tabButtons.set(c.id,b);
+}
+head.append(tabs);
+const closer=btn('obClose','×',()=>dialog.close());closer.setAttribute('aria-label','공지 닫기');head.append(closer);
+root.append(head);
+const workspace=E('div','obWorkspace'),left=E('nav','obLeft'),rail=E('div','obList'),right=E('section','obArticle');
+left.setAttribute('aria-label','공지 목록');rail.tabIndex=0;rail.setAttribute('aria-label','공지 목록 스크롤 영역');
+left.append(rail);
+right.tabIndex=0;right.setAttribute('aria-label','선택한 공지 본문');
+workspace.append(left,right);root.append(workspace);
+const mobile=E('nav','obMobileNav');mobile.setAttribute('aria-label','모바일 공지 탐색');
+const back=btn('obBack','‹ 목록',()=>{stopSectionJump();state.view='list';syncView();rail.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});});
+const prev=btn('obPrev','‹ 이전',()=>step(-1)),next=btn('obNext','다음 ›',()=>step(1));
+mobile.append(back,prev,next);root.append(mobile);dialog.append(root);
+function syncView(){root.dataset.view=state.view;right.setAttribute('aria-hidden',String(isMobile()&&state.view==='list'));}
+const isMobile=()=>matchMedia('(max-width: 720px), (max-height: 440px)').matches;
+function officialURL(href){
+ try {
+  const u=new URL(href);
+  if(u.protocol!=='https:'||u.username||u.password||u.port)return null;
+  if(!['hypergryph.com','bilibili.com','hycdn.cn'].some(h=>u.hostname===h||u.hostname.endsWith('.'+h)))return null;
+  return u.href;
+ } catch{return null;}
+}
+function makeLink(text,href){
+ const u=officialURL(href);
+ if(!u)return E('span',null,text);
+ const a=E('a','obExplicitLink',text);a.href=u;a.target='_blank';a.rel='noopener noreferrer';
+ a.title='사용자가 직접 선택한 경우에만 공식 사이트가 열립니다';return a;
+}
+function appendText(el,text,flags={}){
+ const n=flags.href?makeLink(text,flags.href):E(flags.bold?'strong':'span',null,text);
+ if(flags.bold&&flags.href)n.style.fontWeight='700';
+ if(flags.alert)n.classList.add('obAlert');
+ el.append(n);
+}
+// Plain translation marker grammar only: **bold**, {R}red{/R}, {L}link{/L}, <BR>.
+// Arbitrary tags are text nodes, never emitted as HTML.
+function translationParagraph(el,block){
+ const tokens=String(block.ko??'').split(/(\*\*|\{R\}|\{\/R\}|\{L\}|\{\/L\}|<BR>)/);
+ let bold=false,red=false,link=null,links=Array.isArray(block.links)?block.links:[],n=0;
+ for(const t of tokens){
+  if(!t)continue;
+  if(t==='**')bold=!bold;
+  else if(t==='{R}')red=true;
+  else if(t==='{\/R}')red=false;
+  else if(t==='{L}')link=links[n++]||null;
+  else if(t==='{\/L}')link=null;
+  else if(t==='<BR>')el.append(E('br'));
+  else appendText(el,t,{bold,alert:red,href:link});
+ }
+}
+function sourceParagraph(el,block){
+ el.lang='zh-CN';
+ for(const t of block.tokens||[])appendText(el,t.text,t);
+}
+function stripMarkers(s){return String(s??'').replace(/\*\*|\{R\}|\{\/R\}|\{L\}|\{\/L\}/g,'').replace(/<BR>/g,'\n');}
+function srcText(block){return (block.tokens||[]).map(t=>t.text).join('');}
+function translationsFor(e){
+ const tr=state.translations?.entries?.[e.cid];
+ if(!tr||!Array.isArray(tr.blocks)||tr.blocks.length!==e.blocks.length)return null;
+ // Never let translated markup alter image/order/link targets. Pair structurally.
+ if(e.blocks.some((b,i)=>{
+  const t=tr.blocks[i];
+  if(!t||b.type!==t.type)return true;
+  if(b.type==='image')return b.url!==t.url;
+  if(typeof t.ko!=='string')return true;
+  const u=(b.tokens||[]).filter(x=>x.href).map(x=>x.href);
+  const v=Array.isArray(t.links)?t.links:[];
+  return v.some(h=>!u.includes(h)) || (srcText(b).trim()!==''&&stripMarkers(t.ko).trim()==='');
+ }))return null;
+ return tr;
+}
+function entryTitle(e){const t=state.translations?.entries?.[e.cid]?.title_ko;return typeof t==='string'&&t.trim()?t.replace(/\\n/g,'\n'):e.title_cn;}
+function hasVerifiedKst(tr){return !!tr&&tr.kstVerified===true&&state.translations?.displayTimezoneVersion===1&&state.translations?.displayTimeZone==='Asia/Seoul';}
+function entryHeader(e,tr){const ko=hasVerifiedKst(tr)?tr.header_ko_kst??tr.header_ko:tr?.header_ko;return typeof ko==='string'&&ko.trim()?ko:e.header_cn;}
+function getRows(){const now=Date.now();return (state.data?.entries||[]).filter(e=>e.category===state.category&&(!Number.isFinite(OFFICIAL_BULLETIN_ENDS[e.cid])||now<OFFICIAL_BULLETIN_ENDS[e.cid]));}
+function readEntry(cid){return state.data?.entries.find(e=>e.cid===cid);}
+function imageFor(url,alt,lazy=true){
+ const f=state.data?.images[url];
+ const file=f?.file;
+ if(!file||!/^images\/[0-9a-f-]+\.(?:jpg|jpeg|png|webp)$/i.test(file))return E('p','obError','공식 이미지 파일 확인 필요');
+ const img=E('img','obImage');img.src=new URL(file,base).href;
+ img.alt=alt||'';img.width=f.width;img.height=f.height;img.draggable=false;img.decoding='async';
+ if(lazy){img.loading='lazy';if(Number.isFinite(f.width)&&f.width>0&&Number.isFinite(f.height)&&f.height>0)img.style.aspectRatio=`${f.width} / ${f.height}`;}
+ img.addEventListener('error',()=>{
+  const x=E('p','obError','공식 이미지 로드 실패');
+  if(img.dataset.obBlock!=null){
+   x.dataset.obBlock=img.dataset.obBlock;
+   if(Number.isFinite(f.width)&&f.width>0&&Number.isFinite(f.height)&&f.height>0){
+    x.classList.add('obImage');x.style.aspectRatio=`${f.width} / ${f.height}`;
+   }
+  }
+  img.replaceWith(x);
+ });
+ return img;
+}
+function poster(e){
+ const wrap=E('div','obPoster');
+ const img=imageFor(e.banner,entryTitle(e).replace(/\n/g,' '),false);
+ // Site supports its own skin-shop listing, not game-specific actions.
+ if(e.jump==='uniwebview://move?target=shop&param1=SKINSHOP'&&typeof window.goTab==='function'){
+  const b=btn('obPosterAction',null,()=>{dialog.close();window.goTab('s',true);});
+  b.setAttribute('aria-label','계산기 스킨 판매 목록 보기');b.append(img);wrap.append(b);
+ }else if(officialURL(e.jump)){
+  const a=makeLink('',e.jump);a.className='obPosterAction';a.setAttribute('aria-label',entryTitle(e).replace(/\n/g,' ')+' 공식 페이지 열기 (새 창)');a.append(img);wrap.append(a);
+ }else{
+  if(e.jump)wrap.setAttribute('aria-label','게임 내 기능으로 가는 포스터 (계산기에서는 열람만 가능)');
+  wrap.append(img);
+ }
+ const tr=translationsFor(e),period=hasVerifiedKst(tr)&&tr.posterPeriodKst;
+ // Preserve original stamped image and action. Provide exact Korean period in a
+ // separate caption; never retouch original Chinese artwork/timestamps.
+ if(period&&period.sourceImage===e.banner&&typeof period.label_ko==='string'){
+  wrap.classList.add('obPosterTimed');
+  const time=E('small','obPosterKst');
+  time.append(E('strong',null,'한국 시간 (KST) · '+period.label_ko));
+  wrap.append(time);
+ }
+ return wrap;
+}
+function paragraphArticle(e){
+ const t=translationsFor(e);
+ const article=E('article','obArticleText');
+ if(e.banner)article.append(imageFor(e.banner,'',false));
+ let header=null;
+ if(e.header_cn){header=E('h3','obArticleHeader',entryHeader(e,t));article.append(header);}
+ const kst=hasVerifiedKst(t);
+ const note=E('small','obTimeNote',kst?'한국 시간 (KST · UTC+9)':t?'중국 시각 · UTC+8':'중국어 원문 · UTC+8');
+ note.title=kst?'본문의 시각은 한국 표준시입니다. 날짜만 명시된 원문 발행일은 그대로 유지합니다.':t?'공지 원문의 모든 시간은 중국 표준시입니다.':'검증된 한국어 번역이 준비되지 않았습니다. 중국어 공식 원문을 표시합니다.';
+ if(header)header.append(note);else article.append(note);
+ e.blocks.forEach((b,i)=>{
+  if(b.type==='image'){const image=imageFor(b.url,'공식 공지 삽화');image.dataset.obBlock=String(i);article.append(image);return;}
+  const p=E('p','obParagraph'+(b.align==='right'?' obRight':''));p.dataset.obBlock=String(i);
+  if(t)translationParagraph(p,{...t.blocks[i],ko:kst?t.blocks[i].ko_kst??t.blocks[i].ko:t.blocks[i].ko,links:t.blocks[i].links});
+  else sourceParagraph(p,b);
+  if(!p.textContent.trim()&&!p.querySelector('br'))p.classList.add('obSpacer');
+  article.append(p);
+ });
+ return article;
+}
+function findBannerSection(entry,section){
+ if(!section||entry?.cid!==section.cid||entry.displayType!==1)return null;
+ const matches=entry.blocks.map((b,i)=>b.type==='image'&&b.url===section.image?i:-1).filter(i=>i>=0);
+ if(matches.length!==1)return null;
+ const index=matches[0],heading=entry.blocks[index+1];
+ if(!heading||heading.type!=='paragraph'||srcText(heading).trim()!==section.heading)return null;
+ return {image:index,heading:index+1};
+}
+let activeSectionJump=null;
+function stopSectionJump(){
+ const j=activeSectionJump;if(!j)return;
+ activeSectionJump=null;
+ cancelAnimationFrame(j.raf);clearTimeout(j.timer);j.observer?.disconnect();
+ for(const ev of ['pointerdown','wheel','touchstart','keydown'])right.removeEventListener(ev,j.onUser,true);
+ for(const ev of ['load','error'])right.removeEventListener(ev,j.schedule,true);
+}
+function jumpToBannerSection(entry,section){
+ const block=findBannerSection(entry,section);if(!block)return;
+ stopSectionJump();
+ const article=right.querySelector('.obArticleText');if(!article)return;
+ const token=state.token,j={raf:0,timer:0,observer:null,schedule:null,onUser:null};
+ activeSectionJump=j;
+ const alive=()=>activeSectionJump===j&&dialog.open&&!root.hidden&&state.token===token&&state.cid===entry.cid&&state.view==='detail';
+ const anchor=(i)=>article.querySelector('[data-ob-block="'+i+'"]');
+ function align(){
+  j.raf=0;if(!alive()){if(activeSectionJump===j)stopSectionJump();return;}
+  if(!right.clientHeight||!article.getClientRects().length)return;
+  const image=anchor(block.image),heading=anchor(block.heading);if(!image||!heading)return;
+  const pad=parseFloat(getComputedStyle(article).paddingTop)||0;
+  // On compact landscape screens the image plus heading may not fit. The
+  // exact heading itself is preferable to hiding the target section title.
+  const iRect=image.getBoundingClientRect(),hRect=heading.getBoundingClientRect();
+  const element=(hRect.bottom-iRect.top+pad<=right.clientHeight)?image:heading;
+  const rect=element.getBoundingClientRect(),scroller=right.getBoundingClientRect();
+  right.scrollTop=Math.max(0,right.scrollTop+rect.top-scroller.top-right.clientTop-pad);
+  right.dataset.obAnchorBlock=element.dataset.obBlock;
+  right.dataset.obAnchorSection=String(block.heading);
+ }
+ j.schedule=()=>{if(alive()&&!j.raf)j.raf=requestAnimationFrame(align);};
+ // Let the user scroll freely as soon as they interact. No late snapback after
+ // wheel, touch, pointer or keyboard interaction or a different article.
+ j.onUser=()=>stopSectionJump();
+ for(const ev of ['pointerdown','wheel','touchstart','keydown'])right.addEventListener(ev,j.onUser,{capture:true,passive:true});
+ for(const ev of ['load','error'])right.addEventListener(ev,j.schedule,true);
+ if(typeof ResizeObserver==='function'){
+  j.observer=new ResizeObserver(j.schedule);j.observer.observe(article);j.observer.observe(right);
+ }
+ document.fonts?.ready?.then(j.schedule,()=>{});
+ // A visible frame and reserved image dimensions are usually sufficient;
+ // bounded follow-up handles delayed fonts/images without permanently pinning scroll.
+ j.schedule();j.timer=setTimeout(()=>{if(activeSectionJump===j)stopSectionJump();},5000);
+}
+function showEntry(cid,{focus=false,reset=true}={}){
+ stopSectionJump();
+ delete right.dataset.obAnchorBlock;delete right.dataset.obAnchorSection;
+ const e=readEntry(cid);
+ if(!e||!getRows().some(row=>row.cid===cid))return;
+ state.cid=cid;state.selected.set(state.category,cid);state.view='detail';
+ for(const b of rail.querySelectorAll('[data-ob-cid]'))b.setAttribute('aria-pressed',String(b.dataset.obCid===cid));
+ right.replaceChildren();right.dataset.kind=e.displayType===2?'poster':'article';
+ right.append(e.displayType===2?poster(e):paragraphArticle(e));
+ const rows=getRows(),idx=rows.findIndex(r=>r.cid===cid);
+ prev.disabled=idx<=0;next.disabled=idx>=rows.length-1;
+ syncView();
+ // On narrow screens the article was display:none while in list view.
+ // Apply scroll reset only after syncView exposes the actual scroll owner.
+ if(reset)right.scrollTop=0;
+ if(focus&&isMobile())right.focus({preventScroll:true});
+}
+function buildList(){
+ rail.replaceChildren();const rows=getRows();
+ for(const e of rows){
+  const label=entryTitle(e),date=e.displayTime.split('-');
+  const b=btn('obItem',null,()=>showEntry(e.cid,{focus:true}));b.dataset.obCid=e.cid;b.setAttribute('aria-pressed',String(state.cid===e.cid));
+  const d=E('span','obDate');d.append(E('strong','obDateDay',String(Number(date[2]))),E('small','obDateMonth',String(Number(date[1]))+'월'));
+  const l=E('span','obItemTitle',label); const longest=Math.max(...label.split('\n').map(line=>[...line].length)); l.style.setProperty('--ob-label-scale',Math.min(1,11/Math.max(1,longest)));b.append(d,l);rail.append(b);
+ }
+ rail.scrollTop=state.lists.get(state.category)||0;
+}
+function switchCat(category,requested=null,{mobileList=false,explicitBanner=false,section=null}={}){
+ stopSectionJump();delete right.dataset.obAnchorBlock;delete right.dataset.obAnchorSection;
+ category=1;
+ state.lists.set(state.category,rail.scrollTop);state.category=category;
+ const rows=getRows();const candidate=requested||state.selected.get(category);
+ const captured=rows.find(e=>e.cid===candidate);
+ const missingBanner=explicitBanner&&(!requested||!rows.some(e=>e.cid===requested));
+ const sel=missingBanner?null:captured||rows[0];
+ for(const [key,b] of tabButtons)b.setAttribute('aria-pressed',String(category===key));
+ state.cid=sel?.cid||null;buildList();
+ if(sel){
+  showEntry(sel.cid);state.view=mobileList&&isMobile()?'list':'detail';syncView();
+  if(!mobileList)rail.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+  if(!mobileList&&section)jumpToBannerSection(sel,section);
+ }else{
+  if(missingBanner){
+   const notice='해당 배너에 연결된 공식 공지가 없습니다. 공지 목록에서 확인할 수 있습니다.';
+   right.dataset.kind='article';right.replaceChildren(E('p','obStatus',notice));right.scrollTop=0;
+   if(isMobile()){rail.prepend(E('p','obStatus',notice));state.view='list';}else state.view='detail';
+  }else{state.view='list';right.replaceChildren(E('p','obError','현재 공지 없음'));}
+  syncView();prev.disabled=next.disabled=true;
+ }
+}
+function refreshTime(){
+ if(!dialog.open||root.hidden||!state.data)return;
+ const rows=getRows(),keys=rows.map(r=>r.cid).join(','),shown=[...rail.querySelectorAll('[data-ob-cid]')].map(b=>b.dataset.obCid).join(',');
+ if(keys===shown)return;
+ const selected=rows.find(e=>e.cid===state.cid),oldView=state.view;
+ if(!selected){
+  if(state.cid===null&&right.querySelector('.obStatus')){
+   state.lists.set(state.category,rail.scrollTop);buildList();
+   if(isMobile())rail.prepend(E('p','obStatus','해당 배너에 연결된 공식 공지가 없습니다. 공지 목록에서 확인할 수 있습니다.'));
+   return;
+  }
+  switchCat(state.category,null,{mobileList:oldView==='list'});return;
+ }
+ state.lists.set(state.category,rail.scrollTop);buildList();
+ const idx=rows.indexOf(selected);prev.disabled=idx<=0;next.disabled=idx>=rows.length-1;
+}
+function step(offset){const rows=getRows(),idx=rows.findIndex(e=>e.cid===state.cid),entry=rows[idx+offset];if(entry){showEntry(entry.cid,{focus:true});rail.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});}}
+const response=async filename=>{
+ const r=await fetch(new URL(filename,base),{credentials:'same-origin',cache:'no-cache'});
+ if(!r.ok)throw Error(String(r.status));return r.json();
+};
+let loading=null;
+function ensureData(){
+ if(loading)return loading; if(state.data)return Promise.resolve(state.data);
+ return loading??=(async()=>{
+  try{
+   const d=await response('official-bulletin.json');
+   if(d.schemaVersion!==1||!Array.isArray(d.entries)||!d.images)throw Error('공지 구조 오류');
+   const counts=[1,2,4].map(c=>d.entries.filter(e=>e.category===c).length);
+   if(counts.join(',')!=='11,6,2'||d.entries.length!==19)throw Error('공지 수 검증 실패');
+   if(new Set(d.entries.map(e=>e.cid)).size!==19||d.entries.filter(e=>e.displayType===2).length!==9)throw Error('공지 중복/유형 오류');
+   state.data=d;
+   try{const tr=await response('translations-ko.json');if(tr.schemaVersion===1)state.translations=tr;}catch(_){}
+   return state.data;
+  }catch(e){state.data=null;throw e;}finally{loading=null;}
+ })();
+}
+function resolveTarget(kind,invoker){
+ const key=invoker?.dataset.slideKey||invoker?.dataset.bulletinItem;
+ const explicit=byKey[key]||(/^\d{4}$/.test(kind)?kind:null);
+ if(explicit)return {cid:explicit,category:1,mobileList:false,explicitBanner:!!invoker?.dataset.slideKey,section:bannerSections[key]||null};
+ // A keyed lobby card must not fall back to a different current/next pickup.
+ if(invoker?.dataset.slideKey)return {cid:null,category:1,mobileList:true,explicitBanner:true,section:null};
+ if(kind==='pickup')return {cid:'0499',category:1,mobileList:false};
+ if(kind==='skin')return {cid:'2926',category:1,mobileList:false};
+ if(kind==='system')return {cid:null,category:1,mobileList:true};
+ if(kind==='news')return {cid:null,category:1,mobileList:true};
+ return {cid:null,category:1,mobileList:!invoker?.dataset.slideKey};
+}
+function toggle(on){
+ root.hidden=!on;dialog.dataset.officialBulletin=String(on);
+ dialog.setAttribute('aria-labelledby',on?'obDialogTitle':'bulletinTitle');
+}
+function open(kind='event',invoker=null){
+ if(kind==='history'){
+  toggle(false);
+  if(typeof legacyOpen==='function')return legacyOpen(kind,invoker);
+  return;
+ }
+ stopSectionJump();
+ const selection=resolveTarget(kind,invoker),gallery=document.querySelector('#mobileScheduleDialog');
+ state.invoker=gallery?.open?document.querySelector('#moreTools summary'):invoker||document.activeElement;
+ if(gallery?.open)gallery.close();
+ toggle(true);
+ if(!dialog.open)dialog.showModal();
+ const token=++state.token;
+ rail.replaceChildren(E('p','obStatus','공식 공지 불러오는 중…'));
+ right.replaceChildren();state.view='list';syncView();closer.focus({preventScroll:true});
+ ensureData().then(()=>{
+  if(token!==state.token||!dialog.open||root.hidden)return;
+  const direct=selection.cid&&readEntry(selection.cid);
+  switchCat(direct?.category||selection.category,selection.cid,{mobileList:selection.mobileList,explicitBanner:selection.explicitBanner,section:selection.section});
+ }).catch(()=>{
+  if(token!==state.token||!dialog.open||root.hidden)return;
+  const panel=E('div','obError','공지 파일을 불러오지 못했습니다. 기존 계산기 데이터와 별개입니다.');
+  panel.append(btn('obRetry','다시 시도',()=>open(kind,invoker)));rail.replaceChildren(panel);state.view='list';syncView();
+ });
+}
+dialog.addEventListener('close',()=>{
+ if(dialog.open||dialog.dataset.officialBulletin!=='true')return;
+ state.token++;stopSectionJump();toggle(false);
+ state.invoker?.focus?.({preventScroll:true});state.invoker=null;
+});
+matchMedia('(max-width: 720px), (max-height: 440px)').addEventListener('change',syncView);
+window.openBulletin=open;
+window.OfficialBulletin={open,refreshTime};
+})();
+
+
+
+
+

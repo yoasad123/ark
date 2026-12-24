@@ -20,11 +20,24 @@ jobs:
           persist-credentials: false
       - name: 서비스에 필요한 파일만 복사
         run: |
-          mkdir -p public/i/events public/vendor
-          cp index.html style.css app.js catalog.js public/
-          cp i/*.webp public/i/
-          cp i/events/*.webp public/i/events/
-          cp vendor/*.js vendor/*.traineddata.gz vendor/*.woff2 vendor/*LICENSE*.txt vendor/NOTICE.md public/vendor/
+          set -euo pipefail
+          mkdir public
+          git ls-files -z --stage | python3 -c '
+          import os, pathlib, shutil, sys
+          tracked = {fn: mode for record in sys.stdin.buffer.read().split(b"\0") if record
+                     for head, fn in [record.split(b"\t", 1)] for mode in [head.split()[0]]}
+          inventory = pathlib.Path(".github/workflows/pages-assets.txt").read_text().splitlines()
+          if not inventory or len(set(inventory)) != len(inventory): raise SystemExit("Invalid asset inventory")
+          for name in inventory:
+              src = pathlib.Path(name)
+              if not src.parts or src.is_absolute() or str(src) != name or ".." in src.parts or any(part.startswith(".") for part in src.parts) and name != ".nojekyll":
+                  raise SystemExit("Invalid release path: " + name)
+              if tracked.get(os.fsencode(name)) not in (b"100644", b"100755") or src.is_symlink() or not src.is_file():
+                  raise SystemExit("Missing tracked file: " + name)
+              dst = pathlib.Path("public") / src
+              dst.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(src, dst)
+          print(f"Packaged {len(inventory)} release files")'
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:
           path: public

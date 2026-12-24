@@ -1,0 +1,158 @@
+/* Official bulletin candidate. Scoped to #bulletinDialog; existing calculator CSS unchanged. */
+#bulletinDialog[data-official-bulletin="true"] {
+ width:90.5vw;max-width:90.5vw;height:83.35dvh;max-height:83.35dvh;
+ border:none;border-radius:0;padding:0;margin:auto;background:#303030;color:#ececec;
+ overflow:visible;box-shadow:0 16px 25px #000a;isolation:isolate;
+}
+#bulletinDialog[data-official-bulletin="true"]::backdrop{background:#15151582;backdrop-filter:blur(12px)}
+#bulletinDialog[data-official-bulletin="true"]>:not(.officialBulletinRoot){display:none!important}
+#bulletinDialog>.officialBulletinRoot[hidden]{display:none!important}
+#bulletinDialog .officialBulletinRoot {
+ width:100%;height:100%;min-height:0;display:grid;grid-template-rows:15% minmax(0,1fr);
+ font-family:inherit;line-height:1.35;background:#303030;position:relative;
+}
+#bulletinDialog .officialBulletinRoot *{box-sizing:border-box}
+.obSr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#bulletinDialog .obHead {
+ position:relative;width:100%;height:100%;display:flex;align-items:flex-end;justify-content:flex-start;
+ padding:0 0 0 24.6%;margin:0;box-shadow:none;background:radial-gradient(ellipse at 100% 72%,#45454565,transparent 58%),repeating-linear-gradient(136deg,#101010 0px,#101010 2px,#10101090 2px,#000 4px),#101010;
+ overflow:visible;border:0;border-radius:0;
+}
+#bulletinDialog .obTabs{display:flex;align-items:flex-end;gap:clamp(8px,1.1vw,24px);width:100%;height:100%;padding:0;margin:0;min-width:0}
+#bulletinDialog .obTab{
+ position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.1vw,24px);
+ flex:0 0 23.8%;height:64%;padding:0 10px;border:1px solid #828282;border-bottom:0;
+ border-radius:7px 7px 0 0;color:#e6e6e6;background:#2c2c2c;font-size:clamp(14px,1.65vw,30px);font-weight:600;min-height:0;white-space:nowrap;
+}
+#bulletinDialog .obTab[aria-pressed="true"]{background:#c8c8c8;color:#383838;border-color:#c8c8c8}
+#bulletinDialog .obTab[aria-pressed="true"]::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border-left:8px solid transparent;border-right:8px solid transparent;border-top:15px solid #c8c8c8;z-index:3}
+#bulletinDialog .obIcon{width:clamp(22px,4.5vw,88px);height:clamp(22px,4.5vw,88px);align-self:center;display:block;flex:none;background:currentColor;opacity:.44;mask-size:contain;mask-repeat:no-repeat;mask-position:center}
+#bulletinDialog .obClose{position:absolute;z-index:4;right:-1.2%;top:-20%;width:clamp(38px,4.45vw,84px);height:clamp(38px,4.45vw,84px);display:grid;place-items:center;padding:0;font-size:clamp(31px,4.05vw,72px);line-height:1;border-radius:50%;border:0;background:#575757;color:#ddd;font-weight:400;box-shadow:0 2px 12px #0006}
+#bulletinDialog .obWorkspace{
+ display:grid;grid-template-columns:minmax(0,22%) minmax(0,1fr);gap:1.48vw;
+ min-width:0;min-height:0;padding:4.1dvh 3.65vw 4.25dvh 2.6vw;position:relative;overflow:hidden;
+}
+#bulletinDialog .obLeft{position:relative;min-height:0;min-width:0;overflow:hidden}
+#bulletinDialog .obLeft::before{content:'';position:absolute;inset:auto 0 0;height:57%;background:url('i/menu-rhodes.webp') center bottom / contain no-repeat;opacity:.12;pointer-events:none}
+#bulletinDialog .obList,#bulletinDialog .obArticle{min-height:0;min-width:0;height:100%;margin:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#999 transparent}
+#bulletinDialog .obList{display:flex;flex-direction:column;gap:2.58dvh;position:relative;z-index:1;padding:0 1.25vw 0 0;scrollbar-width:none}
+#bulletinDialog .obList::-webkit-scrollbar{display:none}
+#bulletinDialog .obItem{position:relative;display:flex;gap:clamp(7px,.6vw,12px);align-items:center;padding:clamp(5px,.45vw,10px);height:7.8dvh;min-height:46px;flex:none;width:100%;border:1px solid #ddd;border-radius:0;text-align:center;background:#303030;color:#fff;box-shadow:0 5px 8px #0005}
+#bulletinDialog .obDate{height:100%;aspect-ratio:1;position:relative;flex:none;display:grid;grid-template-rows:1fr auto;padding:3px 4px;border-radius:4px;background:linear-gradient(135deg,#909090,#646464);text-align:left;line-height:1;overflow:hidden}
+#bulletinDialog .obDate::after{content:'';position:absolute;left:22%;right:19%;top:58%;height:1px;background:#fff8;transform:rotate(-43deg);pointer-events:none}
+#bulletinDialog .obDateDay{font-size:clamp(19px,1.75vw,32px);font-variant-numeric:tabular-nums;font-weight:700}
+#bulletinDialog .obDateMonth{font-size:clamp(9px,.84vw,16px);justify-self:end;font-weight:700}
+#bulletinDialog .obItemTitle{border-left:1px solid #888;padding-left:8px;align-self:stretch;display:grid;place-content:center;white-space:pre-line;font-size:clamp(14px,1.42vw,26px);font-weight:650;line-height:1.15;flex:1;min-width:0;overflow-wrap:anywhere}
+#bulletinDialog .obItem[aria-pressed="true"]{color:#303030;background:linear-gradient(135deg,#ddd,#a8a8a8 78%,#eee);border-color:#ddd}
+#bulletinDialog .obItem[aria-pressed="true"]::after{position:absolute;content:'';left:100%;top:50%;transform:translateY(-50%);border-left:1.25vw solid #b8b8b8;border-top:3.9dvh solid transparent;border-bottom:3.9dvh solid transparent}
+#bulletinDialog .obItem[aria-pressed="true"] .obDate{background:#303030;color:#fff}
+#bulletinDialog .obArticle{background:#ccc;color:#161616;box-shadow:0 3px 13px #0007}
+#bulletinDialog .obArticle[data-kind="poster"]{overflow:hidden;background:#272727;display:grid;place-items:center}
+#bulletinDialog .obPoster,#bulletinDialog .obPosterAction{width:100%;height:100%;margin:0;display:block;padding:0;border:0;border-radius:0;background:none;box-shadow:none;min-width:0;min-height:0}
+#bulletinDialog .obPoster .obImage{width:100%;height:100%;object-fit:contain;display:block;margin:0}
+#bulletinDialog .obPosterAction{cursor:pointer}
+#bulletinDialog .obArticleText{padding:clamp(14px,1.77vw,34px);font-size:clamp(14px,1.15vw,22px);line-height:1.42;color:#151515;background:#ccc;min-width:0;overflow-wrap:anywhere}
+#bulletinDialog .obArticleHeader{font-weight:500;color:#fff;background:repeating-linear-gradient(130deg,#272727 0px,#272727 2px,#303030 2px,#303030 4px);font-size:clamp(18px,2.05vw,38px);padding:.36em .75em;margin:0 0 .64em;line-height:1.22}
+#bulletinDialog .obImage{width:100%;height:auto;display:block;max-width:none;max-height:none;aspect-ratio:auto}
+#bulletinDialog .obArticleText>.obImage{margin:0 0 .64em}
+#bulletinDialog .obTimeNote{display:block;font-size:.72em;color:#4b4b4b;margin:.2em 0 .75em}
+#bulletinDialog .obParagraph{display:block;margin:0 0 .2em;white-space:pre-wrap;color:inherit}
+#bulletinDialog .obParagraph.obRight{text-align:right}
+#bulletinDialog .obParagraph.obSpacer{min-height:.65em}
+#bulletinDialog .obAlert{color:#c0392b}
+#bulletinDialog .obExplicitLink{color:#0c5f81;text-decoration:underline}
+#bulletinDialog .obArticle::-webkit-scrollbar{width:4px}
+#bulletinDialog .obArticle::-webkit-scrollbar-thumb{background:#999}
+#bulletinDialog .obArticle::-webkit-scrollbar-button{display:none;width:0;height:0}
+#bulletinDialog .obError,#bulletinDialog .obStatus{padding:20px;color:inherit;font-size:16px}
+#bulletinDialog .obMobileNav{display:none}
+#bulletinDialog .officialBulletinRoot :focus-visible{outline:2px solid #00b9ee;outline-offset:-2px}
+@media(max-width:720px),(max-height:440px){
+ #bulletinDialog[data-official-bulletin="true"]{width:calc(100vw - 12px);max-width:calc(100vw - 12px);height:calc(100dvh - 18px);max-height:calc(100dvh - 18px);overflow:hidden}
+ #bulletinDialog .officialBulletinRoot{grid-template-rows:54px minmax(0,1fr) auto}
+ #bulletinDialog .obHead{padding:0 36px 0 2px;align-items:center}
+ #bulletinDialog .obTabs{height:100%;align-items:stretch;justify-content:center;gap:2px}
+ #bulletinDialog .obTab{flex:1 1 0;font-size:clamp(10px,2.8vw,15px);padding:0 3px;gap:3px;height:100%;border-radius:3px 3px 0 0;white-space:normal}
+ #bulletinDialog .obIcon{display:none}
+ #bulletinDialog .obTab[aria-pressed="true"]::after{border-top-width:6px;border-left-width:5px;border-right-width:5px}
+ #bulletinDialog .obClose{right:1px;top:8px;width:34px;height:34px;font-size:30px}
+ #bulletinDialog .obWorkspace{display:block;padding:8px 8px 4px;overflow:hidden}
+ #bulletinDialog .obList{gap:8px;padding:0 10px 0 0;scrollbar-width:thin}
+ #bulletinDialog .obLeft,#bulletinDialog .obArticle{height:100%;width:100%}
+ #bulletinDialog .officialBulletinRoot[data-view="list"] .obArticle{display:none}
+ #bulletinDialog .officialBulletinRoot[data-view="detail"] .obLeft{display:none}
+ #bulletinDialog .obItem{height:58px;min-height:58px;padding:5px}
+ #bulletinDialog .obItemTitle{font-size:15px}
+ #bulletinDialog .obDateDay{font-size:20px}
+ #bulletinDialog .obDateMonth{font-size:11px}
+ #bulletinDialog .obItem[aria-pressed="true"]::after{border-left:9px solid #b8b8b8;border-top:29px solid transparent;border-bottom:29px solid transparent}
+ #bulletinDialog .obArticleHeader{font-size:18px;padding:10px;margin-bottom:10px}
+ #bulletinDialog .obArticleText{font-size:14px;padding:12px}
+ #bulletinDialog .obMobileNav{display:grid;grid-template-columns:1fr 1fr 1fr;padding:4px 8px 8px;gap:3px}
+ #bulletinDialog .obMobileNav button{padding:6px;min-height:36px;background:#454545;color:white;font-size:13px;border-radius:0}
+ #bulletinDialog .obMobileNav button:disabled{opacity:.42}
+ #bulletinDialog .officialBulletinRoot[data-view="list"] .obMobileNav{display:none}
+}
+
+#bulletinDialog .obArticle,#bulletinDialog .obList{scroll-behavior:auto;overflow-anchor:none}
+/* Measured game panel anchors, compact long localized titles and time label without shifting art. */
+#bulletinDialog .obHead{padding:0}
+#bulletinDialog .obTabs{position:absolute;inset:0 0 0 24.6%;width:auto;height:auto;align-items:flex-end;justify-content:flex-start}
+#bulletinDialog .obTabs .obTab{align-self:flex-end;margin:0;height:64%;min-height:0}
+#bulletinDialog .obItemTitle{font-size:clamp(13px,calc(1.42vw * var(--ob-label-scale,1)),26px);white-space:pre;overflow:hidden;line-height:1.16}
+#bulletinDialog .obArticleHeader{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:.25em}
+#bulletinDialog .obArticleHeader .obTimeNote{margin:0;font-size:.39em;color:#d4d4d4;font-weight:400;white-space:nowrap;flex:none}
+@media(max-width:720px),(max-height:440px){
+ #bulletinDialog .obHead{padding:0 36px 0 2px}
+ #bulletinDialog .obTabs{position:static;height:100%;width:100%;align-items:stretch;justify-content:center}
+ #bulletinDialog .obTabs .obTab{height:100%;align-self:stretch}
+ #bulletinDialog .obItemTitle{font-size:clamp(13px,calc(15px * var(--ob-label-scale,1)),15px);white-space:pre-line}
+ #bulletinDialog .obArticleHeader .obTimeNote{font-size:.63em;white-space:normal}
+}
+/* Old header close-button selector applies to any header button; neutralize its offsets on tabs. */
+#bulletinDialog .obHead .obTab{top:auto;right:auto;bottom:auto;left:auto;width:auto;box-shadow:none;line-height:1.18}
+#bulletinDialog .obHead .obTab::before{content:none}
+
+/* Actual official gameBulletin stylesheet assets (game.207c53.css).
+   Images are unaltered CDN/embedded PNG bytes; see official-icon-provenance.json. */
+#bulletinDialog .obHead{background:rgba(0,0,0,.9)}
+#bulletinDialog .obHead::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.4;background:url('i/bulletin-official/icons/header.png') right center/auto 100% no-repeat}
+#bulletinDialog .obHead .obIcon{display:none!important}
+#bulletinDialog .obHead .obTab{background-position:left center;background-repeat:no-repeat;background-size:auto 100%}
+#bulletinDialog .obHead .obTab[data-category="1"]{background-image:url('i/bulletin-official/icons/event.png')}
+#bulletinDialog .obHead .obTab[data-category="2"]{background-image:url('i/bulletin-official/icons/system.png')}
+#bulletinDialog .obHead .obTab[data-category="4"]{background-image:url('i/bulletin-official/icons/news.png')}
+#bulletinDialog .obHead .obTabText{margin-left:1.67vw;color:inherit}
+#bulletinDialog .obHead .obTab[aria-pressed=true]{background-color:#cdcdcd;color:#444;border-color:#d0d0d0}
+#bulletinDialog .obHead .obClose{font-size:0!important;background:#595959;box-shadow:0 0 clamp(10px,1.67vw,32px) rgba(0,0,0,.5);transition:filter .3s}
+#bulletinDialog .obHead .obClose:hover{filter:brightness(.7)}
+#bulletinDialog .obHead .obClose::before,#bulletinDialog .obHead .obClose::after{content:'';width:51.7647%;height:7.0588%;position:absolute;top:50%;left:50%;background:#bfbfbf;transform-origin:center}
+#bulletinDialog .obHead .obClose::before{transform:translate(-50%,-50%) rotate(45deg)}
+#bulletinDialog .obHead .obClose::after{transform:translate(-50%,-50%) rotate(-45deg)}
+#bulletinDialog .obLeft::before{content:none}
+#bulletinDialog .obWorkspace::before{content:'';position:absolute;pointer-events:none;bottom:1.2vw;left:-13.3vw;width:35.3vw;height:22.73vw;background:url('i/bulletin-official/icons/rhodes.png') center/contain no-repeat;opacity:.2}
+#bulletinDialog .obWorkspace .obLeft,#bulletinDialog .obWorkspace .obArticle{position:relative;z-index:1}
+#bulletinDialog .obItem[aria-pressed=true]{isolation:isolate;border-color:transparent;background:transparent;box-shadow:none;color:#313131}
+#bulletinDialog .obItem[aria-pressed=true]::after{
+ left:-1px;right:calc(-1.25vw - 1px);top:-1px;bottom:-1px;transform:none;z-index:-1;
+ border:0;border-radius:0;background:#fff url('i/bulletin-official/icons/selected-list.png') right center/cover no-repeat;
+ clip-path:polygon(0 0,93% 0,100% 50%,93% 100%,0 100%);
+}
+@media(max-width:720px),(max-height:440px){
+ #bulletinDialog .obHead .obTab{background-image:none!important}
+ #bulletinDialog .obHead .obTabText{margin-left:0}
+ #bulletinDialog .obWorkspace::before{left:-20vw;bottom:8px;width:66vw;height:45vw}
+ #bulletinDialog .obItem[aria-pressed=true]::after{right:-9px}
+}
+
+
+
+/* Verified Korean time supplement only: image remains contained and clickable. */
+#bulletinDialog .obPoster.obPosterTimed{display:flex;flex-direction:column;justify-content:center;align-items:center;container-type:size;min-height:0;--ob-caption-reserve:46px}
+#bulletinDialog .obPosterTimed>.obPosterAction,#bulletinDialog .obPosterTimed>.obImage{flex:none;width:100%;width:min(100cqw,max(1px,calc((100cqh - var(--ob-caption-reserve))*11/6)));max-width:100%;height:auto;aspect-ratio:11/6}
+#bulletinDialog .obPosterTimed>.obPosterAction>.obImage{width:100%;height:100%;object-fit:contain}
+@media(max-width:400px){#bulletinDialog .obPoster.obPosterTimed{--ob-caption-reserve:60px}}
+#bulletinDialog .obPosterKst{display:flex;flex:none;width:100%;width:min(100cqw,max(1px,calc((100cqh - var(--ob-caption-reserve))*11/6)));align-items:center;justify-content:center;gap:.35em .85em;flex-wrap:wrap;min-width:0;padding:.45em .7em;margin:0;font-size:clamp(11px,.85vw,16px);line-height:1.32;text-align:center;color:#f0f0f0;background:#303030;overflow-wrap:anywhere}
+#bulletinDialog .obPosterKst strong{font-weight:600}
+#bulletinDialog .obPosterKst span{font-size:.87em;color:#d5d5d5}
+#bulletinDialog .obSourceClockNote{display:block;margin:.1em 0 .65em;color:#484848;font-size:.76em;line-height:1.3}

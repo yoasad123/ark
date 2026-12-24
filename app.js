@@ -247,6 +247,7 @@ function purchaseLimit(k) {
   if (/^o[0-9]+f$/.test(k)) return 1;
   const x = PKM[k];
   if (!x || x.g === 'u') return Infinity;
+  if (x.name==='新年寻访组合包·中坚') return 2;
   if (x.g === 'n' || x.g === 'r' || x.limited) return 1;
   if (x.name === '月卡') return 3;
   return MONTHLY[x.name] ?? Infinity;
@@ -256,7 +257,7 @@ function limitText(k) {
   const max = purchaseLimit(k);
   if (max === Infinity) return '';
   if (PKM[k]?.name === '月卡') return '최대 90일';
-  return PKM[k]?.g === 'mo' ? `매달 ${max}회` : '1회 한정';
+  return PKM[k]?.g === 'mo' ? `매달 ${max}회` : `${max}회 한정`;
 }
 
 function enforceLimits() {
@@ -435,6 +436,10 @@ const ADD = {
 
 // 가격 자료의 상시 칩 8종 중 실제 한정 판매 중인 직군만 사용한다.
 const decemberSale = {start:1796184000000,end:1797364800000};
+// The bundled row lacks a start timestamp. Its observed ID/end pair identifies this occurrence only.
+const isDecemberFunds=(id,name,start,end)=>name==='月夜梦城资金箱' && (Number(start)>0
+  ? Number(start)===decemberSale.start
+  : Number(id)===2394948173241000 && Number(end)===1797386919763);
 const decemberChip = {...decemberSale,name:'术师芯片礼包',price:30};
 let chipSales = ld('chipSales',[decemberChip]).filter(s =>
   typeof s?.name==='string' && positive(s.price) && positive(s.start) && s.end>s.start);
@@ -450,20 +455,30 @@ async function refreshChipSales() {
   if (chipSales.some(s=>s.start<=now && now<s.end) || now-ld('chipChecked',0)<6*3600000) return;
   const data = await J('https://cdn.jsdelivr.net/gh/Kengxxiao/ArknightsGameData@master/zh_CN/gamedata/excel/shop_client_table.json');
   if (!Array.isArray(data?.recommendList) || !data.recommendList.length) return;
-  chipSales = chipSchedule(data).filter(s=>s.end>Date.now());
+  // Keep ended chip sales for historical composition records, not the active shop.
+  const incoming=chipSchedule(data), key=s=>s.name+'|'+s.start;
+  const prior=chipSales.filter(s=>s.end<=now||incoming.some(x=>key(x)===key(s)));
+  chipSales=[...new Map([...prior,...incoming].map(s=>[key(s),s])).values()];
   sv('chipSales',chipSales);
   sv('chipChecked',now);
   pastPacks = saleRecords(saleRows,Date.now());
   render();
 }
+// Unknown / open-ended source periods remain available; only a finite documented
+// timestamp may close an offer. Every documented end is exclusive.
+const packStart=t=>Number.isFinite(Number(t))&&Number(t)>0?Number(t):-Infinity;
+const packEnd=t=>Number.isFinite(Number(t))&&Number(t)>0&&Number(t)<4e12?Number(t):Infinity;
+const packAvailable=(d,now)=>packStart(d[6])<=now&&now<packEnd(d[4]);
+const archivePackRows=(oldRows,newRows)=>[...new Map([...oldRows,...newRows].map(d=>[String(d[0])+'|'+String(d[6]??''),d])).values()];
 function packs() {
   const now = Date.now();
-  return BASEP.flatMap(d => {
+  const coveredBySchedule=d=>NEWYEAR_PACK_ROWS.some(s=>d[1]===s[1] && packStart(d[6])<s[4] && s[6]<packEnd(d[4]));
+  return [...BASEP.filter(d=>!coveredBySchedule(d)),...NEWYEAR_PACK_ROWS].flatMap(d => {
     if (!/^\d+$/.test(String(d[0])) || st.hide.includes('y'+d[0]) || (d[3]==='lmd' && d[4]>4e12)) return [];
     const chip = CHIP8.test(d[1]);
     const sale = chip ? chipSales.find(s=>s.name===d[1] && s.start<=now && now<s.end)
-      : d[1]==='月夜梦城资金箱' ? decemberSale : null;
-    if ((chip && !sale) || (sale ? now<sale.start || now>=sale.end : d[4] && d[4]<now)) return [];
+      : isDecemberFunds(d[0],d[1],d[6],d[4]) ? decemberSale : NEWYEAR_PACK_ROWS.includes(d) ? {start:d[6],end:d[4]} : null;
+    if ((chip && !sale) || (sale ? now<sale.start || now>=sale.end : !packAvailable(d,now))) return [];
     return {
     id: 'y' + d[0],
     name: d[1],
@@ -682,9 +697,26 @@ const packArt = new Map([
   ['归航中坚寻访礼包', 'kernel'],
 ]);
 
+// Actual official seasonal banners. Focal positions select their package art for the small
+// thumbnail; the detail panel uses the whole banner at its intrinsic ratio.
+const EVENT_PACK_ART = new Map([
+  ['新年寻访组合包·中坚', {src:'i/events/newyear-kernelpack.webp',focus:'65% center',width:1000,height:321}],
+  ['罗德岛新年组合包', {src:'i/events/newyear-rhodespack.webp',focus:'29% center',width:1200,height:385}],
+  ['高级特训组合包', {src:'i/events/newyear-rhodespack.webp',focus:'76% center',width:1200,height:385}],
+]);
+// Verified artwork for existing shop products; calculator/catalog semantics stay unchanged.
+const OFFICIAL_PACK_ART = new Set(['supply','train','growth','decor','chips','lmd','records','materials','card','headhunt','start','monthly','hire']);
+const officialPackArtwork = name => {
+  const seasonal=EVENT_PACK_ART.get(name);
+  if(seasonal)return seasonal.src;
+  const cover=packArt.get(name);
+  return OFFICIAL_PACK_ART.has(cover)?'i/official-pack/'+cover+'-back.png':'';
+};
 function packageRow(x, mode) {
   const cover = x.g !== 'u' && packArt.get(x.name);
-  const art = cover ? `<i class="packArt" aria-hidden="true" style="--cover:url('i/pack-${cover}.webp')"></i>` : '';
+  const seasonal = x.g !== 'u' && EVENT_PACK_ART.get(x.name);
+  const official = x.g !== 'u' && officialPackArtwork(x.name);
+  const art = official ? `<button type="button" class="packArt packOfficialThumb${seasonal?' packEventThumb':''}" data-pack-view="${esc(x.id)}" aria-label="${esc(pn(x.name))} 상품 상세" title="상품 상세" style="--cover:url('${official}')${seasonal?';--event-pack-focus:'+seasonal.focus:''}"></button>` : cover ? `<i class="packArt" aria-hidden="true" style="--cover:url('i/pack-${cover}.webp')"></i>` : '';
   const op = OPEN.has(x.id);
   const info = segs([x.sp, x.e, x.d ? `<span class="nt">${x.d}</span>` : '']);
   const items = op ? chipsD(x) : x.ch;
@@ -706,7 +738,10 @@ const adb = k => {
   return `<i class="ad">${n?`<button class="ca" data-rm="${k}" aria-label="${name} 하나 빼기">−</button><span class="qty">${n}</span>`:''}<button class="ca${n?' on':''}" data-ck="${k}" ${n>=purchaseLimit(k)?`disabled title="${limitText(k)}"`:""} aria-label="${name} 담기${n?', 현재 '+n+'개':''}">＋</button></i>`;
 };
 const a3m = p => ali3(p) ? '<span class="a3"> +3%</span>' : '';
-const md = d => `${d.getMonth()+1}/${d.getDate()}`;
+const md = d => {
+  const kst = new Date(d.getTime() + 9 * 3600000);
+  return `${kst.getUTCMonth()+1}/${kst.getUTCDate()}`;
+};
 const TABN = {
   o: '오리지늄',
   all: '판매 중',
@@ -718,7 +753,8 @@ const TABN = {
   r: '복귀',
   u: '내 패키지',
   past: '판매 기록',
-  v: '가치표'
+  s: '스킨 판매',
+  v: '환산표'
 };
 
 let PKREADY = false,
@@ -944,7 +980,7 @@ function renderRates() {
   if (current === 'cny') note.textContent = isU() ? '알리페이 3% 면제 적용' : '알리페이 ¥200 초과 시 3% 추가';
   else if (current === 'usd') note.textContent = '';
   else if (st.pay.p.pp === 'p') note.textContent = '페이팔 환전 · USD 청구 (+1%)';
-  else note.innerHTML = `<span>페이팔 기본값은 USD입니다.</span> <span>결제 전 <b>${FX[current][2]} 사용</b>으로 변경하세요.</span>`;
+  else note.textContent = '';
 }
 
 function paypalDifference(price, settings = st.pay.p) {
@@ -1079,6 +1115,10 @@ function compareProducts(a, b) {
   return (delta || tie || 0) * (st.sd ? -1 : 1);
 }
 
+// These source-confirmed seasonal offers already belong to their event-day sale record.
+// Keep them purchasable in the all-current list and PKM, but do not create a duplicate
+// unrelated limited-category section for the same promotion.
+const EVENT_GROUPED_PACK_IDS = new Set(NEWYEAR_PACK_ROWS.map(d=>'y'+d[0]));
 function productSections(mode) {
   const products = [];
   for (const pack of packs()) {
@@ -1095,7 +1135,7 @@ function productSections(mode) {
       nm: pn(name),
       cn: cn ? `<span class="shopName" lang="zh-CN">${esc(cn)}</span>` : '',
       sp: sub(pack.price) + a3m(pack.price),
-      e: pack.end && pack.end < 4e12 ? md(new Date(pack.end)) + '까지' : '',
+      e: Number.isFinite(packEnd(pack.end)) ? koreaTime(pack.end)+' 종료' : '',
       d: g === 'mo' && MONTHLY[name] ? `매달 ${MONTHLY[name]}회` : NOTE[name],
       ch: chips(pack.items),
       pu: value(pack.items, 'g')
@@ -1111,31 +1151,43 @@ function productSections(mode) {
     o: []
   };
   for (const group of ['all', 'a', 'mo', 'w', 'p', 'n', 'r', 'u']) {
-    const list = products.filter(x => group === 'all' ? inSales(x) : x.g === group);
+    const list = products.filter(x => group === 'all' ? inSales(x) : x.g === group &&
+      (group !== 'a' || !EVENT_GROUPED_PACK_IDS.has(x.id)));
     if (list.length) sections[group] = list;
   }
+  sections.s = [];
   sections.past = [];
   sections.v = [];
   return sections;
 }
 
-let eventTimer, nextEventChange = Infinity;
+let eventTimer, nextEventChange = Infinity, lastEventClock = Date.now();
 function scheduleEventChange() {
   const now = Date.now();
   clearTimeout(eventTimer);
-  const times = [...EVENT_WINDOWS,...PICKUPS,decemberSale,...chipSales].flatMap(s=>[s.start,s.end]);
-  nextEventChange = Math.min(...times.filter(t=>t>now));
+  const times = [...EVENT_WINDOWS,...PICKUPS,...OUTFIT_SALES,...NEWYEAR_ANNOUNCEMENTS,decemberSale,...chipSales].flatMap(s=>[s.start,s.end])
+    .concat(announcedAt,Object.values(OFFICIAL_BULLETIN_ENDS),[...BASEP,...NEWYEAR_PACK_ROWS].flatMap(d=>[packStart(d[6]),packEnd(d[4])]));
+  // The existing skin countdown floors remaining whole days (minimum one).
+  // Re-render on the first millisecond where that visible day count changes.
+  for (const g of OUTFIT_SALES.filter(g=>g.start<=now&&now<g.end)) {
+    const days=Math.floor((g.end-now)/86400000);
+    if(days>1)times.push(g.end-days*86400000+1);
+  }
+  lastEventClock=now;
+  nextEventChange = Math.min(...times.filter(t=>Number.isFinite(t)&&t>now));
   if (Number.isFinite(nextEventChange)) {
     eventTimer = setTimeout(checkEventTime, Math.min(nextEventChange-now, 2147483647));
   }
 }
 function checkEventTime() {
-  if (Date.now()>=nextEventChange) {
-    pastPacks = saleRecords(saleRows,Date.now());
+  const now=Date.now();
+  if (now>=nextEventChange || now<lastEventClock) {
+    pastPacks = saleRecords(saleRows,now);
     render();
   } else scheduleEventChange();
 }
 addEventListener('pageshow',checkEventTime);
+addEventListener('focus',checkEventTime);
 document.addEventListener('visibilitychange',()=>{
   if (!document.hidden) checkEventTime();
 });
@@ -1154,25 +1206,394 @@ function lineup(stars, names) {
   return `<div class="rank"><b>${stars}★</b><div>${list.join('')}</div></div>`;
 }
 
+const EVENT_DESCRIPTION={
+ '2026-12-23':{title:'영롱한 소원 이벤트 안내',krSource:'https://ark-kr-static-online-1300509597.yo-star.com/announce/Android/announcement/1447.html',source:'https://ak.hypergryph.com/news/0782',published:'12/23',text:['기념 PV 누적 조회수 목표를 달성하면 특집/길시용월, 바니바니 무드등, 토끼 선물 상자와 작전 기록 등 보상이 해금됩니다.','12/23 22:00 이전 생성된 계정에 아미야의 감사의 편지가 지급됩니다. 우편 유효기간은 10일입니다.']},
+ '2026-12-16':{title:'SideStory 허락받지 못한 땅 복각',krSource:'https://ark-kr-static-online-1300509597.yo-star.com/announce/Android/announcement/1279.html',source:'https://ak.hypergryph.com/news/4912',published:'12/11',text:['메인 1-10 클리어 시 참여할 수 있습니다. 복각은 이전 스테이지 진행도 및 최초 보상 기록을 이어갑니다.','스테이지: 12/16 05:00 ~ 12/26 05:00. 교환소: 12/30 05:00까지.','하늘 생활 전시회에서 이벤트 보상을 획득할 수 있으며, 컬럼비아 대탈출 및 공중선실 점검표 등 이벤트 콘텐츠가 개방됩니다.']}
+};
+const NOTICE_DETAIL={
+ 'newyear-kernel':['첫 번째로 획득한 6성은 커널 대상 중 미보유 오퍼레이터가 보장됩니다. 전부 보유했다면 대상 중 무작위 한 명입니다.','다른 헤드헌팅과 천장 횟수는 공유하지 않습니다.'],
+ 'newyear-login':['1일 용문폐 30,000·이성 농축액 1개 / 2일 공개모집 허가증 5개·칩 첨가제 1개 / 3일 스킬개론 1권 30개·합성옥 200개.','4일 신년 기념 풍선 가구·스킬개론 2권 20개 / 5일 가구 부품 300·중급 작전기록 20 / 6일 순금 20·모듈 데이터 칩 1 / 7일 긴급채용권 5·스킬개론 3권 8.'],
+ 'newyear-unowned':['첫 6성은 대상 중 미보유 오퍼레이터가 확정됩니다. 모든 대상 보유 시 대상 중 한 명을 획득합니다.','대상은 게임 출시부터 진실 너머 600미터까지 표준 모집에 추가된 공지 대상 오퍼레이터로 제한됩니다. 다른 모집과 천장은 공유하지 않습니다.'],
+ 'newyear-kernelpack':['정가 68위안 · 최대 2회 구매 · 커널 헤드헌팅 10회 허가증 1장.'],
+ 'newyear-specialpack':['정가 168위안 · 최대 2회. α/β/γ 중 하나를 구매할 때 지정하며 구매 후 변경할 수 없습니다.','α: 이네스 · 레이즈 더 썬더브링어 · 엔텔레키아','β: 지마 더 레이징 타이드 · 데겐블레허 · 쏜즈 더 로드스타','γ: 무에나 · 리드 더 플레임 섀도우 · 패신저','선택한 유형의 세 후보 중 6성 한 명을 반드시 획득하며, 나머지 결과에서도 6성이 추가로 나올 수 있습니다. 사용기한 2/19 05:00 전 (한국 시간). 일반 헤드헌팅과 천장을 공유하지 않습니다.'],
+ 'newyear-rhodespack':['구성은 공지별로 다릅니다. 로도스 198위안: 순오리지늄 51, 10연차 허가증 1, 합성옥 2,100, 모듈 데이터 칩 4. 고급 특훈 168위안: 5성 초대장 2, 6성 초대장 1.']
+};
+const noticeArt = k => 'i/events/'+(['2026-12-23','2026-12-16','skin-test23','skin-test18','skin-test14'].includes(k)?'kr-':'')+k+'.webp';
+function articleDate(d){return d.slice(5).replace('-','/')}
+function noticeMeta(a){return a.title==='허락받지 못한 땅 · 복각'?'12/11':'12/21'}
+function renderShopNotices(groups,annual,now,history=false) {
+  const skins = $('#skinSales'), notices = $('#upcomingSales');
+  skins.hidden = !groups.length;
+  if (skins.hidden) skins.open=false;
+  skins.querySelector('summary b').textContent=history?'스킨 판매 기록':'현재 판매 스킨';
+  $('#skinCount').textContent=groups.reduce((n,g)=>n+g.items.length,0)+'종';
+  $('#skinSaleList').innerHTML=groups.map(g=>`
+    <article class="outfitGroup" data-skin-group="${g.key}" data-bulletin-item="${g.key}" data-label="${({'skin-test23':'테스트 컬렉션\n신규 의상 판매','skin-test18':'테스트 컬렉션\nPart.1','skin-test14':'테스트 컬렉션\nPart.2','skin-epoque62':'시대 컬렉션\n신규 의상 판매'})[g.key]||g.title}" data-date="${g.key==='skin-epoque62'?'12/16':'12/23'}">
+      <div class="outfitBanner">
+        <h3>${g.key==='skin-epoque62'?'시대 컬렉션':'테스트 컬렉션'} · ${g.type==='신규'?'기간 한정 판매':'기간 한정 재판매'}</h3>
+        <img src="${noticeArt(g.key)}" alt="${esc(g.title)} 공식 판매 배너" decoding="async">
+        <p class="noticeTime"><b>중섭 판매 기간:</b> ${g.end<=now?'판매 종료 · ':''}${koreaTime(g.start)} ~ ${koreaTime(g.end)} (한국 시간)</p>
+      </div>
+      <div class="outfitRows">${g.items.map(([operator,name,price,note,korean])=>`
+        <div class="outfitRow"><div><b>${esc(korean||name)}</b><span>${esc(operator)} · <span lang="zh-CN">${esc(name)}</span></span>${note&&note!=='기존 판매가 기준'?`<small>${esc(note)}</small>`:''}</div>
+          <span class="outfitPrice"><img src="${ICON('至纯源石')}" alt="순오리지늄" width="18" height="18"> <b>${price}</b></span>
+        </div>`).join('')}</div>
+      <p class="articleSource"><a href="${g.source}" target="_blank" rel="noopener noreferrer">중국 공식 공지 원문 ↗</a></p>
+    </article>`).join('');
+  notices.hidden=!annual.length;
+  if (notices.hidden) notices.open=false;
+  $('#noticeCount').textContent=annual.length+'건';
+  $('#annualList').innerHTML=annual.map((a,i)=>`
+    <article class="annualNotice" data-bulletin-item="notice-${esc(a.key||a.start)}-${esc(a.title)}" data-label="${esc(a.title)}" data-date="${noticeMeta(a)}">
+      <h3>${esc(a.title)} ${a.start>now?'개방 예정':'안내'}</h3>
+      ${a.key?`<img src="${noticeArt(a.key)}" alt="" loading="lazy">`:''}
+      <div class="noticeText">
+        ${a.sections?a.sections.map(x=>`<section class="packNoticeSection"><h4>${esc(x.title)}</h4><p class="noticeTime"><b>판매 기간:</b> ${koreaTime(x.start)} ~ ${koreaTime(x.end)} (한국 시간)</p><p>${esc(x.desc.replace(' (게임 데이터)',''))}</p></section>`).join(''):`<p class="noticeTime"><b>기간:</b> ${koreaTime(a.start)} ~ ${koreaTime(a.end)} (한국 시간)</p><p>${esc(a.desc.replace(' (게임 데이터)','').replace(' (공식 배너)',''))}</p>${(NOTICE_DETAIL[a.key]||[]).map(t=>`<p>${esc(t)}</p>`).join('')}`}
+        <p class="articleSource"><a href="${a.source}" target="_blank" rel="noopener noreferrer">중국 공식 공지 원문 ↗</a></p>
+      </div>
+    </article>`).join('');
+}
+let bulletinSelection='event', bulletinInvoking=null;
+const bulletinItems={};
+function chooseNotice(key,type){if(type)bulletinSelection=type;const nav=$('#bulletinList'),left=nav.scrollLeft,top=nav.scrollTop;bulletinItems[bulletinSelection]=key;syncBulletinPanel();nav.scrollTop=top;nav.scrollLeft=0;$('#bulletinDialog').dataset.mobileView='detail';nav.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});$('#bulletinDialog .bulletinBody').scrollTop=0;}
+$('#bulletinBackList').onclick=()=>{$('#bulletinDialog').dataset.mobileView=$('#bulletinDialog').dataset.mobileView==='list'?'detail':'list';};
+function stepMobileNotice(direction){
+ const buttons=[...$('#bulletinList').querySelectorAll('[data-notice-choice]')];
+ const idx=buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true'),next=buttons[(idx+direction+buttons.length)%buttons.length];
+ if(next)chooseNotice(next.dataset.noticeChoice,next.dataset.noticeType);
+}
+$('#mobileNoticePrev').onclick=()=>stepMobileNotice(-1);
+$('#mobileNoticeNext').onclick=()=>stepMobileNotice(1);
+let noticeTouch=null;
+const mobileBody=$('#bulletinDialog .bulletinBody');
+mobileBody.addEventListener('touchstart',e=>{if(e.touches.length===1)noticeTouch=[e.touches[0].clientX,e.touches[0].clientY];else noticeTouch=null;},{passive:true});
+mobileBody.addEventListener('touchend',e=>{if(!noticeTouch||e.changedTouches.length!==1)return;const [x,y]=noticeTouch;noticeTouch=null;const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5&&matchMedia('(max-width:680px)').matches)stepMobileNotice(dx<0?1:-1);},{passive:true});
+$('#bulletinList').onclick=e=>{const b=e.target.closest('[data-notice-choice]');if(b)chooseNotice(b.dataset.noticeChoice,b.dataset.noticeType);};
+function syncBulletinPanel() {
+  const targets={event:'#eventDetail',pickup:'#pickups',skin:'#skinSales',notice:'#upcomingSales',history:'#skinSales'};
+  const active=targets[bulletinSelection]||targets.event;
+  let has=false;
+  for(const sel of new Set(Object.values(targets))) {
+    const el=$(sel), chosen=sel===active;
+    const filled=sel==='#eventDetail'?!!el.innerHTML:sel==='#pickups'?!!el.dataset.pools:sel==='#skinSales'?!!el.querySelector('.outfitRow'):!!el.querySelector('.annualNotice');
+    el.hidden=!(chosen&&filled);
+    if(el.tagName==='DETAILS') el.open=chosen&&filled;
+    if(chosen&&filled) has=true;
+  }
+  $('#bulletinEmpty').textContent='현재 표시할 일정이 없습니다.';
+  $('#bulletinEmpty').hidden=has;
+  const types=[bulletinSelection];
+  const items=types.flatMap(type=>[...$(targets[type]).querySelectorAll('[data-bulletin-item]')].map(el=>({el,type}))).sort((a,b)=>b.el.dataset.date.localeCompare(a.el.dataset.date,'en',{numeric:true})||((a.el.dataset.label.includes('신년 기념 출석')?-2:a.el.dataset.label.includes('동심')?-1:0)-(b.el.dataset.label.includes('신년 기념 출석')?-2:b.el.dataset.label.includes('동심')?-1:0)));
+  const categoryItems=items.filter(x=>x.type===bulletinSelection).map(x=>x.el);
+  let key=bulletinItems[bulletinSelection];
+  if(!categoryItems.some(el=>el.dataset.bulletinItem===key))key=categoryItems[0]?.dataset.bulletinItem;
+  bulletinItems[bulletinSelection]=key;
+  for(const {el:item,type} of items)item.hidden=type!==bulletinSelection||item.dataset.bulletinItem!==key;
+  const nav=$('#bulletinList');
+  nav.innerHTML=items.map(({el,type})=>{
+    const [month,day]=(el.dataset.date||'/').split('/');
+    return `<button data-notice-choice="${el.dataset.bulletinItem}" data-notice-type="${type}" aria-pressed="${type===bulletinSelection&&el.dataset.bulletinItem===key}"><time aria-label="${esc(month)}월 ${esc(day)}일"><b>${esc(day)}</b><small>${esc(month)}월</small></time><span class="noticeLabel">${esc(el.dataset.label||'')}</span></button>`;
+  }).join('');
+  nav.hidden=!items.length;
+  const selectedIndex=items.findIndex(x=>x.type===bulletinSelection&&x.el.dataset.bulletinItem===key);
+  $('#mobileNoticePrev').disabled=items.length<2;$('#mobileNoticeNext').disabled=items.length<2;
+
+  const labels={event:'현재 이벤트',pickup:'현재 픽업',skin:'현재 판매 스킨',notice:'이벤트 · 상점 일정',history:'스킨 판매 기록'};
+  $('#bulletinTitle').textContent=labels[bulletinSelection];
+  $('#bulletinDialog').dataset.history=String(bulletinSelection==='history');
+  $('#bulletinDialog').querySelectorAll('[data-bulletin-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bulletinMode===(bulletinSelection==='history'?'skin':bulletinSelection)));
+}
+function openBulletin(kind,invoker) {
+  const dialog=$('#bulletinDialog');
+  const fromGallery=$('#mobileScheduleDialog').open;
+  if(fromGallery)$('#mobileScheduleDialog').close();
+  bulletinSelection=kind;dialog.dataset.mobileView='detail';
+  if(invoker?.dataset.slideKey)bulletinItems[kind]=invoker.dataset.slideKey;
+  if(!dialog.open) {
+    bulletinInvoking=fromGallery?$('#moreTools summary'):invoker;
+    dialog.showModal();
+  }
+  renderEvent(st.tab,!!$('#packGroups [data-j=a]'));
+  dialog.querySelector('[data-close-dialog]').focus({preventScroll:true});
+  const chosen=$('#bulletinList [aria-pressed=true]');if(chosen&&chosen.offsetParent)chosen.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+document.addEventListener('click',e=>{
+  const mode=e.target.closest('[data-bulletin-mode]');
+  if(mode){bulletinSelection=mode.dataset.bulletinMode;$('#bulletinDialog').dataset.mobileView='detail';renderEvent(st.tab,!!$('#packGroups [data-j=a]'));$('#bulletinList').scrollTop=0;$('#bulletinDialog .bulletinBody').scrollTop=0;mode.focus({preventScroll:true});return;}
+  const b=e.target.closest('[data-bulletin]');
+  if(b)openBulletin(b.dataset.bulletin,b);
+  const close=e.target.closest('[data-close-dialog]');
+  if(close)close.closest('dialog').close();
+});
+$('#bulletinDialog').addEventListener('close',()=>{
+  bulletinSelection='event';
+  renderEvent(st.tab,!!$('#packGroups [data-j=a]'));
+  bulletinInvoking?.focus({preventScroll:true});
+  bulletinInvoking=null;
+});
+for(const id of ['bulletinDialog','characterDialog','mobileScheduleDialog','skinDetailDialog']) {
+ const dialog=$('#'+id);
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+}
+let lobbySlideKey='';
+
+const reduceCarouselMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function animateCarousel(track,target,direction=0,wrap=false){
+ if(!track||track._moving)return;
+ const max=Math.max(0,track.scrollWidth-track.clientWidth),from=track.scrollLeft,to=Math.max(0,Math.min(max,target));
+ if(Math.abs(to-from)<1)return;
+ if(reduceCarouselMotion()){track.scrollTo({left:to,behavior:'instant'});return;}
+ track._moving=true;
+ const duration=440,ease='cubic-bezier(.22,.68,.25,1)',snap=track.style.scrollSnapType;
+ track.style.scrollSnapType='none';
+ const finish=()=>{track.style.scrollSnapType=snap;track._moving=false;};
+ if(wrap&&track.animate){
+  // Show the exiting viewport and arriving viewport moving side by side.
+  // Actual list is repositioned behind the departing overlay; no long reverse scroll.
+  const parent=track.parentElement,box=track.getBoundingClientRect(),pr=parent.getBoundingClientRect();
+  const ghost=track.cloneNode(true);ghost.removeAttribute('id');ghost.setAttribute('aria-hidden','true');ghost.inert=true;
+  ghost.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+  ghost.style.cssText+=';position:absolute!important;pointer-events:none!important;overflow:hidden!important;z-index:2!important;left:'+(box.left-pr.left)+'px;top:'+(box.top-pr.top)+'px;width:'+box.width+'px;height:'+box.height+'px;scroll-snap-type:none!important;';
+  parent.append(ghost);ghost.scrollLeft=from;
+  track.scrollLeft=to;
+  const sign=direction>0?1:-1;
+  const leaving=ghost.animate([{transform:'translateX(0)'},{transform:'translateX('+(-sign*100)+'%)'}],{duration,easing:ease});
+  const entering=track.animate([{transform:'translateX('+(sign*100)+'%)'},{transform:'translateX(0)'}],{duration,easing:ease});
+  Promise.allSettled([leaving.finished,entering.finished]).then(()=>{ghost.remove();finish();});
+  return;
+ }
+ const t0=performance.now();
+ function step(t){
+  if(!track.isConnected){finish();return;}
+  const k=Math.min((t-t0)/duration,1),smooth=1-Math.pow(1-k,3);
+  track.scrollLeft=from+(to-from)*smooth;
+  if(k<1)requestAnimationFrame(step);else{track.scrollLeft=to;finish();}
+ }
+ requestAnimationFrame(step);
+}
+function scrollCarousel(track,delta){
+ if(!track||track._moving||!track.firstElementChild)return;
+ const card=track.firstElementChild;
+ const step=card.getBoundingClientRect().width+parseFloat(getComputedStyle(track).columnGap||0),max=track.scrollWidth-track.clientWidth;
+ if(max<=2)return;
+ if(delta<0&&track.scrollLeft<=2)animateCarousel(track,max,-1,true);
+ else if(delta>0&&track.scrollLeft>=max-2)animateCarousel(track,0,1,true);
+ else animateCarousel(track,track.scrollLeft+delta*step,delta);
+}
+function bindCarousel(track,onChange){
+ if(!track)return;
+ let input=null,skipClick=false,touchEdge=null;
+ track.addEventListener('touchstart',e=>{skipClick=false;if(e.touches.length===1)touchEdge={x:e.touches[0].clientX,y:e.touches[0].clientY,left:track.scrollLeft,max:track.scrollWidth-track.clientWidth};else touchEdge=null;},{passive:true});
+ track.addEventListener('touchend',e=>{if(!touchEdge||e.changedTouches.length!==1)return;const t=touchEdge;touchEdge=null;const dx=e.changedTouches[0].clientX-t.x,dy=e.changedTouches[0].clientY-t.y;if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)){skipClick=true;setTimeout(()=>skipClick=false,300);}if(t.max>2&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5){if(t.left<=2&&dx>0)animateCarousel(track,t.max,-1,true);else if(t.left>=t.max-2&&dx<0)animateCarousel(track,0,1,true);}},{passive:true});
+ track.addEventListener('scroll',()=>{onChange();},{passive:true});
+ track.addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  e.preventDefault();if(e.key==='Home'||e.key==='End')animateCarousel(track,e.key==='Home'?0:track.scrollWidth);else scrollCarousel(track,e.key==='ArrowLeft'?-1:1);
+ });
+ track.addEventListener('pointerdown',e=>{
+  if(track._moving||e.pointerType!=='mouse'||e.button!==0||e.target.closest('[data-carousel-dir]'))return;
+  skipClick=false;input={x:e.clientX,left:track.scrollLeft,moved:false,dx:0};
+ });
+ track.addEventListener('pointermove',e=>{
+  if(!input)return;
+  const dx=e.clientX-input.x;input.dx=dx;
+  if(Math.abs(dx)>7&&!input.moved){input.moved=true;track.setPointerCapture(e.pointerId);track.classList.add('dragging');}
+  if(input.moved){e.preventDefault();track.scrollLeft=input.left-dx;}
+ });
+ function finish(){
+  if(!input)return;
+  const drag=input;skipClick=input.moved;input=null;
+  if(skipClick)track.style.scrollSnapType='none';
+  track.classList.remove('dragging');
+  if(skipClick&&track.firstElementChild){
+   const width=track.firstElementChild.getBoundingClientRect().width+parseFloat(getComputedStyle(track).columnGap||0);
+   const landing=Math.abs(drag.dx)>=Math.min(50,width*.16)?Math.round(drag.left/width)-Math.sign(drag.dx)*Math.max(1,Math.round(Math.abs(drag.dx)/width)):Math.round(drag.left/width);const max=track.scrollWidth-track.clientWidth;const target=drag.left<=2&&drag.dx>45?max:drag.left>=max-2&&drag.dx<-45?0:landing*width;animateCarousel(track,target,drag.dx>0?-1:1,(drag.left<=2&&drag.dx>45)||(drag.left>=max-2&&drag.dx<-45));
+   setTimeout(()=>{skipClick=false;track.style.scrollSnapType='';},520);
+  }
+ }
+ track.addEventListener('pointerup',finish);track.addEventListener('pointercancel',finish);track.addEventListener('lostpointercapture',finish);
+ track.addEventListener('pointerleave',()=>{if(input&&!input.moved)finish()});
+ track.addEventListener('click',e=>{if(skipClick){e.preventDefault();e.stopImmediatePropagation();skipClick=false;}},true);
+ track.addEventListener('dragstart',e=>e.preventDefault());
+}
+// One transform rail; dragging and settling share the same coordinate space.
+// The first/last clones are visual only. Reset is invisible after arrival.
+function bindLobbyRail(box,track,cards,selected){
+ const slides=[...track.children],n=slides.length;
+ let pos=n>1?selected+1:0,drag=null,moving=false,timer=0,settleTimer=0,skipClickUntil=0,hover=false;
+ let width=0;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ if(n>1){
+  const clone=el=>{const c=document.createElement('div');c.className='lobbySlide';c.innerHTML=el.innerHTML;c.inert=true;c.setAttribute('aria-hidden','true');return c};
+  track.prepend(clone(slides[n-1]));track.append(clone(slides[0]));
+ }
+ const active=()=>n===1?0:(pos-1+n)%n;
+ function update(){
+  lobbySlideKey=cards[active()].key;
+  slides.forEach((b,i)=>{b.tabIndex=i===active()?0:-1;b.setAttribute('aria-hidden',String(i!==active()));});
+  box.dataset.activeSlide=String(active());
+ }
+ function paint(x=0,transition=false){
+ track.style.transition=transition&&!reduced.matches?'transform 480ms cubic-bezier(.22,.66,.25,1)':'none';
+ track.style.transform='translate3d('+(-pos*width+x)+'px,0,0)';
+ }
+ function canAuto(){
+  return box.isConnected&&box.getClientRects().length&&n>1&&!document.hidden&&!reduced.matches&&!hover&&!drag&&!moving&&
+   !['bulletinDialog','characterDialog','skinDetailDialog','arkSceneDialog','themeGalleryDialog'].some(id=>$('#'+id)?.open)&&
+   !box.matches(':focus-within:has(:focus-visible)');
+ }
+ function schedule(){
+  clearTimeout(timer);
+  if(!track.isConnected||n<2)return;
+  timer=setTimeout(()=>{if(!track.isConnected)return;if(canAuto())go(1);else schedule();},6200);
+ }
+ function finish(){
+  if(!moving)return;
+  clearTimeout(settleTimer);moving=false;
+  if(pos===0)pos=n;else if(pos===n+1)pos=1;
+  paint();update();schedule();
+ }
+ function go(delta){
+  if(n<2||moving||!width)return;
+  pos+=delta;moving=true;paint(0,true);
+  if(reduced.matches){finish();return;}
+  settleTimer=setTimeout(finish,480);
+ }
+ function jump(index){
+  if(moving||!width)return;
+  pos=n>1?index+1:0;moving=true;paint(0,true);
+  if(reduced.matches){finish();return;}
+  settleTimer=setTimeout(finish,480);
+ }
+ track.addEventListener('transitionend',e=>{if(e.target===track&&e.propertyName==='transform')finish()});
+ track.addEventListener('pointerdown',e=>{
+  if(moving||n<2||!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,t:performance.now(),locked:false};
+  clearTimeout(timer);paint();
+ });
+ track.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.locked){
+   if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){drag=null;schedule();return;}
+   if(Math.abs(dx)<6)return;
+   drag.locked=true;track.setPointerCapture(e.pointerId);track.classList.add('rail-dragging');
+  }
+  e.preventDefault();drag.dx=Math.max(-width,Math.min(width,dx));paint(drag.dx);
+ },{passive:false});
+ function release(e,cancel=false){
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=drag;drag=null;track.classList.remove('rail-dragging');
+  if(!d.locked){schedule();return;}
+  skipClickUntil=performance.now()+450;
+  const dist=Math.abs(d.dx),speed=dist/Math.max(1,performance.now()-d.t);
+  const delta=!cancel&&(dist>=width*.18||(dist>22&&speed>.42))?(d.dx<0?1:-1):0;
+  go(delta);
+ }
+ track.addEventListener('pointerup',e=>release(e));
+ track.addEventListener('pointercancel',e=>release(e,true));
+ track.addEventListener('lostpointercapture',e=>{if(e.target===track)release(e,true)});
+ track.addEventListener('pointerleave',e=>{if(drag&&!drag.locked&&e.pointerType==='mouse')release(e,true)});
+ track.addEventListener('click',e=>{if(performance.now()<skipClickUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
+ track.addEventListener('dragstart',e=>e.preventDefault());
+ track.addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  e.preventDefault();if(e.key==='Home'||e.key==='End')jump(e.key==='Home'?0:n-1);else go(e.key==='ArrowLeft'?-1:1);
+ });
+ box.querySelectorAll('[data-carousel-dir]').forEach(b=>b.onclick=()=>go(Number(b.dataset.carouselDir)));
+ const enter=e=>{if(e.pointerType==='mouse'){hover=true;clearTimeout(timer)}};
+ const leave=e=>{if(e.pointerType==='mouse'){hover=false;schedule()}};
+ box.addEventListener('pointerenter',enter);box.addEventListener('pointerleave',leave);
+ // Observe the actual viewport, not rail content, so only real resizes reset.
+ const observer=new ResizeObserver(()=>{if(!track.isConnected)return;const w=box.clientWidth;if(!w||w===width)return;if(moving)finish();width=w;paint();update();schedule();});observer.observe(box);
+ width=box.clientWidth;paint();update();schedule();
+ box._disposeRail=()=>{clearTimeout(timer);clearTimeout(settleTimer);observer.disconnect();box.removeEventListener('pointerenter',enter);box.removeEventListener('pointerleave',leave)};
+}
+function renderLobbyCarousel(events,pools,tab,limited){
+ const box=$('#eventBanner'),cards=[
+  ...events.map(e=>({key:'event-'+e.day,kind:'event',art:noticeArt(e.day),name:e.name,end:e.end,rerun:e.rerun,packages:e.packages})),
+  ...pools.map(p=>({key:'pool-'+p.day,kind:'pickup',art:p.art||'i/events/pickup-'+p.day+'.webp',name:p.title,end:p.end}))
+ ];
+ box.hidden=!cards.length;
+ syncEmptyMobileSchedule(cards.length);
+ $('#smallEventTitle').hidden=true;
+
+ const signature=JSON.stringify(cards.map(c=>[c.key,c.end,c.packages&&limited&&tab!=='a']));
+ if(box.dataset.signature===signature)return;
+ box._disposeRail?.();
+ box.dataset.signature=signature;
+ if(!cards.length){box.replaceChildren();lobbySlideKey='';return;}
+ const selected=Math.max(0,cards.findIndex(c=>c.key===lobbySlideKey));
+ box.innerHTML=`<div class="lobbyTrack" tabindex="0" aria-label="이벤트 및 픽업 배너">${cards.map(c=>{
+  const media='<div class="lobbyMedia"><img src="'+esc(c.art)+'" alt="" draggable="false"></div>';
+  const body=media+`<span class="lobbyMeta"><strong>${c.rerun?'<em>복각</em>':''}${esc(c.name)}</strong><small>${koreaTime(c.end)} 종료</small></span>`;
+  return c.packages&&limited&&tab!=='a'?`<a class="lobbySlide" data-slide-key="${c.key}" href="#a" aria-label="${esc(c.name)} 한정 패키지 보기">${body}</a>`:`<button class="lobbySlide eventOpen" data-slide-key="${c.key}" data-bulletin="${c.kind}" aria-label="${esc(c.name)} 공지 열기">${body}</button>`;
+ }).join('')}</div>${cards.length>1?`<button class="lobbyPrev" data-carousel-dir="-1" aria-label="이전 배너">‹</button><button class="lobbyNext" data-carousel-dir="1" aria-label="다음 배너">›</button>`:''}`;
+ const track=box.querySelector('.lobbyTrack');
+ bindLobbyRail(box,track,cards,selected);
+}
+
+const compactSchedule=matchMedia('(max-width:899px), (max-width:1079px) and (orientation:portrait), (max-height:450px)');
+function restoreSchedule(){
+ const box=$('#eventBanner'), panel=$('#schedule');
+ if(box.parentElement!==panel)panel.prepend(box);
+}
+$('#shopNoticeMenu').onclick=e=>{dismissTools();e.stopPropagation();openBulletin('notice',$('#moreTools summary'));};
+function syncEmptyMobileSchedule(count){
+ const modal=$('#mobileScheduleDialog'),gallery=$('#mobileScheduleGallery'),existing=gallery.querySelector('.noCurrentSchedule');
+ if(!modal.open||count){existing?.remove();return;}
+ if(!existing){const message=document.createElement('p');message.className='noCurrentSchedule';message.textContent='현재 진행 중인 이벤트·픽업이 없습니다.';gallery.append(message);}
+}
+$('#mobileScheduleMenu').onclick=()=>{
+ dismissTools();
+ const modal=$('#mobileScheduleDialog');
+ $('#mobileScheduleGallery').append($('#eventBanner'));
+ modal.showModal();
+ syncEmptyMobileSchedule($('#eventBanner').querySelectorAll('.lobbySlide').length);
+};
+$('#mobileScheduleGallery').addEventListener('click',e=>{if(e.target.closest('a.lobbySlide'))$('#mobileScheduleDialog').close();});
+$('#mobileScheduleDialog').addEventListener('close',()=>{
+ $('#mobileScheduleGallery .noCurrentSchedule')?.remove();restoreSchedule();
+ if(compactSchedule.matches&&!$('#bulletinDialog').open)$('#moreTools summary').focus({preventScroll:true});
+});
+compactSchedule.addEventListener('change',e=>{if(!e.matches&&$('#mobileScheduleDialog').open)$('#mobileScheduleDialog').close();});
 function renderEvent(tab, limited) {
   scheduleEventChange();
   const now = Date.now();
   const active = item => item.start <= now && now < item.end;
   const event = EVENT_WINDOWS.find(active);
   const pools = PICKUPS.filter(active);
-  $('#schedule').hidden = !['o','all','a','mo'].includes(tab) || (!event && !pools.length);
-
-  const box = $('#eventBanner');
-  box.hidden = !event;
-  if (event) {
-    const {day,name,end,rerun,packages} = event;
-    const until = koreaTime(end);
-    const body = `<img src="i/events/${day}.webp" alt="">
-      <span><strong>${rerun?'<em>복각</em>':''}${name}</strong><small title="한국 시간 기준">${until} 종료</small></span>`;
-    box.innerHTML = packages && limited && tab!=='a'
-      ? `<a href="#a" aria-label="${name} 한정 패키지 보기, 한국 시간 ${until} 종료">${body}</a>`
-      : `<div>${body}</div>`;
-  } else box.replaceChildren();
+  const history = bulletinSelection==='history';
+  const skinGroups = OUTFIT_SALES.filter(g=>history ? g.end<=now : active(g));
+  let annual = now >= announcedAt ? NEWYEAR_ANNOUNCEMENTS.filter(a=>now<a.end) : [];
+  const newyearPacks=annual.filter(a=>a.key==='newyear-rhodespack');
+  if(newyearPacks.length){annual=annual.filter(a=>a.key!=='newyear-rhodespack');annual.push({...newyearPacks[0],title:'신년 한정 패키지',end:Math.max(...newyearPacks.map(x=>x.end)),sections:newyearPacks});}
+  if (now>=Date.parse('2026-12-26T04:00:00+08:00') && now<Date.parse('2026-12-30T04:00:00+08:00')) annual.unshift({
+    key:'2026-12-16',title:'허락받지 못한 땅 · 복각',start:Date.parse('2026-12-16T04:00:00+08:00'),
+    end:Date.parse('2026-12-30T04:00:00+08:00'),source:'https://ak.hypergryph.com/news/4912',
+    desc: now < Date.parse('2026-12-26T04:00:00+08:00') ? '스테이지 12/26 05:00 마감 · 상점 12/30 05:00 마감' : '스테이지 종료 · 교환소 12/30 05:00 마감'
+  });
+  const extra=$('#extraShop'), panel=$('#schedule');
+  if($('#jn').nextElementSibling!==panel)$('#jn').after(panel);
+  if (tab==='past') panel.after(extra); else $('#list').after(extra);
+  extra.hidden=tab!=='past'||!OUTFIT_SALES.some(g=>g.end<=now);
+  panel.hidden=false;
+  renderShopNotices(skinGroups,annual,now,history);
+  $('#schedule').dataset.pickupCount=String(pools.length);
+  $('#schedule').dataset.skinCount=String(OUTFIT_SALES.filter(active).reduce((n,g)=>n+g.items.length,0));
+  $('#schedule').dataset.noticeCount=String(annual.length);
+  $('#eventDetail').innerHTML=EVENT_WINDOWS.filter(active).map(e=>{
+    const meta=EVENT_DESCRIPTION[e.day];
+    return `<article class="eventDetailCard" data-bulletin-item="event-${e.day}" data-label="${esc(meta?.title||e.name)}" data-date="${meta?.published||articleDate(e.day)}">
+      <h3>${esc(meta?.title||e.name)}</h3>
+      <img src="${noticeArt(e.day)}" alt="" loading="lazy">
+      
+      <p class="noticeTime"><b>중섭 이벤트 기간:</b> ${koreaTime(e.start)} ~ ${koreaTime(e.end)} (한국 시간)</p>
+      ${(meta?.text||[]).map((t,i)=>`<p>${i===0?'<b>이벤트 설명:</b> ':''}${esc(t)}</p>`).join('')}
+      ${meta?.source?`<p class="articleSource">${meta.krSource?`<a href="${meta.krSource}" target="_blank" rel="noopener noreferrer">${e.day==='2026-12-16'?'한국 초회 공식 공지':'한국 공식 공지'} ↗</a> · `:''}<a href="${meta.source}" target="_blank" rel="noopener noreferrer">중국 공식 공지 원문 ↗</a></p>`:''}</article>`;
+    }).join('');
+  if(!event) $('#eventDetail').innerHTML='';
+  renderLobbyCarousel(EVENT_WINDOWS.filter(active),pools,tab,limited);
 
   const details = $('#pickups');
   details.hidden = !pools.length;
@@ -1184,18 +1605,20 @@ function renderEvent(tab, limited) {
     const labels = pools.map(p=>p.label || p.six);
     $('#pickups summary').setAttribute('aria-label','현재 픽업 '+labels.join(' · '));
     $('.poolNames').textContent = labels.join(' · ');
-    $('.poolFaces').innerHTML = pools.flatMap(p=>p.six.split(' · ')).map(portrait).join('');
+    $('.poolFaces').innerHTML = pools.flatMap(p=>p.six.split(' · ').filter(Boolean)).map(portrait).join('');
     $('#pickups summary b').textContent = labels.length>1 ? `픽업 ${labels.length}종` : '현재 픽업';
     $('#pickups summary em').textContent = labels[0] || '';
     $('#pickupList').innerHTML = pools.map(p=>`
-      <div class="pool" data-pool="${p.day}">
+      <div class="pool" data-pool="${p.day}" data-bulletin-item="pool-${p.day}" data-label="${esc(p.title)}" data-date="${articleDate(p.day)}">
         <div class="poolHead">
-          <img loading="lazy" src="i/events/pickup-${p.day}.webp" alt="">
-          <div><strong>${p.title}</strong><small>${koreaTime(p.end)} 종료</small></div>
+          <h3>${p.title} 개최 안내</h3>
+          <img loading="lazy" src="${esc(p.detailArt||p.art||'i/events/pickup-'+p.day+'.webp')}" alt="">
+          <section class="poolFacts"><div class="poolPeriod"><strong>헤드헌팅 기간</strong><small>${koreaTime(p.start)} ~ ${koreaTime(p.end)}<br>한국 시간</small></div><div class="operators">${p.summary?'<p>'+esc(p.summary)+'</p>':lineup(6,p.six)+lineup(5,p.five)}</div></section>
         </div>
-        <div class="operators">${lineup(6,p.six)}${lineup(5,p.five)}</div>
+        ${p.day==='2026-12-16'?'<p>6성 중 내스티 확률 50%, 5성 중 케언·재신타 합산 50%. 픽업 6성을 150회 연속 획득하지 못하면 다음 6성은 내스티가 확정됩니다.</p><p class="articleSource"><a href="https://ak.hypergryph.com/news/4912" target="_blank" rel="noopener noreferrer">중국 공식 공지 원문 ↗</a></p>':''}
       </div>`).join('');
   }
+  syncBulletinPanel();
 }
 
 function renderNav(tab, sections) {
@@ -1217,11 +1640,10 @@ function renderNav(tab, sections) {
 
 function render() {
   const r = st.rate;
-  $('#crl').textContent = r ? '' : rateFailed ? '연결 실패' : '불러오는 중…';
+  $('#crl').textContent = r ? '' : rateFailed ? '연결 실패' : '불러오는 중';
   if (r && r.t) {
-    const d = new Date(r.d || r.t),
-      t = new Date(r.t);
-    $('#crl').innerHTML = `<span title="받은 시각 ${md(t)} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}">${rateFailed?'저장본 ':''}${md(d)}</span>`
+    const d = new Date(r.d || r.t), t = new Date(r.t);
+    $('#crl').innerHTML = '<span class="rateBasis" title="환율 기준일 · '+ '마지막 갱신 '+koreanRateTime(t)+' (한국 시간)">'+(rateFailed?'저장본 ':'')+md(d)+'</span>'
   }
   $('#pkt').textContent = PKSRC;
   document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', b.dataset.m === st.mode));
@@ -1239,22 +1661,21 @@ function render() {
   }
   renderEvent(tab, SEC.a);
   $('.ph h2').textContent = ({
-    all:'판매 중인 패키지', v:'아이템 가치표', o:TABN.o, u:TABN.u, past:TABN.past
+    all:'판매 중인 패키지', v:'아이템 환산표', o:TABN.o, u:TABN.u, past:TABN.past, s:TABN.s
   })[tab] || TABN[tab] + ' 패키지';
   const basis = $('#packBasis');
-  basis.hidden = !r || ['o','v','past'].includes(tab);
+  basis.hidden = !r || ['o','v','past','s'].includes(tab);
   $('.ph h2').hidden = !basis.hidden;
-  $('#pastMode').hidden = tab!=='past';
-  $('#pastMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.past===pastView.mode));
   $('#find').placeholder = tab==='past' ? '이벤트·패키지·구성품·위안 가격' : '상품명·구성품·위안 가격';
   $('#find').setAttribute('aria-label',$('#find').placeholder);
-  $('#mode').style.display = ['o','v','past'].includes(tab) ? 'none' : '';
+  $('#mode').style.display = ['o','v','past','s'].includes(tab) ? 'none' : '';
   $('#ots').style.display = tab === 'o' ? '' : 'none';
   document.querySelectorAll('#ots button').forEach(b => b.classList.toggle('on', b.dataset.ot === st.ot));
   document.title = (tab === 'o' ? '' : TABN[tab] + ' · ') + '명일방주 환율 계산기 · 중국 서버 · 비리비리';
   if (tab === 'o') h += originiumTable();
   else if (tab === 'v') h += vtab();
   else if (tab === 'past') h += pastPage();
+  else if (tab === 's') h += skinShopPage();
   else {
     const so = st.so || 'e',
       UP = {
@@ -1269,41 +1690,71 @@ function render() {
   renderNav(tab, SEC);
   const editingValue = tab==='v' && document.activeElement?.id==='vq';
   const selection = editingValue && [$('#vq').selectionStart,$('#vq').selectionEnd];
-  $('#list').innerHTML = h;
+  const panelList = $('#list'), previousPanelTab = panelList.dataset.renderedTab, previousPanelScroll = panelList.scrollTop;
+  panelList.innerHTML = h;
+  panelList.dataset.renderedTab = tab;
+  if(tab==='s'){
+    const track=$('#list .skinShopGrid');
+    if(track&&track.firstElementChild){
+      const step=()=>track.firstElementChild.getBoundingClientRect().width+parseFloat(getComputedStyle(track).columnGap||0);
+      function syncSkin(){
+        skinPage=Math.max(0,Math.min(track.children.length-1,Math.round(track.scrollLeft/step())));
+        const visible=Math.max(1,Math.round(track.clientWidth/step()));
+        
+        const prev=$('[data-skin-page="-1"]'),next=$('[data-skin-page="1"]');
+        if(prev)prev.disabled=track.scrollWidth<=track.clientWidth+2;if(next)next.disabled=track.scrollWidth<=track.clientWidth+2;
+      }
+      track.scrollLeft=skinPage*step();syncSkin();bindCarousel(track,syncSkin);new ResizeObserver(()=>{if(!track.isConnected)return;track.scrollLeft=skinPage*step();syncSkin();}).observe(track);
+    }
+  }
+
   if (editingValue) {
     $('#vq').focus({preventScroll:true});
     $('#vq').setSelectionRange(...selection);
   }
 
-  $('#search').hidden = ['o', 'v'].includes(tab);
+  $('#search').hidden = ['o', 'v', 's'].includes(tab);
   if ($('#search').hidden && filterOpen) toggleSearch(false);
   else if (filterOpen && tab!=='past') filterProducts();
   renderRates();
   document.querySelectorAll('main .seg button').forEach(b => b.setAttribute('aria-pressed', b.classList.contains('on')));
   cartB();
+  if (getComputedStyle(panelList).overflowY === 'auto') panelList.scrollTop = previousPanelTab === tab ? previousPanelScroll : 0;
   if (!$('#sbg').hidden && $('#sheet .cartTitle')) $('#sheet').innerHTML = cartHTML();
+  refreshExpiryViews();
+}
+function refreshExpiryViews(){
+  const d=$('#skinDetailDialog');
+  if(d?.open&&d.dataset.activeSkinKey){
+    const items=activeSkinItems(),key=d.dataset.activeSkinKey,signature=items.map(i=>i.key).join(',');
+    if(!items.some(i=>i.key===key)){d._skinStopMotion?.();d.close();}
+    else if(signature!==d.dataset.activeSkinKeys)openSkinDetail(key);
+  }
+  const sheet=$('#sheet'),preview=sheet?.dataset.activePackId;
+  if(preview&&!$('#sbg').hidden&&sheet.querySelector('.officialPackPreview')&&!findP(preview))hideSheet();
+  window.OfficialBulletin?.refreshTime?.();
 }
 
-function paypalNotice(c) {
-  return `페이팔은 <b>USD 사용</b>이 기본입니다.<br>결제할 때마다 <b>사용 가능한 통화 옵션</b>을 열고<br><b>${c}</b>를 선택한 뒤 <b>${c} 사용</b>을 누르세요.`;
+function paypalNotice() {
+  return '페이팔 결제창의 <b>사용 가능한 통화 옵션</b>에서 결제할 통화로 변경하세요.';
 }
 
 function openHelp() {
   const sections = [
-    ['1위안당 원화', '1트럭(¥648) 원화 가격 ÷ 648<br><b>환율</b>은 수수료 제외, <b>예상가와 장바구니</b>는 수수료 포함입니다.'],
-    ['페이팔 통화 옵션', paypalNotice(st.cur==='hkd'?'HKD':'TWD') +
-      '<br><br><b>통화 옵션</b><br>• TWD 사용 · HKD 사용 — 카드 발급기관의 환율이 적용됩니다.<br>• USD 사용 — PayPal 환율 적용 · 환전 수수료 1%<br>처음부터 USD로 결제하면 환전 수수료가 없습니다. 통화 옵션이 없는 카드는 결제창에 표시된 통화로 계산하세요.'],
-    ['통화별 가격', '¥1당 TWD 4.61 · HKD 1.15 · USD 0.15<br>TWD는 총액을 정수로 올립니다.<br>알리페이는 건당 ¥200 초과 시 3% 추가됩니다. 면제 여부는 수수료 설정에서 바꿀 수 있습니다.'],
-    ['카드 수수료', '<b>트래블</b> 0%<br><b>신용·체크</b> 브랜드 수수료 + 카드사 수수료 + 환율 차이 약 1%<br>실제 내역은 <b>청구액으로 계산</b>에서 비교하세요.'],
-    ['1뽑과 1트럭', '<b>1뽑</b> = 합성옥 600개 또는 헤드헌팅 허가증 1장<br><b>1트럭</b> = ¥648 · 순오리지늄 185개 · 55.5뽑<br>초회는 금액별 1회입니다. 커널 허가증은 따로 셉니다.'],
-    ['패키지 효율', '<b>뽑기만</b> +20%면 같은 돈으로 1트럭보다 20% 더 뽑습니다.<br><b>재료 포함</b> +20%면 뽑기와 재료의 환산액이 예상가의 1.2배입니다. 환산 기준은 1트럭입니다.'],
-    ['장바구니와 한도', '상품별 결제액을 합산합니다. 월간 한도는 이번 달 미구매 기준입니다.<br>먼슬리 카드는 남은 기간 포함 최대 90일입니다. 신입 팩 30일은 별도입니다.'],
-    ['스크린샷 추가', '상점·공지 이미지를 붙여넣고 결과를 수정한 뒤 <b>내 패키지</b>에 저장하세요.<br>자동 인식을 켜면 클립보드 이미지를 읽습니다.'],
+    ['1위안당 원화', '¥648 상품의 통화별 결제 가격을 원화로 환산한 뒤 648로 나눕니다. 상단 환율에는 수수료를 제외하고, 상품 예상가와 장바구니에는 반영합니다.'],
+    ['페이팔 통화 옵션', '비리비리 결제창에서 USD가 선택되어 있다면 '+paypalNotice()+'<br><b>TWD·HKD 사용</b> — 해당 통화로 청구, 카드 발급기관 환율 적용<br><b>USD 사용</b> — TWD·HKD를 USD로 환전할 때 페이팔 수수료 1% 포함'],
+    ['통화별 가격', '비리비리는 위안 가격에 고정 배율을 적용합니다.<br><b>TWD</b> ×4.61 (건별 정수 올림)<br><b>HKD</b> ×1.15 · <b>USD</b> ×0.15 (소수 둘째 자리 반올림)<br>비리비리 결제 화면 예: ¥30 → NT$139 · HK$34.50 · US$4.50<br>알리페이는 건당 ¥200 초과 시 결제액 전체에 3%가 붙습니다. 면제 여부는 수수료 설정에서 변경할 수 있습니다.'],
+    ['카드 수수료', '<b>트래블</b> 해외 결제 수수료 0% 기준<br><b>신용·체크</b> 브랜드·카드사 수수료 + 환율 차이 약 1%<br>수수료율을 직접 입력하거나 <b>청구액으로 계산</b>에서 실제 청구액을 기준으로 역산할 수 있습니다.'],
+    ['1뽑과 1트럭', '1뽑 = 합성옥 600개 또는 일반 헤드헌팅 허가증 1장<br>1트럭 = 일반 ¥648 상품 · 순오리지늄 185개 · 55.5뽑<br>커널 허가증은 일반 뽑기 수와 효율 계산에서 제외합니다.'],
+    ['패키지 효율', '<b>뽑기만</b>은 일반 뽑기 재화만, <b>재료 포함</b>은 재료의 환산 가치까지 1트럭과 비교합니다.<br>재료는 一图流의 이성 가치(순오리지늄 1개 = 이성 135), 작전기록은 경험치 1 = 용문폐 1 기준입니다.<br>효율(%) = (환산 가치 ÷ 예상가 − 1) × 100'],
+    ['장바구니와 한도', '상품별로 별도 결제하는 기준으로 수수료까지 합산합니다. 상품별 구매 한도를 적용하며 실제 게임 내 구매 이력과 남은 먼슬리 카드 기간은 반영하지 않습니다. 초회 오리지늄은 금액별 1회, 먼슬리 카드는 최대 3장(90일)입니다.'],
+    ['스크린샷 추가', '상점이나 공지에서 상품명, 가격, 구성품과 수량이 보이는 화면을 캡처하세요. 우측 상단 메뉴에서 <b>스크린샷 추가</b>를 누르거나 Ctrl+V로 붙여넣습니다.<br>인식 결과를 확인·수정한 뒤 <b>목록에 추가</b>를 누르면 내 패키지에 저장됩니다.<br>클립보드 자동 인식은 창이 활성화된 동안 동작하며 새로고침하면 꺼집니다.<img class="helpExample" src="i/guide/package-example.png" alt="중국 서버 상점 패키지 상세 화면 예시" loading="lazy">'],
   ];
   const sheet = $('#sheet');
-  sheet.innerHTML = `<div class="nm">사용법<button class="shx" aria-label="닫기">×</button></div>
-    <div class="help">${sections.map(([title,body],i)=>`<details ${i===0?'open':''}><summary>${title}</summary><p>${body}</p></details>`).join('')}</div>
-    <div class="sb"><button class="p" id="pok">닫기</button></div>`;
+  sheet.innerHTML = `<div class="nm helpTitle">사용법<button type="button" class="shx" aria-label="닫기">×</button></div>
+    <div class="help help--guide"><p class="helpIntro">명일방주 중섭의 결제 가격과 패키지 효율을 비교하는 계산기입니다. 판매 기록과 이벤트·스킨 정보도 확인할 수 있습니다.</p>
+      <div class="helpTopicList">${sections.map(([title,body],i)=>`<details name="help-topic" ${i===0?'open':''}><summary>${title}</summary><p>${body}</p></details>`).join('')}</div></div>
+    <div class="sb helpActions"><button type="button" class="p" id="pok">닫기</button></div>`;
   sheet.onchange = null;
   sheet.onclick = e => {
     if (e.target.closest('button')) closeSheet()
@@ -1344,12 +1795,23 @@ function usdMed(L, all = 1) {
   for (const k of ['KRW', 'CNY', 'TWD', 'HKD']) o[k] = med(L.map(x => x[k]));
   return o.KRW && o.CNY && (!all || o.TWD && o.HKD) ? o : null
 }
-let rateFailed = false;
+let rateFailed = false,rateFeedbackTimer=0;
+function koreanRateTime(t) {
+ const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(t).map(x=>[x.type,x.value]));
+ return parts.month+'/'+parts.day+' '+parts.hour+':'+parts.minute;
+}
+function rateFeedback(msg,kind,ms=3500) {
+ const el=$('#rateFeedback');clearTimeout(rateFeedbackTimer);if(!el)return;
+ el.textContent=msg;el.dataset.kind=kind;el.hidden=false;
+ if(ms)rateFeedbackTimer=setTimeout(()=>{el.hidden=true},ms);
+}
+
 async function fetchRate(u) {
   if ($('#rf').classList.contains('spin')) return;
   rateFailed = false;
   if (!st.rate) render();
   $('#rf').classList.add('spin');
+  if(u)rateFeedback('환율 갱신 중…','loading',0);
   const S = await Promise.all([ER(), FZ('latest'), FR('latest')]),
     o = usdMed(S),
     dd = S.filter(Boolean).map(x => x._d).filter(x => x > 0);
@@ -1376,7 +1838,7 @@ async function fetchRate(u) {
   });
   $('#rf').classList.remove('spin');
   render();
-  if (u) toast(o ? '환율을 갱신했습니다.' : '환율을 갱신할 수 없습니다.');
+  if (u) rateFeedback(o ? '환율 갱신 완료' : '환율 갱신 실패',o?'success':'error');
 }
 
 /* ---------- OCR ---------- */
@@ -2006,9 +2468,28 @@ function toast(t, ms = 1800) {
 }
 
 /* ---------- edit sheet ---------- */
-function openSheet(id) {
+function openPackPreview(p,id) {
+  const art=officialPackArtwork(p.name),x=PKM[id],seasonal=EVENT_PACK_ART.get(p.name);
+  if(!art||!x)return;
+  const sheet=$('#sheet');
+  sheet.onclick=null;sheet.onchange=null;sheet.dataset.activePackId=id;
+  sheet.innerHTML=`<div class="nm">${esc(pn(p.name))}<button class="shx" aria-label="닫기">×</button></div>
+    <div class="officialPackPreview${seasonal?' eventPackPreview':''}">
+      <figure><img src="${art}" alt="${esc(pn(p.name))} ${seasonal?'공식 판매 배너':'공식 상품 이미지'}" width="${seasonal?.width||478}" height="${seasonal?.height||360}" decoding="async"></figure>
+      <section class="officialPackDetails">
+        <p class="officialPackPrice">¥${esc(String(p.price))}</p>
+        <div class="officialPackQuote"><span>예상가</span><span>뽑</span><span>${st.mode==='a'?'효율':'1뽑 · 효율'}</span>${vcell(x,st.mode)}</div>
+        <div class="ic officialPackItems">${chipsD(x)}</div>
+      </section>
+    </div>
+    <div class="sb"><button id="packViewClose">닫기</button></div>`;
+  openS();
+  sheet.querySelector('.shx').onclick=$('#packViewClose').onclick=closeSheet;
+}
+function openSheet(id,officialView=false) {
   const p = findP(id);
   if (!p) return;
+  if(officialView&&officialPackArtwork(p.name)&&PKM[id])return openPackPreview(p,id);
   $('#sheet').onclick = null;
   $('#sheet').onchange = null;
   const lines = Object.entries(p.items);
@@ -2068,8 +2549,8 @@ function openSheet(id) {
 }
 let PKM = {};
 
-// 판매명 대신 가격과 전체 구성으로 묶는다. 검색은 묶음 안의 과거 이름도 포함한다.
-const pastView = {mode:'events', year:'', range:'', type:'', limit:8};
+// 판매 기록은 이벤트 시작일 기준으로만 표시한다.
+const pastView = {year:'', range:'', type:'', limit:8};
 const saleDay = ms => new Date(ms + 8*3600000).toISOString().slice(0,10);
 function compositionKey(price, items) {
   return JSON.stringify([price,Object.keys(items).sort().map(k=>[k,items[k]])]);
@@ -2082,10 +2563,15 @@ function saleRecords(rows, now) {
     const item = rows.find(d=>d[3]==='chip' && d[1]===sale.name && d[4]>4e12);
     if (item) scheduled.push([item[0],sale.name,sale.price,'chip',sale.end,item[5],sale.start]);
   }
-  for (let [,raw,price,type,end,items,start] of [...scheduled,...rows]) {
-    if (raw==='月夜梦城资金箱') ({start,end}=decemberSale);
-    const active = end>now;
-    if (active && (end>=4e12 || !['activity','chip'].includes(type))) continue;
+  for (let [rowId,raw,price,type,end,items,start] of [...scheduled,...NEWYEAR_PACK_ROWS,...rows.filter(d=>!NEWYEAR_PACK_ROWS.some(a=>a[1]===d[1]&&a[6]===d[6]))]) {
+    if (isDecemberFunds(rowId,raw,start,end)) ({start,end}=decemberSale);
+    const boundary=packEnd(end),active=boundary>now;
+    // Validate before saleDay: older cached rows may have no start.
+    if(!Number.isFinite(start)||start<=0||start>now)continue;
+    // A known finite historical sale remains unchanged. Unknown/sentinel ends
+    // cannot create history unless the original verified historical exception applies.
+    if(active&&Number.isFinite(boundary)&&!['activity','chip'].includes(type))continue;
+    if(!Number.isFinite(boundary)&&!(end<=start&&VERIFIED_SALES[saleDay(start)]?.includes(raw)))continue;
     if (!(start>0 && start<=now && price>0) || /测试|模板|技巧集综合礼包-\d/.test(raw) ||
         !Object.keys(items).length || type==='outOfPrint') continue;
     const day = saleDay(start);
@@ -2109,12 +2595,17 @@ function saleRecords(rows, now) {
   return result.sort((a,b)=>(b.end>now)-(a.end>now)||b.day.localeCompare(a.day)||a.price-b.price);
 }
 
+// The owner excludes the standalone New Year kernel pack from event-history
+// presentation. Keep the original saleRecords/pack/archive data intact, including
+// the active offer until its exact end. Do not suppress unrelated same-day items.
+const visibleEventHistory=()=>pastPacks.filter(p=>!(p.day==='2026-12-24'&&p.name==='新年寻访组合包·中坚'));
 function pastPage() {
   if (!PKREADY || !pastPacks.length) return '<p class="hint">'+(!PKREADY?'기록을 불러오는 중…':'판매 기록을 불러오지 못했습니다. 새로고침해 주세요.')+'</p>';
   const select = (id,label,options) => '<select aria-label="'+label+'" data-pick="'+id+'"><option value="">'+label+'</option>'+
     options.map(x=>'<option'+(pastView[id]===x?' selected':'')+'>'+x+'</option>').join('')+'</select>';
-  const years = [...new Set(pastPacks.map(p=>p.day.slice(0,4)))];
-  const prices = [...new Set(pastPacks.map(p=>p.price))].sort((a,b)=>a-b).map(x=>'¥'+x);
+  const history=visibleEventHistory();
+  const years = [...new Set(history.map(p=>p.day.slice(0,4)))];
+  const prices = [...new Set(history.map(p=>p.price))].sort((a,b)=>a-b).map(x=>'¥'+x);
   const notice = saleRows===SNAP ? '<p class="hint">이전 판매 기록을 불러오지 못했습니다.</p>' : '';
   return '<section class="past">'+notice+'<div class="picks">'+select('year','전체 연도',years)+
     select('range','전체 가격',prices)+
@@ -2137,7 +2628,7 @@ function pastLabel(n) {
   return ({'主题场景':'배경','界面主题':'화면 테마','主题场景+界面主题':'배경·화면 테마',
     '动态头像':'움직이는 프로필 아이콘','新年寻访凭证':'신년 헤드헌팅 허가증','能天使':'엑시아','清流':'퓨어스트림'})[n] || n;
 }
-// 표시명만 같은 프로필 아이콘은 한 줄로 합친다. 구성 비교는 원본 아이템을 기준으로 한다.
+// 표시명만 같은 프로필 아이콘은 한 줄로 합친다. 원본 아이템 데이터는 유지한다.
 function pastChips(p) {
   const items = {};
   for (const [name,count] of Object.entries(p.items)) {
@@ -2159,32 +2650,24 @@ function eventSummary(day, fallback, end, status) {
 }
 
 function pastRows(start=0) {
-  const {mode,year,range,type,limit} = pastView, byItems = mode==='contents';
+  const {year,range,type,limit} = pastView;
   const query = searchKey($('#find').value);
   const now = Date.now();
-  const opened = new Map([...document.querySelectorAll('#pastRows > details[open]')].map(el=>[el.dataset.sale,!!el.querySelector('.older[open]')]));
-  const details = key => '<details data-sale="'+esc(key)+'"'+(opened.has(key)?' open':'')+'>';
+  const opened = new Set([...document.querySelectorAll('#pastRows > details[open]')].map(el=>el.dataset.sale));
+  const details = key => '<details name="past-event" data-sale="'+esc(key)+'"'+(opened.has(key)?' open':'')+'>';
   const groups = new Map();
-  for (const p of pastPacks) {
+  for (const p of visibleEventHistory()) {
     if (year && !p.day.startsWith(year)) continue;
     if (range && range!=='¥'+p.price) continue;
     if (type && !p.kinds.includes(type)) continue;
-    if (byItems && type!=='신입·복귀' && p.kinds.includes('신입·복귀')) continue;
-    const k = byItems ? p.key : p.day;
+    const k = p.day;
     if (!groups.has(k)) groups.set(k,[]);
     groups.get(k).push(p);
   }
   const match = p => !query || (p.end>now && ['진행중','판매중'].includes(query)) ||
     matchesPack(query,p.name,p.items,p.price,p.day);
-  const rows = [...groups.values()].map(group=>{
-    if (!query) return group;
-    // 구성 비교는 검색에 걸린 묶음 전체를 유지한다.
-    if (byItems) return group.some(match) ? group : [];
-    return group.filter(match);
-  }).filter(group=>group.length);
-  if (byItems) rows.sort(([a],[b])=>a.price-b.price || value(b.items,'g')-value(a.items,'g'));
+  const rows = [...groups.values()].map(group=>query ? group.filter(match) : group).filter(group=>group.length);
   if (!rows.length) return '<p class="hint">일치하는 패키지가 없습니다.</p>';
-  const event = day => SALE_EVENTS[day]?.find(Boolean) || '';
   const price = p => {
     const pulls = value(p.items,'g'), won = cost(p.price);
     const kernel = kernelPulls(p.items);
@@ -2197,25 +2680,11 @@ function pastRows(start=0) {
   const badge = '<b class="ongoing">진행 중</b>';
   const cards = rows.slice(start,limit).map(group=>{
     const p=group[0];
-    if (!byItems) {
-      const items = group.map(x=>'<div class="pastItem"><div class="pair"><div>'+title(x)+'</div>'+price(x)+'</div><div class="ic">'+pastChips(x)+'</div></div>').join('');
-      const end = Math.max(...group.map(x=>x.end));
-      return details(p.day)+eventSummary(p.day,pn(p.name),end>now?end:0,end>now?badge:'')+items+'</details>';
-    }
-    // 행사명 검색 시 같은 이름으로 재판매된 상품도 해당 행사를 먼저 보여 준다.
-    const matches = query ? group.filter(match) : [];
-    const names = new Map();
-    for (const x of [...matches,...group]) {
-      const key = (x.end>now?'active:':'') + x.name;
-      if (!names.has(key)) names.set(key,x);
-    }
-    const aliases = [...names.values()];
-    const variants = aliases.map(x=>'<div class="pastItem pair"><div>'+title(x)+'</div><div>'+(x.end>now?badge:'')+event(x.day)+'</div></div>');
-    return details(p.key)+'<summary><div class="pair"><strong>'+(group.some(x=>x.end>now)?badge:'')+pn(p.name)+'</strong>'+price(p)+
-      '</div><div class="ic">'+pastChips(p)+'</div></summary>'+variants.slice(0,4).join('')+
-      (variants.length>4?'<details class="older"'+(opened.get(p.key)?' open':'')+'><summary>다른 이름 보기</summary>'+variants.slice(4).join('')+'</details>':'')+'</details>';
+    const items = group.map(x=>'<div class="pastItem"><div class="pair"><div>'+title(x)+'</div>'+price(x)+'</div><div class="ic">'+pastChips(x)+'</div></div>').join('');
+    const end = Math.max(...group.map(x=>x.end));
+    return details(p.day)+eventSummary(p.day,pn(p.name),end>now?end:0,end>now?badge:'')+items+'</details>';
   }).join('');
-  return (start?'':'<p class="pastNote">'+(byItems?'같은 가격·구성 기준':'중섭 기준')+
+  return (start?'':'<p class="pastNote">중섭 기준'+
     (st.rate?' · 현재 환율':'')+'</p>')+cards+(rows.length>limit?'<button class="pastMore">더 보기</button>':'');
 }
 function updatePast() {
@@ -2263,7 +2732,10 @@ function togPk(row) {
   if (!x) return;
   const op = !OPEN.has(id),
     ic = row.querySelector('.ic');
-  op ? OPEN.add(id) : OPEN.delete(id);
+  if(op){
+    for(const other of [...document.querySelectorAll('#list .row.open')])if(other!==row)togPk(other);
+    OPEN.clear();OPEN.add(id);
+  }else OPEN.delete(id);
   row.classList.toggle('open', op);
   row.setAttribute('aria-expanded', op);
   row.querySelector('.expand').setAttribute('aria-expanded', op);
@@ -2304,6 +2776,7 @@ function hideSheet() {
   Object.assign(CALC,{a:'',k:'',d:TODAY(),other:null,p:null});
   RES = [];
   $('#sheet').replaceChildren();
+  delete $('#sheet').dataset.activePackId;
   $('#sheet').onclick = $('#sheet').onchange = null;
   $('#sbg').hidden = true;
   $('main').inert = $('#cartbar').inert = false;
@@ -2332,7 +2805,7 @@ addEventListener('keydown', e => {
   }
   if (e.key !== 'Tab') return;
   const sheet = $('#sheet'),
-    items = [...sheet.querySelectorAll('input,select,button,a[href]')].filter(el => !el.disabled && el.getClientRects().length);
+    items = [...sheet.querySelectorAll(sheet.querySelector('.help--guide')?'input,select,button,a[href],summary':'input,select,button,a[href]')].filter(el => !el.disabled && el.getClientRects().length);
   const first = items[0],
     last = items.at(-1);
   if (e.shiftKey && (e.target === first || e.target === sheet || !sheet.contains(e.target))) {
@@ -2372,12 +2845,12 @@ function paypalOptions(P, sg) {
   const price = 648, n = amt(price);
   const usd = st.rate ? (n * st.rate.USD / st.rate[c] * PPF).toFixed(2) : '—';
   const diff = st.rate ? '약 ' + fmt(paypalDifference(price,P)) + '원 추가' : '—';
-  return `<div class="lb">페이팔 통화 옵션 · 계산기에만 적용<button class="qm" type="button" aria-label="통화 옵션 설명" aria-expanded="false" aria-describedby="fxTip">?</button>
+  return `<div class="lb">페이팔 청구 통화<button class="qm" type="button" aria-label="통화 옵션 설명" aria-expanded="false" aria-describedby="fxTip">?</button>
     <div class="qp" id="fxTip" role="tooltip" hidden><b>통화별 예상액 · ¥648 기준</b>
-    <div class="qo${P.pp==='c'?' on':''}"><i></i><span>${c} 사용 · ${symbol}${n.toLocaleString()}<br><small>카드 발급기관의 환율이 적용됩니다.</small></span></div>
+    <div class="qo${P.pp==='c'?' on':''}"><i></i><span>${c} 사용 · ${bill(price,st.cur)}<br><small>카드 발급기관의 환율이 적용됩니다.</small></span></div>
     <div class="qo${P.pp==='p'?' on':''}"><i></i><span>USD 사용 · US$${usd}<br><small>PayPal 환율 적용</small></span><small class="r">${diff}</small></div></div></div>
     ${sg('pp',[['c',c+' 사용'],['p','USD 사용 · +1%']],P.pp)}
-    <div class="ds">${paypalNotice(c)}</div>`;
+    <div class="ds">${paypalNotice()}</div>`;
 }
 
 // 시트 높이와 스크롤 영역에 영향을 주지 않는 설명 레이어
@@ -2624,7 +3097,7 @@ document.addEventListener('click', e=>{
 document.addEventListener('focusin', e=>{
   if (!toolsMenu.contains(e.target)) toolsMenu.open = false;
 });
-$('#hlp').onclick = () => { dismissTools(); openHelp(); };
+$('#hlp').onclick = () => { dismissTools(); $('#moreTools summary')?.focus({preventScroll:true}); openHelp(); };
 $('#packages').onclick = () => {
   const first = $('#packGroups [data-j]');
   if (first && st.tab !== first.dataset.j) goTab(first.dataset.j, 1);
@@ -2642,25 +3115,325 @@ $('#jn').onclick = e => {
   $('#jn .on')?.focus({preventScroll:true});
 };
 function syncTheme() {
-  const rhodes = document.documentElement.classList.contains('rhodes');
-  const dark = document.documentElement.classList.contains('dark');
-  document.querySelectorAll('.themeSwitch button').forEach(b=>{
-    b.setAttribute('aria-pressed', b.dataset.theme === (rhodes ? 'rhodes' : 'base'));
-  });
-  document.querySelector('meta[name=theme-color]').content = rhodes ? '#192229' : dark ? '#16181c' : '#ffffff';
+  document.documentElement.classList.add('rhodes');
+  document.querySelector('meta[name=theme-color]').content='#192229';
+  sv('theme','rhodes');
+  const url=new URL(location.href);
+  if(url.searchParams.has('theme')){url.searchParams.delete('theme');history.replaceState(history.state,'',url);}
 }
-$('.themeSwitch').onclick = e => {
-  const theme = e.target.closest('[data-theme]')?.dataset.theme;
-  if (!theme) return;
-  document.documentElement.classList.toggle('rhodes', theme === 'rhodes');
-  sv('theme',theme);
-  const url = new URL(location.href);
-  if (url.searchParams.has('theme')) {
-    url.searchParams.delete('theme');
-    history.replaceState(history.state, '', url);
+const LOBBY_CHARACTERS = [
+ ['amiya','아미야','기본'], ['logos','로고스','기본'], ['ascalon','아스카론','기본'],
+ ['moon','아미야 (캐스터)','일렁이는 달빛',21],
+ ['logos-new','로고스','검은 날개 아래',21],
+ ['ascalon-new','아스카론','옥빛 누대 위에',18],
+ ['skybox','스카이박스','하늘 탐색',18],
+ ['zuole','좌락','적막의 파국',18],
+ ['amiya-guard','아미야 (가드)','천만 개의 우주 속에서',27],
+ ['amiya-guard-alt','아미야 (가드)','천만 개의 우주 속에서 · 하마',27],
+ ['rosmontis','로즈몬티스','산들바람 같은 꿈',21],
+ ['amiya-medic','아미야 (메딕)','우주에 울리는 독주',21]
+];
+let skinPage=0;
+const skinPortrait = key => 'i/skin-'+key+'.webp';
+const characterOrder=['logos','logos-new','rosmontis','skybox','amiya','moon','amiya-guard','amiya-guard-alt','amiya-medic','ascalon','ascalon-new','zuole'];
+const orderedCharacters=()=>[...LOBBY_CHARACTERS].sort((a,b)=>characterOrder.indexOf(a[0])-characterOrder.indexOf(b[0]));
+// Personal/local lobby only: real source layers pre-rendered to transparent video.
+const LOCAL_FULL_MOTION=Object.freeze({'amiya-guard':true,'amiya-guard-alt':true,'rosmontis':true,'amiya-medic':true,'moon':true,'logos-new':true});
+const lobbyVideo=$('#lobbyMotion'),reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let playingLobby='',lobbyGeneration=0;
+function videoHasAlpha(v){
+ try{const c=document.createElement('canvas');c.width=c.height=24;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(v,0,0,24,24);const a=ctx.getImageData(0,0,24,24).data;let clear=false,solid=false;for(let i=3;i<a.length;i+=4){if(a[i]<15)clear=true;if(a[i]>200)solid=true;}return clear&&solid;}catch{return false;}
+}
+function stopLobbyMotion(){
+ ++lobbyGeneration;playingLobby='';delete document.documentElement.dataset.lobbyMotionReady;lobbyVideo.hidden=true;unloadVideo(lobbyVideo);
+}
+function syncLobbyMotion(){stopLobbyMotion();}
+compactSchedule.addEventListener('change',syncLobbyMotion);
+reducedMotion.addEventListener('change',syncLobbyMotion);
+navigator.connection?.addEventListener?.('change',syncLobbyMotion);
+document.addEventListener('visibilitychange',syncLobbyMotion);
+for(const id of ['bulletinDialog','mobileScheduleDialog','characterDialog','skinDetailDialog']){
+ const dialog=$('#'+id);if(dialog)new MutationObserver(syncLobbyMotion).observe(dialog,{attributes:true,attributeFilter:['open']});
+}
+function unloadVideo(v){if(!v)return;v.pause();v.onloadeddata=null;v.onerror=null;if(v.hasAttribute('src')){v.removeAttribute('src');v.load();}}
+// Extracted client localization; Skybox is not in the KR skin table (CN-derived provisional translation).
+const SKIN_OFFICIAL_DATA=Object.freeze({"moon":{"locale":"kr","name":"일렁이는 달빛","group":"테스트 컬렉션/XXIII","model":"Amiya","drawer":["温泉瓜"],"colors":["#76a480","#f0ab92","#99bba1","#76a480","#faa180"],"dialog":"테스트 컬렉션 시리즈 - 일렁이는 달빛. 우정을 띠로 삼고 축복을 비단으로 삼아, 모두의 마음을 엮어 만든 새 옷을 걸쳤습니다. 은은한 달빛 아래 마음은 따뜻해지고, 기뻐서 살짝 흔들리는 아미야의 두 귀는 한층 더 복슬복슬해졌습니다."},"logos-new":{"locale":"kr","name":"검은 날개 아래","group":"테스트 컬렉션/XXIII","model":"Logos","drawer":["Skade"],"colors":["#242e46","#ff9a46","#242e46","#242e46","#f58340"],"dialog":"테스트 컬렉션 시리즈 - 검은 날개 아래. 노래가 두 날개에 깃들어 협곡 사이로 피어오른 옅은 안개를 걷어냅니다. 젊은 밴시는 우산을 쓰고 나직이 영창하며 방황하는 여행자를 위로합니다."},"ascalon-new":{"locale":"kr","name":"옥빛 누대 위에","group":"테스트 컬렉션/XXIII","model":"Ascalon","drawer":["若干爪"],"colors":["#3db5b6","#c05286","#1f4773","#1f4773","#c05286"],"dialog":"테스트 컬렉션 시리즈 - 옥빛 누대 위에. 뒤돌아보지 않아도 아스카론은 등 뒤의 풍경을 알고 있습니다. 자잘한 웃음소리와 서로를 쫓으며 스쳐 지나가는 기류, 그 모든 것이 바로 그녀의 친구들입니다. 그래서 그녀는 이곳에 조용히 앉아 잠시나마 평안을 누리기로 합니다."},"skybox":{"locale":"zh_CN","name":"하늘 탐색","group":"EPOQUE LXII","model":"Skybox","drawer":["臼"],"colors":["#a85131","#2f9084","#8a3f23","#335965","#1f3638"],"dialog":"교대 시간, 좋아하는 바이커 재킷을 걸친 스카이박스가 국경 초소에서 압수한 천체망원경을 꺼냅니다."},"zuole":{"locale":"kr","name":"적막의 파국","group":"테스트 컬렉션/XVIII","model":"Zuo Le","drawer":["九日九号"],"colors":["#5d7284","#eff0ee","#903152","#172434","#546e81"],"dialog":"테스트 컬렉션 시리즈 - 적막의 파국. 좌락이 둔 신의 한 수. 바둑판의 19줄에서 흑백의 64칸에 이르기까지, 이 칼을 쥔 자는 오래도록 자신과 대국하며, 드디어 대국마다 천차만별이지만 그 이치는 하나로 통한다는 걸 깨달았습니다."},"rosmontis":{"locale":"kr","name":"산들바람 같은 꿈","group":"테스트 컬렉션/XVIII","model":"Rosmontis","drawer":["Liyu黎"],"colors":["#9281b0","#eafbfe","#2a3b52","#172434","#9281b0"],"dialog":"테스트 컬렉션 시리즈 - 산들바람 같은 꿈. 이건 로즈몬티스의 연보랏빛 꿈입니다. 꿈속에서, 기억의 깊은 곳에는 부드러운 꽃들이 만개했고, 로즈몬티스는 치맛자락을 나부끼며 동료들과 함께 그 설레는 미래로 향합니다."},"amiya-guard":{"locale":"kr","name":"천만 개의 우주 속에서","group":"테스트 컬렉션/XVIII","model":"Amiya","drawer":["三目YYB"],"colors":["#3b7d9a","#eaf0f9","#2a3349","#1b1e31","#3b7d9a"],"dialog":"테스트 컬렉션 시리즈 - 천만 개의 우주 속에서. 아미야는 희망을 찾는 길에 올랐습니다. 설령 오리지늄으로 인해 세상이 파괴된다 해도, 그녀는 수천수만 개의 우주 속에서 당신을, 그리고 희망을 찾아낼 것입니다."},"amiya-medic":{"locale":"kr","name":"우주에 울리는 독주","group":"테스트 컬렉션/XIV","model":"Amiya","drawer":["min"],"colors":["#010625","#0524e3","#3c0513","#323145","#826c76"],"dialog":"테스트 탄생 기념 컬렉션 1101 - 우주에 울리는 독주. 방주가 실은 꿈의 고치가 은하수로 날아가 빛나는 실이 되었고, 모두의 사랑이 그 실을 엮어 아미야만을 위한 옷을 만들었습니다. 그리고 남은 실은 소원과 함께 바이올린이 되었습니다."}});
+const SKIN_DESCRIPTION=Object.freeze(Object.fromEntries(Object.entries(SKIN_OFFICIAL_DATA).map(([k,v])=>[k,v.dialog])));
+const MOON_GIFT={name:'바니 계화사탕',cn:'兔兔桂花糖',image:'i/events/amiya-moon-gift.webp',source:'https://www.taptap.cn/moment/884828190894197043?group_id=53933'};
+// Official game Sprite sources: 292×552 shop, 180×180 avatar, 180×360 detail.
+const OFFICIAL_SHOP='i/official-shop/';
+const SKIN_GROUP_ORDER=['skin-test23','skin-epoque62','skin-test18','skin-test14'];
+const SKIN_GROUP_ASSET={'skin-test23':'2026-sale-5','skin-epoque62':'2026-epoque-13','skin-test18':'2025-sale-4','skin-test14':'2024-sale-4'};
+const skinGroupAsset=g=>SKIN_GROUP_ASSET[g.key]||'2026-sale-5';
+const skinBrandAsset=g=>g.key==='skin-epoque62'?'brand-epoque':'brand-sale';
+const skinBrand=g=>g.key==='skin-epoque62'?'EPOQUE':'Test Collection';
+const skinPortraitAsset=(key,kind='portrait')=>OFFICIAL_SHOP+kind+'-'+key+'.png';
+function activeSkinItems(now=Date.now()){
+ return OUTFIT_SALES.filter(g=>g.start<=now&&now<g.end).sort((a,b)=>SKIN_GROUP_ORDER.indexOf(a.key)-SKIN_GROUP_ORDER.indexOf(b.key)).flatMap(g=>g.items.map(([op,cn,price,note,kr])=>({group:g,op,cn,price,note,kr,key:LOBBY_CHARACTERS.find(r=>r[2]===kr)?.[0]}))).filter(r=>r.key);
+}
+function skinShopPage(){
+ const now=Date.now(),active=activeSkinItems(now);
+ if(!active.length)return '<p class="skinShopEmpty">현재 판매 중인 스킨이 없습니다.</p>';
+ const cards=active.map(({group:g,op,kr,key,price})=>{
+ const days=Math.max(1,Math.floor((g.end-now)/86400000));
+ return `<button type="button" class="skinShopCard" data-skin-detail="${key}" aria-label="${esc(op+' '+kr+' 상세 보기')}"><div class="skinShopArt"><img class="officialSkinPortrait" src="${skinPortraitAsset(key)}" alt="${esc(op+' '+kr)}" loading="lazy"><span class="skinDays">잔여 ${days}일</span>${key==='moon'?'<span class="skinGift" aria-label="프로필 아이콘 증정"><img src="'+MOON_GIFT.image+'" alt=""><b>GIFT</b></span>':''}<div class="skinShopLabel"><img class="skinBrandLogo" src="${OFFICIAL_SHOP+skinBrandAsset(g)}.png" alt="${skinBrand(g)}"><b>${esc(kr)}</b><small>${esc(op)}</small></div></div><div class="skinShopPrice"><img src="${OFFICIAL_SHOP}shop-icon-diamond.png" alt="순오리지늄"> ${price}</div></button>`;
+ });
+ skinPage=Math.max(0,Math.min(skinPage,cards.length-1));
+ return '<div class="skinShopShell"><div class="skinShopGrid" tabindex="0" aria-label="판매 스킨 목록">'+cards.join('')+'</div>'+(cards.length>2?`<div class="skinPager"><button data-skin-page="-1" aria-label="이전 스킨">‹</button><button data-skin-page="1" aria-label="다음 스킨">›</button></div>`:'')+'</div>';
+}
+let skinDetailInvoker=null,skinDetailGeneration=0;
+const skinArtAsset=key=>OFFICIAL_SHOP+'art-'+key+'.webp';
+// Same-origin, existing silent VP9 preview derivatives. Never load until explicit play.
+const SKIN_PREVIEW=Object.freeze(Object.fromEntries(['moon','logos-new','amiya-guard','amiya-guard-alt','rosmontis','amiya-medic'].map(k=>[k,'i/motion/full-'+k+'.webm'])));
+const skinPreview=(key)=>SKIN_PREVIEW[key]||null;
+// Standard play/stop vector; same white square and dark glyph treatment as the original zoom/form icons.
+const skinMotionIcon='<svg class="skinPlayGlyph" viewBox="0 0 60 60" aria-hidden="true" focusable="false"><path d="M23 16.5 43.5 30 23 43.5Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg><svg class="skinStopGlyph" viewBox="0 0 60 60" aria-hidden="true" focusable="false"><rect x="19" y="19" width="22" height="22" rx="0.5" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg>';
+function openSkinDetail(key,invoker){
+ const items=activeSkinItems(),index=items.findIndex(r=>r.key===key);
+ if(index<0)return;
+ const {group,op,cn,kr}=items[index],dialog=$('#skinDetailDialog'),alreadyOpen=dialog.open;
+ dialog.dataset.activeSkinKey=key;dialog.dataset.activeSkinKeys=items.map(i=>i.key).join(',');
+ const meta=SKIN_OFFICIAL_DATA[key],palette=meta.colors;
+ if(!alreadyOpen)skinDetailInvoker=invoker;
+ dialog._skinZoomCleanup?.();
+ dialog._skinStopMotion?.();
+ dialog.classList.remove('art-only');dialog.querySelector('.skinGameBack').setAttribute('aria-label','뒤로가기');
+ unloadVideo($('#skinDetailVideo'));
+ const gen=++skinDetailGeneration,relative=n=>items[(index+n+items.length)%items.length];
+ const offsets=items.length>=5?[-2,-1,0,1,2]:items.length>=3?[-1,0,1]:[0];
+ const carousel=offsets.map(n=>{
+ const r=relative(n);
+ return `<button type="button" data-detail-select="${r.key}" class="skinDetailSlide ${n===0?'current':Math.abs(n)===2?'outer':'near'}" aria-label="${esc(r.op+' '+r.kr)}" aria-current="${n===0?'true':'false'}" ${n===0?'data-detail-current':''}><img class="skinSlidePortrait" src="${skinPortraitAsset(r.key)}" alt=""><img class="skinSlideBrand" src="${OFFICIAL_SHOP+skinBrandAsset(r.group)}.png" alt=""><span>${esc(r.kr)}</span></button>`;
+ }).join('');
+ $('#skinDetailTitle').textContent=op+' · '+kr;
+ $('#skinDetailBody').innerHTML=`<div class="skinDetailMedia" data-skin-group-theme="${skinGroupAsset(group)}" style="--skin-main:${palette[0]};--skin-accent:${palette[1]};--skin-card:${palette[3]};--skin-name:${palette[4]}"><img class="skinBackdropBrand" src="${OFFICIAL_SHOP+skinGroupAsset(group)}.png" alt="" aria-hidden="true"><img class="skinDetailCrosshair" src="${OFFICIAL_SHOP}select-deco-static.png" alt="" aria-hidden="true">
+ <div class="skinDetailVisual"><img class="skinDetailArtwork" src="${skinArtAsset(key)}" alt="${esc(op+' '+kr+' 전체 일러스트')}"><video id="skinDetailVideo" muted playsinline preload="none" loop disablepictureinpicture disableremoteplayback hidden aria-label="무음 모션 미리보기"></video></div>
+ <aside class="skinDetailPortraits" aria-label="공식 인게임 초상"><img id="skinDetailAvatar" src="${skinPortraitAsset(key,'avatar')}" alt="${esc(op+' 정사각 초상')}"><img id="skinDetailTall" src="${skinPortraitAsset(key,'tall')}" alt="${esc(op+' 세로 초상')}"></aside>
+ <div class="skinDetailCaption"><img class="skinDetailDeco" src="${OFFICIAL_SHOP+skinGroupAsset(group)}-deco.png" alt="${skinBrand(group)}"><p class="skinDetailCaptionName"><span>${esc(meta.model)}</span><small>일러스트 · ${esc(meta.drawer.join(", "))}</small></p><p class="skinDescription" data-source="${meta.locale}">${esc(SKIN_DESCRIPTION[key]||'')}</p>${key==='moon'?'<div class="skinDetailGift"><img src="'+MOON_GIFT.image+'" alt=""><div><b>'+MOON_GIFT.name+' ×1</b><small>프로필 아이콘</small></div></div>':''}</div>
+ <div class="skinDetailToolbar"><div class="skinGameControls"><button type="button" id="skinDetailZoom" aria-label="원화 확대" title="원화 확대" aria-pressed="false"><img src="i/official-ui/zoom.png" alt=""></button>${key==='amiya-guard'?'<button type="button" id="skinFormSwitch" aria-label="말에서 내린 모습으로 전환" title="말에서 내린 모습으로 전환" data-form="amiya-guard"><img src="i/official-ui/form-mount.png" alt=""></button>':''}<span id="skinMotionSlot"></span></div></div><p id="skinDetailMotionNote" role="status" hidden></p>
+ <div class="skinZoomControls" hidden role="group" aria-label="원화 확대 조절"><button type="button" id="skinZoomOut" aria-label="축소" title="축소">−</button><button type="button" id="skinZoomFit" aria-label="전체 맞춤" title="전체 맞춤"><img src="i/official-ui/adjust-reset.png" alt=""></button><button type="button" id="skinZoomIn" aria-label="확대" title="확대">+</button></div>
+ </div>
+ <div class="skinDetailInfo"><div class="skinDetailCollection" style="--skin-main:${palette[0]}"><small>#OUTFIT OF THE DAY</small><b>${esc(meta.group)}</b></div>
+ <div class="skinDetailCarousel" role="group" aria-label="다른 의상 선택"><div class="skinDetailRail">${carousel}</div>
+ ${items.length>1?'<button type="button" class="skinDetailArrow prev" data-detail-step="-1" aria-label="이전 스킨"><img src="i/official-shop/select-skin-back.png" alt=""></button><button type="button" class="skinDetailArrow next" data-detail-step="1" aria-label="다음 스킨"><img src="i/official-shop/select-skin-back.png" alt=""></button>':''}</div><img class="skinDetailPointer" src="i/official-shop/select-right-tri.png" alt="" aria-hidden="true"><p class="skinDetailOperator">오퍼레이터 <b>${esc(op)}</b> 의상</p></div>`;
+ let selectedForm=key,revision=0,down=null,playing=false,loadingTimer=0,scale=1,panX=0,panY=0;
+ const body=$('#skinDetailBody'),v=$('#skinDetailVideo'),noteEl=$('#skinDetailMotionNote'),visual=body.querySelector('.skinDetailVisual'),media=body.querySelector('.skinDetailMedia'),art=body.querySelector('.skinDetailArtwork');
+ const caption=body.querySelector('.skinDetailCaption'),info=body.querySelector('.skinDetailInfo');
+ // Retain the existing popup and full illustration. Only the right carousel and viewer tools change.
+ for(const name of ['--skin-main','--skin-accent','--skin-card','--skin-name'])info.style.setProperty(name,media.style.getPropertyValue(name));
+ info.prepend(caption);
+ // Real fit from available modal dimensions and the full natural description content.
+ // The selected portrait is proportionally sized by the resulting rail, not viewport height.
+ body.scrollTop=0;caption.scrollTop=0;
+ const px=value=>Number.parseFloat(value)||0;
+ let fitFrame=0;
+ function fitSkinDetail(){
+  fitFrame=0;
+  if(!dialog.open||dialog.classList.contains('art-only')||skinDetailGeneration!==gen)return;
+  const H=body.clientHeight,W=body.clientWidth;
+  if(!H||!W||!info.clientWidth)return;
+  const stack=getComputedStyle(body).getPropertyValue('--skin-stacked').trim()==='1';
+  const cs=getComputedStyle(caption),is=getComputedStyle(info);
+  const kids=[...caption.children].filter(e=>getComputedStyle(e).display!=='none');
+  // Children never flex-shrink, so the intrinsic description height remains measurable
+  // even when the caption is its own scrollable region. Recomputes on width/font/image change.
+  const natural=Math.ceil(px(cs.paddingTop)+px(cs.paddingBottom)+px(cs.borderTopWidth)+px(cs.borderBottomWidth)
+    +kids.reduce((sum,e)=>{const s=getComputedStyle(e);return sum+e.getBoundingClientRect().height+px(s.marginTop)+px(s.marginBottom)},0)
+    +Math.max(0,kids.length-1)*px(cs.rowGap))+1;
+  const paddingY=px(is.paddingTop)+px(is.paddingBottom),paddingX=px(is.paddingLeft)+px(is.paddingRight);
+  const gap=px(is.rowGap);
+  const avail=Math.max(1,Math.floor(H-paddingY-gap)-2);
+  const railMax=Math.max(105,Math.floor((info.clientWidth-paddingX)*1.05));
+  const railMin=Math.min(railMax,Math.max(110,Math.min(180,Math.round(H*(stack?.18:.29)))));
+  let stage=H,rail=railMin,cap=natural,mode='none',infoHeight=H;
+  if(stack){
+   const stageMin=Math.max(132,Math.min(235,Math.round(H*.23)));
+   const captionMin=Math.min(natural,96);
+   if(avail<stageMin+railMin+captionMin){
+    // Truly tiny view: explicit scrollable body. Nothing is cut off.
+    mode='body';stage=Math.max(150,Math.min(W,Math.round(H*.65)));
+    rail=Math.min(railMax,Math.max(125,Math.round(H*.35)));cap=natural;
+    infoHeight=cap+rail+paddingY+gap+2;
+   }else{
+    cap=Math.min(natural,avail-stageMin-railMin);
+    const remaining=avail-cap;
+    rail=Math.max(railMin,Math.min(railMax,remaining-stageMin,Math.round(remaining*(W<=480?.42:.46))));
+    stage=remaining-rail;
+    infoHeight=H-stage;
+    if(cap<natural-1)mode='caption';
+   }
+  }else{
+   if(avail<railMin+Math.min(natural,80)){mode='info';rail=railMin;cap=natural;}
+   else{
+    rail=Math.min(railMax,Math.max(railMin,avail-natural));
+    cap=Math.min(natural,avail-rail);
+    if(cap<natural-1)mode='caption';
+   }
   }
-  syncTheme();
+  const sizes={'--skin-stage-h':stage,'--skin-caption-h':cap,'--skin-rail-h':rail,'--skin-info-h':infoHeight};
+  for(const [key,value] of Object.entries(sizes)){const val=Math.max(1,Math.floor(value))+'px';if(body.style.getPropertyValue(key)!==val)body.style.setProperty(key,val);}
+  if(body.dataset.skinScroll!==mode)body.dataset.skinScroll=mode;
+  body.dataset.skinRailCompact=String(rail<180);
+  if(mode==='caption'){caption.tabIndex=0;caption.setAttribute('role','region');caption.setAttribute('aria-label','의상 설명 스크롤');}
+  else{caption.removeAttribute('tabindex');caption.removeAttribute('role');caption.removeAttribute('aria-label');}
+  if(mode==='body')body.tabIndex=0;else body.removeAttribute('tabindex');
+  if(mode==='info')info.tabIndex=0;else info.removeAttribute('tabindex');
+ }
+ function scheduleSkinFit(){
+  if(fitFrame)cancelAnimationFrame(fitFrame);
+  fitFrame=requestAnimationFrame(fitSkinDetail);
+ }
+ const zoom=$('#skinDetailZoom'),form=$('#skinFormSwitch'),slot=$('#skinMotionSlot'),zoomTools=body.querySelector('.skinZoomControls');
+ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),pointers=new Map();
+ function paintZoom(){
+  const w=visual.clientWidth,h=visual.clientHeight,nw=art.naturalWidth||w,nh=art.naturalHeight||h,fit=Math.min(w/nw,h/nh);
+  const bx=Math.max(0,(nw*fit*scale-w)/2),by=Math.max(0,(nh*fit*scale-h)/2);
+  panX=clamp(panX,-bx,bx);panY=clamp(panY,-by,by);
+  visual.style.setProperty('--skin-zoom',scale);visual.style.setProperty('--skin-pan-x',panX+'px');visual.style.setProperty('--skin-pan-y',panY+'px');
+  $('#skinZoomOut').disabled=scale<=1.001;$('#skinZoomIn').disabled=scale>=3.999;
+ }
+ function scaleAt(next,clientX,clientY,toX=clientX,toY=clientY){
+  const r=visual.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  next=clamp(next,1,4);
+  panX=(toX-cx)-(clientX-cx-panX)*(next/scale);
+  panY=(toY-cy)-(clientY-cy-panY)*(next/scale);
+  scale=next;paintZoom();
+ }
+ function setZoom(on){
+  pointers.clear();visual.classList.remove('skinZoomDragging');
+  visual.classList.toggle('is-zoomed',on);media.classList.toggle('show-zoom',on);dialog.classList.toggle('art-only',on);zoomTools.hidden=!on;
+  dialog.querySelector('.skinGameBack').setAttribute('aria-label',on?'상세로 돌아가기':'뒤로가기');
+  zoom.setAttribute('aria-pressed',String(on));zoom.setAttribute('aria-label',on?'원화 확대 해제':'원화 확대');zoom.title=on?'원화 확대 해제':'원화 확대';
+  scale=on?1.55:1;panX=panY=0;
+  if(on){visual.tabIndex=0;visual.setAttribute('role','group');visual.setAttribute('aria-label','원화 확대 화면. 드래그로 이동, 휠 또는 두 손가락으로 확대·축소');}
+  else{visual.removeAttribute('tabindex');visual.removeAttribute('role');visual.removeAttribute('aria-label');}
+  paintZoom();if(!on)scheduleSkinFit();
+ }
+ const showNote=(t)=>{noteEl.textContent=t;noteEl.hidden=!t;};
+ function updateMotionControl(){
+  slot.replaceChildren();
+  if(skinPreview(selectedForm)){
+   const b=document.createElement('button');b.type='button';b.id='skinDetailPlay';b.className='skinMotionButton';b.innerHTML=skinMotionIcon;
+   b.setAttribute('aria-label','모션 미리보기 (무음)');b.title='모션 미리보기 (무음)';b.setAttribute('aria-pressed','false');
+   b.addEventListener('click',()=>playing?stopMotion():startMotion());slot.append(b);
+  }
+  slot.hidden=!slot.children.length;
+ }
+ function stopMotion(){
+  revision++;playing=false;clearTimeout(loadingTimer);loadingTimer=0;unloadVideo(v);v.hidden=true;art.hidden=false;
+  visual.classList.remove('is-video');media.classList.remove('show-video');showNote('');
+  const b=$('#skinDetailPlay');if(b){b.setAttribute('aria-pressed','false');b.removeAttribute('aria-busy');b.setAttribute('aria-label','모션 미리보기 (무음)');b.title='모션 미리보기 (무음)';}
+  if(!dialog.classList.contains('art-only'))dialog.querySelector('.skinGameBack').setAttribute('aria-label','뒤로가기');
+ }
+ function startMotion(){
+  const src=skinPreview(selectedForm);if(!src)return;
+  stopMotion();setZoom(false);
+  if(!v.canPlayType('video/webm; codecs="vp9"')&&!v.canPlayType('video/webm')){showNote('이 브라우저에서는 무음 모션(WebM)을 재생할 수 없습니다.');return;}
+  const rev=revision,valid=()=>skinDetailGeneration===gen&&revision===rev&&dialog.open;
+  const fail=(message='모션 미리보기를 재생하지 못했습니다. 다시 시도해 주세요.')=>{if(!valid())return;stopMotion();showNote(message);};
+  playing=true;
+  const b=$('#skinDetailPlay');if(b){b.setAttribute('aria-pressed','true');b.setAttribute('aria-busy','true');b.setAttribute('aria-label','모션 미리보기 중지 · 원화로 돌아가기');b.title='모션 미리보기 중지 · 원화로 돌아가기';}
+  dialog.querySelector('.skinGameBack').setAttribute('aria-label','원화로 돌아가기');
+  showNote('모션 미리보기 불러오는 중…');
+  v.defaultMuted=true;v.muted=true;v.volume=0;
+  v.onloadeddata=()=>{if(!valid()||!v.hasAttribute('src'))return;clearTimeout(loadingTimer);loadingTimer=0;visual.classList.add('is-video');media.classList.add('show-video');v.hidden=false;art.hidden=true;if(b)b.removeAttribute('aria-busy');showNote('');};
+  v.onerror=()=>fail();
+  loadingTimer=setTimeout(()=>fail('모션 미리보기 로딩이 지연되었습니다. 다시 시도해 주세요.'),20000);
+  v.src=src;
+  v.play().catch(()=>fail());
+ }
+ dialog._skinStopMotion=stopMotion;
+ updateMotionControl();
+ zoom.onclick=()=>{stopMotion();setZoom(true);visual.focus({preventScroll:true});};
+ const closeZoom=()=>{setZoom(false);zoom.focus({preventScroll:true});};
+ const closeMotion=()=>{stopMotion();$('#skinDetailPlay')?.focus({preventScroll:true});};
+ dialog.querySelector('.skinGameBack').onclick=e=>{if(dialog.classList.contains('art-only')){e.stopPropagation();closeZoom();}else if(playing){e.stopPropagation();closeMotion();}};
+ dialog.oncancel=e=>{if(dialog.classList.contains('art-only')){e.preventDefault();closeZoom();}else if(playing){e.preventDefault();closeMotion();}};
+ function centerScale(next){const r=visual.getBoundingClientRect();scaleAt(next,r.left+r.width/2,r.top+r.height/2);}
+ $('#skinZoomOut').onclick=()=>centerScale(scale/1.2);
+ $('#skinZoomIn').onclick=()=>centerScale(scale*1.2);
+ $('#skinZoomFit').onclick=()=>{scale=1;panX=panY=0;paintZoom();};
+ const wheel=e=>{if(!dialog.classList.contains('art-only'))return;e.preventDefault();scaleAt(scale*Math.exp(-e.deltaY*(e.deltaMode===1?.03:.0018)),e.clientX,e.clientY);};
+ visual.addEventListener('wheel',wheel,{passive:false});
+ visual.onpointerdown=e=>{
+  if(!dialog.classList.contains('art-only')||(e.pointerType==='mouse'&&e.button!==0))return;
+  if(pointers.size>=2)return;e.preventDefault();pointers.set(e.pointerId,[e.clientX,e.clientY]);
+  try{visual.setPointerCapture(e.pointerId);}catch{}visual.classList.add('skinZoomDragging');
+ };
+ visual.onpointermove=e=>{
+  if(!pointers.has(e.pointerId)||!dialog.classList.contains('art-only'))return;e.preventDefault();
+  const before=[...pointers.values()];const old=pointers.get(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);
+  if(before.length===2){
+   const after=[...pointers.values()],dist=p=>Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]),
+    mid=p=>[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2],a=mid(before),b=mid(after),d=dist(before);
+   if(d>1)scaleAt(scale*dist(after)/d,a[0],a[1],b[0],b[1]);
+  }else{panX+=e.clientX-old[0];panY+=e.clientY-old[1];paintZoom();}
+ };
+ const endPointer=e=>{pointers.delete(e.pointerId);if(!pointers.size)visual.classList.remove('skinZoomDragging');};
+ visual.onpointerup=visual.onpointercancel=visual.onlostpointercapture=endPointer;
+ visual.ondblclick=e=>{if(dialog.classList.contains('art-only')){e.preventDefault();scaleAt(scale>1.01?1:1.55,e.clientX,e.clientY);}};
+ visual.onkeydown=e=>{
+  if(!dialog.classList.contains('art-only'))return;
+  if(e.key==='+'||e.key==='='){e.preventDefault();centerScale(scale*1.2);}
+  else if(e.key==='-'){e.preventDefault();centerScale(scale/1.2);}
+  else if(e.key==='0'||e.key==='Home'){e.preventDefault();scale=1;panX=panY=0;paintZoom();}
+  else if(e.key.startsWith('Arrow')){e.preventDefault();panX+=(e.key==='ArrowLeft'?40:e.key==='ArrowRight'?-40:0);panY+=(e.key==='ArrowUp'?40:e.key==='ArrowDown'?-40:0);paintZoom();}
+ };
+ const observer=new ResizeObserver(()=>{if(dialog.classList.contains('art-only'))paintZoom();else scheduleSkinFit();});
+ observer.observe(visual);observer.observe(body);observer.observe(info);observer.observe(caption);
+ const loaded=()=>{if(dialog.classList.contains('art-only'))paintZoom();};art.addEventListener('load',loaded);
+ caption.addEventListener('load',scheduleSkinFit,true);
+ document.fonts?.ready.then(()=>{if(skinDetailGeneration===gen&&dialog.open)scheduleSkinFit();});
+ dialog._skinZoomCleanup=()=>{observer.disconnect();if(fitFrame)cancelAnimationFrame(fitFrame);fitFrame=0;caption.removeEventListener('load',scheduleSkinFit,true);visual.removeEventListener('wheel',wheel);art.removeEventListener('load',loaded);pointers.clear();dialog._skinZoomCleanup=null;};
+ if(form)form.onclick=()=>{
+  stopMotion();setZoom(false);selectedForm=selectedForm==='amiya-guard'?'amiya-guard-alt':'amiya-guard';form.dataset.form=selectedForm;const mounted=selectedForm==='amiya-guard';
+  form.querySelector('img').src='i/official-ui/'+(mounted?'form-mount':'form-dismount')+'.png';form.title=mounted?'말에서 내린 모습으로 전환':'말 탄 모습으로 전환';form.setAttribute('aria-label',form.title);
+  art.src=skinArtAsset(selectedForm);$('#skinDetailAvatar').src=skinPortraitAsset(selectedForm,'avatar');$('#skinDetailTall').src=skinPortraitAsset(selectedForm,'tall');body.querySelector('.skinDetailSlide.current .skinSlidePortrait').src=skinPortraitAsset(selectedForm);updateMotionControl();
+ };
+ const rail=body.querySelector('.skinDetailCarousel');
+ const move=k=>{if(k!==key){openSkinDetail(k);body.querySelector('[data-detail-current]')?.focus({preventScroll:true});}};
+ rail.onclick=e=>{if(performance.now()<(dialog._skinSwipeUntil||0)){e.preventDefault();return;}const step=e.target.closest('[data-detail-step]'),select=e.target.closest('[data-detail-select]');if(step)move(relative(Number(step.dataset.detailStep)).key);else if(select)move(select.dataset.detailSelect);};
+ rail.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(relative(e.key==='ArrowLeft'?-1:1).key)}};
+ rail.onpointerdown=e=>{if(e.isPrimary&&e.pointerType!=='mouse')down=[e.clientX,e.clientY,e.pointerId]};
+ rail.onpointercancel=()=>{down=null};
+ rail.onpointerup=e=>{if(!down||down[2]!==e.pointerId)return;const dx=e.clientX-down[0],dy=e.clientY-down[1];down=null;if(Math.abs(dx)>42&&Math.abs(dx)>1.3*Math.abs(dy)){dialog._skinSwipeUntil=performance.now()+350;move(relative(dx<0?1:-1).key);}};
+ if(!alreadyOpen)dialog.showModal();
+ fitSkinDetail();scheduleSkinFit();
+}
+$('#skinDetailDialog').addEventListener('close',()=>{
+ const d=$('#skinDetailDialog');if(d.open)return;
+ ++skinDetailGeneration;
+ d._skinStopMotion?.();d._skinStopMotion=null;d._skinZoomCleanup?.();
+ d.classList.remove('art-only');d.querySelector('.skinGameBack').onclick=null;d.oncancel=null;
+ unloadVideo($('#skinDetailVideo'));
+ $('#skinDetailBody').replaceChildren();
+ delete d.dataset.activeSkinKey;delete d.dataset.activeSkinKeys;
+ (skinDetailInvoker?.isConnected?skinDetailInvoker:document.querySelector('#jn button.on'))?.focus({preventScroll:true});skinDetailInvoker=null;
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)$('#skinDetailDialog')._skinStopMotion?.();});
+
+function renderCharacterChoices() {
+ const current=document.documentElement.dataset.character;
+ $('#characterOptions').innerHTML=orderedCharacters().map(([key,name,skin,price],i)=>
+   `<div class="characterChoiceRow"><button data-character-choice="${key}" aria-pressed="${key===current}"><img src="${skinPortrait(key)}" alt="" decoding="async"><span><b>${name}</b><small>${key==='amiya-guard'?skin+' · 기승':skin}</small></span><span class="choiceStatus">${key===current?'선택됨':''}</span></button></div>`).join('');
+}
+$('#characterMenu').onclick=()=>{
+ renderCharacterChoices();
+ $('#characterDialog').showModal();
+ $('#characterOptions [aria-pressed=true]')?.focus({preventScroll:true});
 };
+$('#characterOptions').onclick=e=>{
+ const b=e.target.closest('[data-character-choice]');
+ if(!b)return;
+ const key=b.dataset.characterChoice;
+ if(!LOBBY_CHARACTERS.some(r=>r[0]===key))return;
+ document.documentElement.dataset.character=key;
+ sv('lobbyCharacter',key);
+ $('#characterDialog').close();
+ $('#characterMenu').focus({preventScroll:true});
+};
+$('#characterDialog').addEventListener('close',()=>$('#characterMenu').focus({preventScroll:true}));
+syncLobbyMotion();
 const setTheme = d => {
   document.documentElement.classList.toggle('dark', d);
   syncTheme();
@@ -2716,16 +3489,10 @@ $('#list').addEventListener('input', e => {
     $('#vl').innerHTML = vlist()
   }
 });
-$('#pastMode').onclick = e=>{
-  if (!e.target.dataset.past) return;
-  pastView.mode=e.target.dataset.past;
-  $('#pastMode').querySelectorAll('button').forEach(b=>{
-    b.classList.toggle('on',b===e.target);
-    b.setAttribute('aria-pressed',String(b===e.target));
-  });
-  updatePast();
-};
 $('#list').onclick = e => {
+  const packView=e.target.closest('[data-pack-view]');if(packView){openSheet(packView.dataset.packView,true);return;}
+  const detail=e.target.closest('[data-skin-detail]');if(detail){openSkinDetail(detail.dataset.skinDetail,detail);return;}
+  const skin=e.target.closest('[data-skin-page]');if(skin){scrollCarousel($('#list .skinShopGrid'),Number(skin.dataset.skinPage));return;}
   if (e.target.id==='searchSales') {
     goTab('all',1,true);
     $('#find').focus({preventScroll:true});
@@ -2851,7 +3618,7 @@ async function fetchPacks() {
     const n = Date.now();
     const A = (j.data || []).filter(p =>
       Number.isSafeInteger(p?.id) && typeof p.officialName === 'string' &&
-      Number.isFinite(p.price) && p.price > 0 && p.start <= n &&
+      Number.isFinite(p.price) && p.price > 0 &&
       !['originium', 'originium2'].includes(p.saleType) && !/不计/.test(p.officialName)
     ).map(p => {
       const it = Object.create(null);
@@ -2868,12 +3635,12 @@ async function fetchPacks() {
         const k = i.itemName.trim();
         it[k] = (it[k] || 0) + i.quantity
       });
-      return [p.id, p.officialName, Math.round(p.price), p.saleType, p.end, it, p.start]
+      return [p.id, p.officialName, Math.round(p.price), p.saleType, Number.isFinite(Number(p.end))?Number(p.end):0, it, Number.isFinite(Number(p.start))?Number(p.start):0]
     });
-    const L = A.filter(p => n <= p[4]);
-    if (L.length) {
-      saleRows = A;
-      sv('saleArchive', A);
+    const L = A.filter(p => n < packEnd(p[4]));
+    if (A.length) {
+      saleRows = archivePackRows(storedPacks('saleArchive'),A);
+      sv('saleArchive',saleRows);
       BASEP = L;
       sv('yt', L);
       sv('ytt', n);
@@ -2892,3 +3659,37 @@ render();
 fetchRate();
 fetchPacks();
 refreshChipSales();
+
+/* Per-character lobby framing: temporary editor, explicit save/reset/cancel. */
+(()=>{
+ const root=document.documentElement,key='lobbyPlacementV2',defaults=()=>({scale:1,x:0,y:0});
+ let settings={};try{const v=JSON.parse(localStorage.getItem(key)||'{}');if(v&&typeof v==='object')settings=v}catch{}
+ const motionKeys=new Set(['rosmontis','amiya-guard','amiya-guard-alt','amiya-medic','moon','logos-new']);
+ let draft=null,editing='',drag=null;
+ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ function state(k){const v=settings[k];return v&&Number.isFinite(v.scale)&&Number.isFinite(v.x)&&Number.isFinite(v.y)?{scale:clamp(v.scale,.85,1.6),x:clamp(v.x,-35,35),y:clamp(v.y,-35,35)}:defaults()}
+ function apply(v){root.style.setProperty('--lobby-user-scale',v.scale);root.style.setProperty('--lobby-user-x',v.x+'dvh');root.style.setProperty('--lobby-user-y',v.y+'dvh')}
+ function normalize(v){v.scale=clamp(v.scale,.85,1.6);if(motionKeys.has(editing)){const stage=layer.getBoundingClientRect().width/innerHeight*100;v.x=clamp(v.x,stage*.5+6-(162.5-56.25)*v.scale,56.25*v.scale-stage*.5);v.y=clamp(v.y,69.5-84.5*v.scale,45.5*v.scale-30.5)}else{v.x=clamp(v.x,-35,35);v.y=clamp(v.y,-35,35)}return v}
+ const header=$('#characterDialog header'),button=document.createElement('button');
+ button.type='button';button.id='lobbyAdjustOpen';button.title='배치 조정';button.setAttribute('aria-label','배치 조정');button.innerHTML='<img src="i/official-ui/adjust.png" alt="">';button.className='lobbyAdjustOpen';header.insertBefore(button,header.querySelector('[data-close-dialog]'));
+ const layer=document.createElement('div');layer.id='lobbyAdjustDrag';layer.hidden=true;layer.tabIndex=0;layer.setAttribute('aria-label','캐릭터 위치 조정: 드래그 또는 방향키');document.body.append(layer);
+ const panel=document.createElement('section');panel.id='lobbyAdjustPanel';panel.hidden=true;panel.setAttribute('role','region');panel.setAttribute('aria-label','로비 캐릭터 배치 조정');
+ panel.innerHTML='<button id="lobbyAdjustReset" title="기본값으로"><img src="i/official-ui/adjust-reset.png" alt="">기본값으로</button><div class="adjustReadout"><span>위치</span><b id="lobbyAdjustPosition">(0, 0)</b><span>크기</span><b id="lobbyAdjustSize">100%</b></div><div class="adjustZoom"><span>160%</span><input id="lobbyAdjustScale" type="range" min="0.85" max="1.6" step="0.01" value="1" aria-label="캐릭터 크기"><span>85%</span></div><div class="adjustActions"><button id="lobbyAdjustCancel" aria-label="배치 조정 취소"><img src="i/official-ui/adjust-cancel.png" alt="">조정 취소</button><button id="lobbyAdjustSave"><img src="i/official-ui/adjust-confirm.png" alt="">조정 저장</button></div>';document.body.append(panel);
+ const range=$('#lobbyAdjustScale');
+ function refresh(){if(!draft)return;normalize(draft);range.value=draft.scale;range.setAttribute('aria-valuetext',Math.round(draft.scale*100)+'%');$('#lobbyAdjustPosition').textContent='('+Math.round(draft.x*innerHeight/100)+', '+Math.round(draft.y*innerHeight/100)+')';$('#lobbyAdjustSize').textContent=Math.round(draft.scale*100)+'%';apply(draft)}
+ function close(save){if(!draft)return;if(save){settings[editing]={...draft};localStorage.setItem(key,JSON.stringify(settings))}else apply(state(editing));draft=null;editing='';drag=null;panel.hidden=layer.hidden=true;root.classList.remove('lobby-adjusting');$('#characterMenu').focus({preventScroll:true})}
+ button.onclick=()=>{editing=root.dataset.character||'amiya';draft=state(editing);$('#characterDialog').close();panel.hidden=layer.hidden=false;root.classList.add('lobby-adjusting');refresh();range.focus({preventScroll:true})};
+ range.oninput=()=>{draft.scale=+range.value;refresh()};
+ $('#lobbyAdjustReset').onclick=()=>{draft=defaults();refresh()};
+ $('#lobbyAdjustCancel').onclick=()=>close(false);
+ $('#lobbyAdjustSave').onclick=()=>close(true);
+ layer.addEventListener('pointerdown',e=>{if(!draft||!e.isPrimary)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,ox:draft.x,oy:draft.y};layer.setPointerCapture(e.pointerId);layer.classList.add('dragging');e.preventDefault()});
+ layer.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||!draft)return;draft.x=drag.ox+(e.clientX-drag.x)*100/innerHeight;draft.y=drag.oy+(e.clientY-drag.y)*100/innerHeight;refresh();e.preventDefault()});
+ function end(e){if(drag&&drag.id===e.pointerId){drag=null;layer.classList.remove('dragging')}}
+ layer.addEventListener('pointerup',end);layer.addEventListener('pointercancel',end);layer.addEventListener('lostpointercapture',end);
+ layer.addEventListener('keydown',e=>{if(!draft||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();draft.x+=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;draft.y+=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0;refresh()});
+ document.addEventListener('keydown',e=>{if(draft&&e.key==='Escape'){e.preventDefault();close(false)}});
+ compactSchedule.addEventListener('change',()=>{if(compactSchedule.matches&&draft)close(false)});
+ new MutationObserver(()=>{if(draft)close(false);apply(state(root.dataset.character))}).observe(root,{attributes:true,attributeFilter:['data-character']});
+ apply(state(root.dataset.character));
+})();

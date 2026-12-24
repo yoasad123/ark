@@ -1,0 +1,4614 @@
+{
+  "schemaVersion": 1,
+  "timeZone": "Asia/Shanghai",
+  "utcOffset": "+08:00",
+  "timeNote_ko": "원문 중국 서버 시각(UTC+8)을 그대로 번역했습니다. 한국 시간(UTC+9)은 별도로 표시해야 합니다.",
+  "sourceManifest": "manifest.json",
+  "itemNamesSource": "https://raw.githubusercontent.com/ArknightsAssets/ArknightsGamedata/master/kr/gamedata/excel/item_table.json",
+  "operatorNamesSource": "https://raw.githubusercontent.com/ArknightsAssets/ArknightsGamedata/master/kr/gamedata/excel/character_table.json",
+  "markers": {
+    "**": "bold paired",
+    "{R}…{/R}": "red emphasis",
+    "{L}…{/L}": "link from links[] in original order",
+    "<BR>": "line break"
+  },
+  "translationNote_ko": "한국 공식 공지와 한국어 게임 클라이언트 데이터에 확인된 표현을 우선 사용했습니다. 중국 서버의 일정·명단·추가 조건 및 한국 공식 명칭 미확인 내용만 번역했습니다. 구체적 확인 출처와 문단별 분류는 별도 출처 감사 파일을 참고하세요.",
+  "unverifiedTerms_ko": [
+    "별들은 잠들기 싫어",
+    "별의 소원을 편지에 담아",
+    "바에르사의 재건",
+    "탄우 작전",
+    "위수 협의·규정·시퀀스 I",
+    "하늘 탐색",
+    "재신타",
+    "셀레브레이션 한마음",
+    "축하의 순간 풍선",
+    "침몰자의 흑류수해",
+    "선견지명",
+    "기밀 등급",
+    "프리셋 모드",
+    "악보(曲谱)",
+    "기지 배치(이용 선언 기능명)",
+    "협의 데이터베이스"
+  ],
+  "entries": {
+    "0499": {
+      "title_ko": "상시 표준 헤드헌팅\n기간 한정 획득 확률 UP",
+      "header_ko": "",
+      "title_source": "常驻标准寻访\\n限时出率上升",
+      "header_source": "",
+      "displayType": 2,
+      "category": 1,
+      "displayTime": "2026-12-17",
+      "blocks": [],
+      "titleTranslationBasis": "official_terms_cn_content",
+      "titleSourceRefs": [
+        "KRMETA",
+        "KRGACHA",
+        "KRMAIN"
+      ],
+      "kstVerified": true,
+      "posterPeriodKst": {
+        "sourceImage": "https://web.hycdn.cn/announce/images/20261207/2daf5baeb42362732159b8122f83f9e4.jpg",
+        "sourceImageFile": "images/20261207-2daf5baeb42362732159b8122f83f9e4.jpg",
+        "sourceImageSha256": "25bba6694678d743a960ce2dc5d358f90e70ab01b0da6c8d5025fe0ce6a4c448",
+        "cn": [
+          "2026-12-17T04:00:00+08:00",
+          "2026-12-31T03:59:00+08:00"
+        ],
+        "kst": [
+          "2026-12-17T05:00:00+09:00",
+          "2026-12-31T04:59:00+09:00"
+        ],
+        "label_ko": "2026.12.17 05:00 ~ 2026.12.31 04:59"
+      }
+    },
+    "2037": {
+      "title_ko": "개인정보 보호\n두 목록 조회 안내",
+      "header_ko": "《명일방주》 개인정보 보호 ‘두 목록’ 조회 안내",
+      "title_source": "个人信息保护\\n双清单查询指引",
+      "header_source": "《明日方舟》个人信息保护“双清单”查询指引",
+      "displayType": 1,
+      "category": 2,
+      "displayTime": "2022-09-19",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "source": "为积极响应《工业和信息化部关于开展信息通信服务感知提升行动的通知》的内容，进一步改善服务质量，提升服务水平，现对《明日方舟》内已收集的{L}个人信息清单{/L}和{L}第三方共享个人信息清单{/L}进行展示。您可以通过登录您的鹰角账号进行查询。<BR><BR><BR>",
+          "ko": "서비스 품질과 서비스 수준을 한층 개선하기 위해 공업정보화부의 《정보통신 서비스 체감 품질 향상 활동 실시에 관한 통지》에 적극 호응하여, 《명일방주》에서 이미 수집한 {L}개인정보 목록{/L}과 {L}제3자 공유 개인정보 목록{/L}을 공개합니다. 하이퍼그리프 계정에 로그인하여 조회하실 수 있습니다.<BR><BR><BR>",
+          "align": "left",
+          "links": [
+            "https://ak.hypergryph.com/user/info",
+            "https://ak.hypergryph.com/user/infoShared"
+          ],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "【明日方舟】运营组",
+          "ko": "【명일방주】 운영팀",
+          "align": "right",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "2022年09月19日",
+          "ko": "2022년 09월 19일",
+          "align": "right",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        }
+      ],
+      "titleTranslationBasis": "cn_translation",
+      "titleSourceRefs": [
+        "KRPOLICY"
+      ],
+      "kstVerified": true
+    },
+    "2087": {
+      "title_ko": "생존 연산\n이용 관련 안내",
+      "header_ko": "《명일방주》 생존 연산 【기지 배치】 이용 관련 안내",
+      "title_source": "生息演算\\n使用声明",
+      "header_source": "《明日方舟》生息演算【基建摆放】使用声明",
+      "displayType": 1,
+      "category": 2,
+      "displayTime": "2024-02-03",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "source": "在使用生息演算相关功能时，请按照鹰角网络游戏使用许可及服务协议（简称“用户协议”）使用，为共同营造良好的游戏氛围，请各位玩家知悉并确认在使用生息演算【基建摆放】相关功能时不会发起及/或参与以下内容：",
+          "ko": "생존 연산 관련 기능을 이용할 때는 하이퍼그리프 온라인 게임 이용 허가 및 서비스 약관(이하 “이용자 약관”)에 따라 이용해 주시기 바랍니다. 좋은 게임 환경을 함께 조성하기 위해, 생존 연산의 【기지 배치】 관련 기능 이용 시 다음 내용에 해당하는 행위를 개시하거나 참여하지 않는다는 점을 숙지하고 확인해 주시기 바랍니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRMAIN",
+            "KRPOLICY"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "1.涉及地域、种族、性别、宗教、政治等方面的歧视内容；",
+          "ko": "1. 지역, 인종, 성별, 종교, 정치 등에 관한 차별적 내용",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "2.侮辱、诽谤他人，侵害他人合法权益的内容；",
+          "ko": "2. 타인을 모욕하거나 명예를 훼손하고 타인의 합법적인 권익을 침해하는 내용",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "3.含有淫秽色情、血腥暴力、赌博的内容；",
+          "ko": "3. 음란한 성적 내용, 유혈 폭력, 도박을 포함한 내용",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "4.其他在法律法规、用户协议中禁止的或不适宜的内容。",
+          "ko": "4. 기타 법률·법규 및 이용자 약관에서 금지하거나 부적절한 내용",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "若您实施了违反上述规范的行为，我们将视情况采取包括但不限于清空生息演算基建摆放内容、禁止进入生息演算玩法模式、封停账号等处罚措施，并保留移交司法机关或行政机关处理的权利。如果您发现违规行为，请通过{L}【违规举报】{/L}通道进行举报。",
+          "ko": "상기 규범을 위반하는 행위를 한 경우, 상황에 따라 생존 연산 기지 배치 내용 초기화, 생존 연산 모드 진입 금지, 계정 정지 등을 포함하되 이에 한정되지 않는 제재를 시행하고 사법기관 또는 행정기관에 이관하여 처리할 권리를 유보합니다. 위반 행위를 발견하시면 {L}【위반 신고】{/L} 경로를 통해 신고해 주십시오.",
+          "align": "left",
+          "links": [
+            "https://customer-service.hypergryph.com/ticket/create/WNxDE8"
+          ],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRMAIN",
+            "KRPOLICY"
+          ]
+        }
+      ],
+      "titleTranslationBasis": "official_terms_cn_content",
+      "titleSourceRefs": [
+        "KRMAIN"
+      ],
+      "kstVerified": true
+    },
+    "2916": {
+      "title_ko": "12월 23일\n일시 중단 업데이트 공지",
+      "header_ko": "12월 23일 20:30 일시 중단 업데이트 공지",
+      "title_source": "12月23日\\n闪断更新公告",
+      "header_source": "12月23日20:30闪断更新公告",
+      "displayType": 1,
+      "category": 2,
+      "displayTime": "2026-12-23",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "source": "感谢您对《明日方舟》的关注与支持。《明日方舟》计划将于{R}2026年12月23日20:30 ~ 20:40{/R}期间进行服务器闪断更新。届时将造成玩家强制掉线，无法登录等问题。为确保您的游戏内账号数据正常，请在本次闪断更新时提前结束关卡。本次更新给各位玩家带来的不便，敬请谅解！",
+          "ko": "《명일방주》에 보내 주시는 관심과 성원에 감사드립니다. 《명일방주》는 {R}2026년 12월 23일 20:30 ~ 20:40{/R} 동안 서버 일시 중단 업데이트를 진행할 예정입니다. 이로 인해 플레이어가 강제로 접속 종료되거나 로그인할 수 없는 문제가 발생합니다. 게임 내 계정 데이터의 정상적인 보존을 위해 이번 업데이트 전에 스테이지를 미리 종료해 주시기 바랍니다. 이번 업데이트로 불편을 끼쳐 드리는 점 양해 부탁드립니다!",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": [],
+          "ko_kst": "《명일방주》에 보내 주시는 관심과 성원에 감사드립니다. 《명일방주》는 {R}2026년 12월 23일 21:30 ~ 21:40{/R} 동안 서버 일시 중단 업데이트를 진행할 예정입니다. 이로 인해 플레이어가 강제로 접속 종료되거나 로그인할 수 없는 문제가 발생합니다. 게임 내 계정 데이터의 정상적인 보존을 위해 이번 업데이트 전에 스테이지를 미리 종료해 주시기 바랍니다. 이번 업데이트로 불편을 끼쳐 드리는 점 양해 부탁드립니다!"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**闪断更新时间：**",
+          "ko": "**일시 중단 업데이트 시간:**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1302",
+            "KRITEM"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "2026年12月23日20:30 ~ 20:40 期间",
+          "ko": "2026년 12월 23일 20:30 ~ 20:40 동안",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": [],
+          "ko_kst": "2026년 12월 23일 21:30 ~ 21:40 동안"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**更新内容：**",
+          "ko": "**주요 업데이트 사항:**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1302",
+            "KRITEM"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆「玲珑心愿」限时活动开启（{R}12月23日20:27追加更新内容{/R}）",
+          "ko": "◆「영롱한 소원」한정 이벤트 개방({R}12월 23일 20:27 추가 업데이트 내용{/R})",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447",
+            "KR1299",
+            "KR1307",
+            "KRMAIN",
+            "KRITEM",
+            "KRROGUE"
+          ],
+          "ko_kst": "◆「영롱한 소원」한정 이벤트 개방({R}12월 23일 21:27 추가 업데이트 내용{/R})"
+        },
+        {
+          "type": "paragraph",
+          "source": "◆12月30日04:00 跨年纪念签到活动资源预载",
+          "ko": "◆12월 30일 04:00 연말연시 기념 출석 이벤트 리소스 사전 로딩",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447",
+            "KR1299",
+            "KR1307",
+            "KRMAIN",
+            "KRITEM",
+            "KRROGUE"
+          ],
+          "ko_kst": "◆12월 30일 05:00 연말연시 기념 출석 이벤트 리소스 사전 로딩"
+        },
+        {
+          "type": "paragraph",
+          "source": "◆12月24日04:00【跨年欢庆·中坚】寻访资源预载",
+          "ko": "◆12월 24일 04:00【커널 셀레브레이션】헤드헌팅 리소스 사전 로딩",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447",
+            "KR1299",
+            "KR1307",
+            "KRMAIN",
+            "KRITEM",
+            "KRROGUE"
+          ],
+          "ko_kst": "◆12월 24일 05:00【커널 셀레브레이션】헤드헌팅 리소스 사전 로딩"
+        },
+        {
+          "type": "paragraph",
+          "source": "◆12月24日04:00【采购中心-通用凭证区&高级凭证区】更新资源预载",
+          "ko": "◆12월 24일 04:00【구매센터 - 범용증명서 구역 & 고급증명서 구역】갱신 리소스 사전 로딩",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447",
+            "KR1299",
+            "KR1307",
+            "KRMAIN",
+            "KRITEM",
+            "KRROGUE"
+          ],
+          "ko_kst": "◆12월 24일 05:00【구매센터 - 범용증명서 구역 & 고급증명서 구역】갱신 리소스 사전 로딩"
+        },
+        {
+          "type": "paragraph",
+          "source": "◆12月31日04:00常驻【标准寻访】更新资源预载",
+          "ko": "◆12월 31일 04:00 상시【표준 헤드헌팅】갱신 리소스 사전 로딩",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447",
+            "KR1299",
+            "KR1307",
+            "KRMAIN",
+            "KRITEM",
+            "KRROGUE"
+          ],
+          "ko_kst": "◆12월 31일 05:00 상시【표준 헤드헌팅】갱신 리소스 사전 로딩"
+        },
+        {
+          "type": "paragraph",
+          "source": "◆12月31日04:00【采购中心-高级凭证区】更新（可兑换干员：赫德雷、特克诺）资源预载",
+          "ko": "◆12월 31일 04:00【구매센터 - 고급증명서 구역】갱신(교환 가능 오퍼레이터: 외드레르, 테크노) 리소스 사전 로딩",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447",
+            "KR1299",
+            "KR1307",
+            "KRMAIN",
+            "KRITEM",
+            "KRROGUE"
+          ],
+          "ko_kst": "◆12월 31일 05:00【구매센터 - 고급증명서 구역】갱신(교환 가능 오퍼레이터: 외드레르, 테크노) 리소스 사전 로딩"
+        },
+        {
+          "type": "paragraph",
+          "source": "◆2027年01月01日00:00【跨年欢庆·同心】寻访资源预载",
+          "ko": "◆2027년 01월 01일 00:00【셀레브레이션 한마음】헤드헌팅 리소스 사전 로딩",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447",
+            "KR1299",
+            "KR1307",
+            "KRMAIN",
+            "KRITEM",
+            "KRROGUE"
+          ],
+          "ko_kst": "◆2027년 01월 01일 01:00【셀레브레이션 한마음】헤드헌팅 리소스 사전 로딩"
+        },
+        {
+          "type": "paragraph",
+          "source": "以上活动详情请参照官方相关公告",
+          "ko": "위 이벤트의 상세 내용은 관련 공식 공지를 참고해 주세요.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "◆01月01日04:00集成战略主题【沉沦者的黑流树海】源流堆栈、实践者列表及委托任务更新资源预载",
+          "ko": "◆01월 01일 04:00 통합 전략 테마【침몰자의 흑류수해】원류 스택, 실천자 목록 및 의뢰 임무 갱신 리소스 사전 로딩",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447",
+            "KR1299",
+            "KR1307",
+            "KRMAIN",
+            "KRITEM",
+            "KRROGUE"
+          ],
+          "ko_kst": "◆01월 01일 05:00 통합 전략 테마【침몰자의 흑류수해】원류 스택, 실천자 목록 및 의뢰 임무 갱신 리소스 사전 로딩"
+        },
+        {
+          "type": "paragraph",
+          "source": "◆修复「卫戍协议·规程」中，盟约【远见】在领袖回合作战期间叠加层数时，未正常触发资金获取效果的问题",
+          "ko": "◆「위수 협의·규정」에서 맹약【선견지명】이 리더 라운드 전투 중 중첩될 때 자금 획득 효과가 정상적으로 발동하지 않는 문제 수정",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447",
+            "KR1299",
+            "KR1307",
+            "KRMAIN",
+            "KRITEM",
+            "KRROGUE"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**【卫戍协议调整】**",
+          "ko": "**【위수 협의 조정】**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447",
+            "KR1299",
+            "KR1307",
+            "KRMAIN",
+            "KRITEM",
+            "KRROGUE"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆提升绝境模拟第11至15回合敌人的生命值",
+          "ko": "◆극한 시뮬레이션 제11~15라운드 적의 HP 증가",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447",
+            "KR1299",
+            "KR1307",
+            "KRMAIN",
+            "KRITEM",
+            "KRROGUE"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆提升终极模拟第1至15回合敌人的攻击速度、第3至15回合敌人的移动速度",
+          "ko": "◆초월 시뮬레이션 제1~15라운드 적의 공격 속도, 제3~15라운드 적의 이동 속도 증가",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447",
+            "KR1299",
+            "KR1307",
+            "KRMAIN",
+            "KRITEM",
+            "KRROGUE"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆下调终极模拟第3至4回合敌人的生命值",
+          "ko": "◆초월 시뮬레이션 제3~4라운드 적의 HP 감소",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447",
+            "KR1299",
+            "KR1307",
+            "KRMAIN",
+            "KRITEM",
+            "KRROGUE"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆提升终极模拟第5至15回合敌人的生命值、第7至15回合敌人的攻击力",
+          "ko": "◆초월 시뮬레이션 제5~15라운드 적의 HP, 제7~15라운드 적의 공격력 증가",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447",
+            "KR1299",
+            "KR1307",
+            "KRMAIN",
+            "KRITEM",
+            "KRROGUE"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**闪断补偿：**合成玉*200",
+          "ko": "**일시 중단 보상:** 합성옥×200",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1302",
+            "KRITEM"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**补偿范围：**2026年12月23日20:30更新前所有注册并创建角色的玩家",
+          "ko": "**보상 지급 대상:** 2026년 12월 23일 20:30 업데이트 전까지 등록 및 캐릭터 생성을 완료한 모든 플레이어",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1302",
+            "KRITEM"
+          ],
+          "ko_kst": "**보상 지급 대상:** 2026년 12월 23일 21:30 업데이트 전까지 등록 및 캐릭터 생성을 완료한 모든 플레이어"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "*本次维护不排除延迟开启的可能，如若延迟则请关注官方发布的具体开服时间*",
+          "ko": "*이번 점검은 시작이 지연될 수도 있으므로, 지연 시 공식에서 발표하는 구체적인 서버 개방 시간을 참고해 주세요.*",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "【明日方舟】运营组",
+          "ko": "【명일방주】 운영팀",
+          "align": "right",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "2026年12月23日",
+          "ko": "2026년 12월 23일",
+          "align": "right",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        }
+      ],
+      "titleTranslationBasis": "cn_translation",
+      "titleSourceRefs": [
+        "KR1302"
+      ],
+      "kstVerified": true,
+      "header_ko_kst": "12월 23일 21:30 일시 중단 업데이트 공지"
+    },
+    "2926": {
+      "title_ko": "테스트 컬렉션\n신상 컬렉션 기간 한정 판매",
+      "header_ko": "",
+      "title_source": "忒斯特收藏\\n新装限时上架",
+      "header_source": "",
+      "displayType": 2,
+      "category": 1,
+      "displayTime": "2026-12-23",
+      "blocks": [],
+      "titleTranslationBasis": "official_phrase_adapted_cn",
+      "titleSourceRefs": [
+        "KR1447"
+      ],
+      "kstVerified": true,
+      "posterPeriodKst": {
+        "sourceImage": "https://web.hycdn.cn/announce/images/20261218/fff830a3fafb04d36d11c04278246c63.jpg",
+        "sourceImageFile": "images/20261218-fff830a3fafb04d36d11c04278246c63.jpg",
+        "sourceImageSha256": "96950d95b1c465fa63c0318a0450ceceb048691669befdad8e90b1e8071db146",
+        "cn": [
+          "2026-12-23T20:30:00+08:00",
+          "2027-01-20T03:59:00+08:00"
+        ],
+        "kst": [
+          "2026-12-23T21:30:00+09:00",
+          "2027-01-20T04:59:00+09:00"
+        ],
+        "label_ko": "2026.12.23 21:30 ~ 2027.01.20 04:59"
+      }
+    },
+    "3345": {
+      "title_ko": "테스트 컬렉션\nPart.1",
+      "header_ko": "",
+      "title_source": "忒斯特收藏\\nPart.1",
+      "header_source": "",
+      "displayType": 2,
+      "category": 1,
+      "displayTime": "2026-12-23",
+      "blocks": [],
+      "titleTranslationBasis": "official_terms_cn_content",
+      "titleSourceRefs": [
+        "KR1447"
+      ],
+      "kstVerified": true,
+      "posterPeriodKst": {
+        "sourceImage": "https://web.hycdn.cn/announce/images/20261218/7ec43a9613f72372c30574e77ecf3f97.jpg",
+        "sourceImageFile": "images/20261218-7ec43a9613f72372c30574e77ecf3f97.jpg",
+        "sourceImageSha256": "6bf8cea3a2a2cb509420abb03af67d0caad54fb22e83da96f5c0fdb4e519e0f1",
+        "cn": [
+          "2026-12-23T20:30:00+08:00",
+          "2027-01-20T03:59:00+08:00"
+        ],
+        "kst": [
+          "2026-12-23T21:30:00+09:00",
+          "2027-01-20T04:59:00+09:00"
+        ],
+        "label_ko": "2026.12.23 21:30 ~ 2027.01.20 04:59"
+      }
+    },
+    "3348": {
+      "title_ko": "별들은 잠들기 싫어\n창작 공모 이벤트",
+      "header_ko": "",
+      "title_source": "星星不愿入睡\\n创作征集活动",
+      "header_source": "",
+      "displayType": 2,
+      "category": 4,
+      "displayTime": "2026-12-02",
+      "blocks": [],
+      "titleTranslationBasis": "cn_translation",
+      "titleSourceRefs": [
+        "KRMETA"
+      ],
+      "kstVerified": true
+    },
+    "4830": {
+      "title_ko": "영롱한 소원\n이벤트 개방 예정",
+      "header_ko": "「영롱한 소원」 기념 이벤트 개방 예정",
+      "title_source": "玲珑心愿\\n活动即将开启",
+      "header_source": "「玲珑心愿」纪念活动即将开启",
+      "displayType": 1,
+      "category": 1,
+      "displayTime": "2026-12-23",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261218/c62900b69aa05b437666b5ea2db15649.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**一、「玲珑心愿」纪念活动开启**",
+          "ko": "**1. 「영롱한 소원」 기념 이벤트 기간 한정 개방**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_match",
+          "referenceKeys": [
+            "KR1447"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动时间：**12月23日 20:30 - 2027年01月02日 03:59",
+          "ko": "**이벤트 기간:** 12월 23일 20:30 - 2027년 01월 02일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447"
+          ],
+          "ko_kst": "**이벤트 기간:** 12월 23일 21:30 - 2027년 01월 02일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动说明：**活动期间内，全平台PV播放量达到特定值可解锁特辑/吉时溶月、可交互家具、兔兔礼品盒（使用后随机获得指定养成素材）、作战记录等奖励",
+          "ko": "**이벤트 상세:** 이벤트 기간 중 전체 플랫폼의 PV 조회수가 지정 수치에 도달하면 특집/길시용월, 상호작용 가구 '바니바니 무드등', 바니의 선물상자(사용 시 지정 육성 재료 중 무작위 획득), 작전기록 등의 이벤트 보상을 획득할 수 있습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447",
+            "KRITEM",
+            "KRSKIN"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "◆12月23日21:00，玩家将收到**{R}阿米娅的邮件赠礼{/R}**，邮件有效期10天，发放范围为12月23日21:00前所有注册并创建角色的玩家",
+          "ko": "◆12월 23일 21:00에 플레이어에게 **{R}아미야의 감사의 편지(우편 선물){/R}**가 지급됩니다. 우편 유효 기간은 10일이며, 지급 대상은 12월 23일 21:00 전에 등록 및 캐릭터 생성을 완료한 모든 플레이어입니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447",
+            "KRITEM",
+            "KRSKIN"
+          ],
+          "ko_kst": "◆12월 23일 22:00에 플레이어에게 **{R}아미야의 감사의 편지(우편 선물){/R}**가 지급됩니다. 우편 유효 기간은 10일이며, 지급 대상은 12월 23일 22:00 전에 등록 및 캐릭터 생성을 완료한 모든 플레이어입니다."
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261218/4cd77d82b59c277f7cf24db4e4d71b43.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**二、【忒斯特收藏】系列，新装限时上架**",
+          "ko": "**2. 【테스트 컬렉션】 시리즈 신상 컬렉션 기간 한정 판매**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_match",
+          "referenceKeys": [
+            "KR1447"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动时间：**12月23日 20:30 - 2027年01月20日 03:59",
+          "ko": "**이벤트 기간:** 12월 23일 20:30 - 2027년 01월 20일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447"
+          ],
+          "ko_kst": "**이벤트 기간:** 12월 23일 21:30 - 2027년 01월 20일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动说明：**活动期间以下干员新增时装将在时装商店上架并限时贩售：",
+          "ko": "**이벤트 상세:** 이벤트 기간 중 아래 오퍼레이터의 컬렉션이 기간 한정으로 판매됩니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_match",
+          "referenceKeys": [
+            "KR1447"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}◆【忒斯特收藏】系列 - 驻玉台 - 阿斯卡纶{/R}",
+          "ko": "{R}◆【테스트 컬렉션】 시리즈 - 옥빛 누대 위에 - 아스카론{/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447",
+            "KRSKIN",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}◆【忒斯特收藏】系列 - 溶溶月 - 阿米娅（术师）{/R}",
+          "ko": "{R}◆【테스트 컬렉션】 시리즈 - 일렁이는 달빛 - 아미야(캐스터){/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447",
+            "KRSKIN",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}◆【忒斯特收藏】系列 - 栖玄羽 - 逻各斯{/R}",
+          "ko": "{R}◆【테스트 컬렉션】 시리즈 - 검은 날개 아래 - 로고스{/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447",
+            "KRSKIN",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "◆【忒斯特收藏系列 - 溶溶月 - 阿米娅（术师）】首次发售期间购买该时装将**{R}赠送头像：“兔兔桂花糖”*1{/R}**",
+          "ko": "◆【테스트 컬렉션 시리즈 - 일렁이는 달빛 - 아미야(캐스터)】첫 출시 기간 동안 해당 컬렉션 구매 시 **{R}프로필 '바니 계화사탕'×1을 증정해 드립니다.{/R}**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447",
+            "KRITEM",
+            "KRSKIN"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261218/4b1f689bf7d8d56f2fea2b458b9069a0.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**三、【忒斯特收藏】系列，限时复刻上架**",
+          "ko": "**3. 【테스트 컬렉션】 시리즈 컬렉션 기간 한정 재판매**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_match",
+          "referenceKeys": [
+            "KR1447"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动时间：**12月23日 20:30 - 2027年01月20日 03:59",
+          "ko": "**이벤트 기간:** 12월 23일 20:30 - 2027년 01월 20일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447"
+          ],
+          "ko_kst": "**이벤트 기간:** 12월 23일 21:30 - 2027년 01월 20일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动说明：**活动期间以下干员时装将在时装商店上架并限时贩售：",
+          "ko": "**이벤트 설명:** 이벤트 기간 중 아래 오퍼레이터의 컬렉션이 기간 한정으로 재판매됩니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_match",
+          "referenceKeys": [
+            "KR1447"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}◆【忒斯特收藏】系列 - 无息破局 - 左乐{/R}",
+          "ko": "{R}◆【테스트 컬렉션】 시리즈 - 적막의 파국 - 좌락{/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447",
+            "KRSKIN",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}◆【忒斯特收藏】系列 - 于万千宇宙之中 - 阿米娅（近卫升变状态）{/R}",
+          "ko": "{R}◆【테스트 컬렉션】 시리즈 - 천만 개의 우주 속에서 - 아미야(가드 전환 상태){/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447",
+            "KRSKIN",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}◆【忒斯特收藏】系列 - 轻盈一梦 - 迷迭香{/R}",
+          "ko": "{R}◆【테스트 컬렉션】 시리즈 - 산들바람 같은 꿈 - 로즈몬티스{/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447",
+            "KRSKIN",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "◆时装{R}【忒斯特收藏系列 - 于万千宇宙之中 - 阿米娅（近卫升变状态）】在12月02日版本更新后已新增入场动画及配套语音{/R}，贩售价格调整为：至纯源石*27",
+          "ko": "◆컬렉션 {R}【테스트 컬렉션 시리즈 - 천만 개의 우주 속에서 - 아미야(가드 전환 상태)】에 12월 02일 버전 업데이트 이후 엔트런스 및 음성이 추가되며{/R}, 판매 가격이 순오리지늄×27로 조정됩니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447",
+            "KRITEM",
+            "KRSKIN"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261218/e372dba8012ea2c4f6a34fe0915bbdd7.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}◆【忒斯特收藏】系列 - 寰宇独奏 - 阿米娅（医疗升变状态）{/R}",
+          "ko": "{R}◆【테스트 컬렉션】 시리즈 - 우주에 울리는 독주 - 아미야(메딕 전환 상태){/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1447",
+            "KRSKIN",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "更多活动内容请持续关注《明日方舟》游戏内公告及官方公告。",
+          "ko": "자세한 이벤트 내용은 《명일방주》 게임 내 공지 및 공식 공지를 계속 확인해 주세요.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "【明日方舟】运营组",
+          "ko": "【명일방주】 운영팀",
+          "align": "right",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "2026年12月23日",
+          "ko": "2026년 12월 23일",
+          "align": "right",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        }
+      ],
+      "titleTranslationBasis": "official_terms_cn_content",
+      "titleSourceRefs": [
+        "KR1447"
+      ],
+      "kstVerified": true,
+      "sourceImageClockBlocks": [
+        1,
+        8,
+        18,
+        28
+      ]
+    },
+    "4831": {
+      "title_ko": "【에포크】시리즈\n신상 컬렉션 기간 한정 판매",
+      "header_ko": "",
+      "title_source": "【时代】系列\\n新装限时上架",
+      "header_source": "",
+      "displayType": 2,
+      "category": 1,
+      "displayTime": "2026-12-16",
+      "blocks": [],
+      "titleTranslationBasis": "official_terms_cn_content",
+      "titleSourceRefs": [
+        "KR1279",
+        "KRSKIN"
+      ],
+      "kstVerified": true,
+      "posterPeriodKst": {
+        "sourceImage": "https://web.hycdn.cn/announce/images/20261207/d31fa77a4bd7562eaacb916a1b1a2287.jpg",
+        "sourceImageFile": "images/20261207-d31fa77a4bd7562eaacb916a1b1a2287.jpg",
+        "sourceImageSha256": "f0c643f549665139ac5eda4969c0e57fe6cd0b711635be3948d53b74f04a4f0b",
+        "cn": [
+          "2026-12-16T04:00:00+08:00",
+          "2026-12-30T03:59:00+08:00"
+        ],
+        "kst": [
+          "2026-12-16T05:00:00+09:00",
+          "2026-12-30T04:59:00+09:00"
+        ],
+        "label_ko": "2026.12.16 05:00 ~ 2026.12.30 04:59"
+      }
+    },
+    "4832": {
+      "title_ko": "진실 너머 600미터\n이벤트 헤드헌팅 복각 개방",
+      "header_ko": "",
+      "title_source": "现实之上六百米\\n复刻寻访开启",
+      "header_source": "",
+      "displayType": 2,
+      "category": 1,
+      "displayTime": "2026-12-16",
+      "blocks": [],
+      "titleTranslationBasis": "official_phrase_adapted_cn",
+      "titleSourceRefs": [
+        "KR1279",
+        "KRGACHA"
+      ],
+      "kstVerified": true,
+      "posterPeriodKst": {
+        "sourceImage": "https://web.hycdn.cn/announce/images/20261216/327c47910b7dce0215c903d2fc132825.jpg",
+        "sourceImageFile": "images/20261216-327c47910b7dce0215c903d2fc132825.jpg",
+        "sourceImageSha256": "d603e6de95c43638dd700ce46dc8e429b1348e6d09f2daaea8d4b25d1117ba6e",
+        "cn": [
+          "2026-12-16T16:00:00+08:00",
+          "2026-12-30T03:59:00+08:00"
+        ],
+        "kst": [
+          "2026-12-16T17:00:00+09:00",
+          "2026-12-30T04:59:00+09:00"
+        ],
+        "label_ko": "2026.12.16 17:00 ~ 2026.12.30 04:59"
+      }
+    },
+    "6751": {
+      "title_ko": "12월 24일\n일시 중단 업데이트 공지",
+      "header_ko": "12월 24일 04:20 일시 중단 업데이트 공지",
+      "title_source": "12月24日\\n闪断更新公告",
+      "header_source": "12月24日04:20闪断更新公告",
+      "displayType": 1,
+      "category": 2,
+      "displayTime": "2026-12-24",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "source": "感谢您对《明日方舟》的关注与支持。《明日方舟》计划将于{R}2026年12月24日04:20 ~ 04:30{/R}期间进行服务器闪断更新。届时将造成玩家强制掉线，无法登录等问题。为确保您的游戏内账号数据正常，请在本次闪断更新时提前结束关卡。本次更新给各位玩家带来的不便，敬请谅解！",
+          "ko": "《명일방주》에 보내 주시는 관심과 성원에 감사드립니다. 《명일방주》는 {R}2026년 12월 24일 04:20 ~ 04:30{/R} 동안 서버 일시 중단 업데이트를 진행할 예정입니다. 이로 인해 플레이어가 강제로 접속 종료되거나 로그인할 수 없는 문제가 발생합니다. 게임 내 계정 데이터의 정상적인 보존을 위해 이번 업데이트 전에 스테이지를 미리 종료해 주시기 바랍니다. 이번 업데이트로 불편을 끼쳐 드리는 점 양해 부탁드립니다!",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": [],
+          "ko_kst": "《명일방주》에 보내 주시는 관심과 성원에 감사드립니다. 《명일방주》는 {R}2026년 12월 24일 05:20 ~ 05:30{/R} 동안 서버 일시 중단 업데이트를 진행할 예정입니다. 이로 인해 플레이어가 강제로 접속 종료되거나 로그인할 수 없는 문제가 발생합니다. 게임 내 계정 데이터의 정상적인 보존을 위해 이번 업데이트 전에 스테이지를 미리 종료해 주시기 바랍니다. 이번 업데이트로 불편을 끼쳐 드리는 점 양해 부탁드립니다!"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**闪断更新时间：**",
+          "ko": "**일시 중단 업데이트 시간:**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1302",
+            "KR1447",
+            "KRSKIN",
+            "KRITEM"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "2026年12月24日04:20 ~ 04:30 期间",
+          "ko": "2026년 12월 24일 04:20 ~ 04:30 동안",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": [],
+          "ko_kst": "2026년 12월 24일 05:20 ~ 05:30 동안"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**更新内容：**",
+          "ko": "**주요 업데이트 사항:**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1302",
+            "KR1447",
+            "KRSKIN",
+            "KRITEM"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆修复时装【忒斯特收藏系列 - 栖玄羽 - 逻各斯】的动态形象中部分动画效果未按预期播放的问题",
+          "ko": "◆의상【테스트 컬렉션 시리즈 - 검은 날개 아래 - 로고스】의 동적 이미지에서 일부 애니메이션 효과가 의도대로 재생되지 않는 문제 수정",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1302",
+            "KR1447",
+            "KRSKIN",
+            "KRITEM"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**闪断补偿：**合成玉*200",
+          "ko": "**일시 중단 보상:** 합성옥×200",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1302",
+            "KR1447",
+            "KRSKIN",
+            "KRITEM"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**补偿范围：**2026年12月24日04:20更新前所有注册并创建角色的玩家",
+          "ko": "**보상 지급 대상:** 2026년 12월 24일 04:20 업데이트 전까지 등록 및 캐릭터 생성을 완료한 모든 플레이어",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1302",
+            "KR1447",
+            "KRSKIN",
+            "KRITEM"
+          ],
+          "ko_kst": "**보상 지급 대상:** 2026년 12월 24일 05:20 업데이트 전까지 등록 및 캐릭터 생성을 완료한 모든 플레이어"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "*本次维护不排除延迟开启的可能，如若延迟则请关注官方发布的具体开服时间*",
+          "ko": "*이번 점검은 시작이 지연될 수도 있으므로, 지연 시 공식에서 발표하는 구체적인 서버 개방 시간을 참고해 주세요.*",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "【明日方舟】运营组",
+          "ko": "【명일방주】 운영팀",
+          "align": "right",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "2026年12月24日",
+          "ko": "2026년 12월 24일",
+          "align": "right",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        }
+      ],
+      "titleTranslationBasis": "cn_translation",
+      "titleSourceRefs": [
+        "KR1302"
+      ],
+      "kstVerified": true,
+      "header_ko_kst": "12월 24일 05:20 일시 중단 업데이트 공지"
+    },
+    "6764": {
+      "title_ko": "「제작팀 통신」\n#72호",
+      "header_ko": "제작팀 통신 #72호",
+      "title_source": "「制作组通讯」\\n#72期",
+      "header_source": "制作组通讯#72期",
+      "displayType": 1,
+      "category": 2,
+      "displayTime": "2026-12-22",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "source": "感谢大家一直以来对《明日方舟》的关注与支持，很高兴和大家再次见面。在本期制作组通讯发布之际，SideStory「未许之地」复刻已经开启，欢迎大家体验，同时也再次感谢大家对于SideStory「星星不愿入睡」的喜爱与支持。",
+          "ko": "늘 《명일방주》에 보내 주시는 여러분의 관심과 성원에 감사드리며, 다시 만나 뵙게 되어 기쁩니다. 이번 제작팀 통신 공개 시점에 SideStory 「허락받지 못한 땅」 복각 이벤트가 이미 개방되었으니 즐겨 주시기 바랍니다. 또한 SideStory 「별들은 잠들기 싫어」에 보내 주신 사랑과 성원에 다시 한번 감사드립니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1279",
+            "KR1299",
+            "KR1302",
+            "KRGACHA",
+            "KRITEM",
+            "KRMAIN",
+            "KRROGUE"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": " ",
+          "ko": " ",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "以下，则是本次制作组通讯为大家带来的最新一期的相关活动及版本内容：",
+          "ko": "이어서 이번 제작팀 통신에서 전해 드리는 최신 이벤트 및 버전 관련 내용은 다음과 같습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261218/9a2503113df3eac33add84eab16e6890.png"
+        },
+        {
+          "type": "paragraph",
+          "source": "**【通讯节点·一】 **",
+          "ko": "**【통신 노드·1】 **",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "●怎样切割木料才更省力？怎样酿土豆酒才更好喝？在魔王缺位的如今，到底又该如何生活？",
+          "ko": "●어떻게 목재를 잘라야 힘이 덜 들까? 어떻게 감자술을 빚어야 더 맛있을까? 마왕이 부재한 지금, 대체 어떻게 살아가야 할까?",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "卡兹戴尔的居民将各自的问题交给知识圣殿，日常的琐事与古老的历史一同涌入巫妖的丝线。",
+          "ko": "카즈델의 주민들은 저마다의 질문을 지식의 성전에 맡기고, 일상의 사소한 일들과 오래된 역사가 함께 리치의 실로 흘러 들어간다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "可当越来越多的萨卡兹开始呼唤同一个名字，谁还听得见那些各不相同的心愿？",
+          "ko": "하지만 갈수록 많은 살카즈가 하나의 이름을 부르기 시작한다면, 서로 다른 그 소원들은 대체 누가 들을 수 있을까?",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "传说——那个宏伟而光荣、许诺着梦中家园的传说，能否为他们指明方向？",
+          "ko": "전설, 그 웅장하고 영광스러우며 꿈속의 고향을 약속하는 전설이 과연 그들에게 길을 가리켜 줄 수 있을까?",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "又或者，明日仍要由每一个活着的人亲自回答。",
+          "ko": "혹은, 내일은 살아 있는 모든 이가 직접 답해야 할지도 모른다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "●SideStory「再造霸迩萨」限时活动将于2027年1月上旬开启，该活动除包含全新活动关卡与剧情外，新干员和新时装以及相关主题家具也将伴随本次活动登场及上架。",
+          "ko": "●SideStory 「바에르사의 재건」 기간 한정 이벤트가 2027년 1월 상순 개방됩니다. 새로운 이벤트 스테이지와 스토리 외에도 신규 오퍼레이터, 신규 의상 및 관련 테마 가구가 이번 이벤트와 함께 등장하고 판매될 예정입니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261218/442cbc4b9747e51ac74ecb3c46c2f178.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**【通讯节点·二】 **",
+          "ko": "**【통신 노드·2】 **",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "●集成战略主题【沉沦者的黑流树海】内容拓展二将于1月上旬开启，本次内容拓展将包含全新结局、关卡、分队、保密等级、生命游戏节点等内容，还将限时推出预设模式，玩家使用预设参数可体验相似的集成战略对局，更多内容请关注后续官方自媒体相关介绍。",
+          "ko": "●통합 전략 테마【침몰자의 흑류수해】콘텐츠 확장 2가 1월 상순 개방됩니다. 이번 콘텐츠 확장에는 새로운 엔딩, 스테이지, 분대, 기밀 등급, 생명 게임 노드 등의 콘텐츠가 포함됩니다. 또한 기간 한정으로 프리셋 모드가 추가되며, 플레이어는 지정된 파라미터를 사용하여 유사한 통합 전략 게임을 체험할 수 있습니다. 자세한 내용은 향후 공식 SNS의 관련 소개를 참고해 주세요.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1279",
+            "KR1299",
+            "KR1302",
+            "KRGACHA",
+            "KRITEM",
+            "KRMAIN",
+            "KRROGUE"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261218/42e05583d69a94286512814b7ea75c75.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**【通讯节点·三】 **",
+          "ko": "**【통신 노드·3】 **",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "●危机合约#6「弹雨作战」将于1月中旬开启，除开放全新的指标及关卡以外，活动中还将加入全新时装、赛季家具等奖励以供获取。同时玩家还可在本次新赛季中完成相关挑战获取对应赛季的蚀刻章。",
+          "ko": "●위기협약 #6 「탄우 작전」이 1월 중순 개방됩니다. 새로운 지표와 스테이지 개방 외에도 신규 의상, 시즌 가구 등의 보상이 추가됩니다. 또한 플레이어는 이번 신규 시즌의 관련 도전을 달성하여 해당 시즌의 훈장을 획득할 수 있습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1279",
+            "KR1299",
+            "KR1302",
+            "KRGACHA",
+            "KRITEM",
+            "KRMAIN",
+            "KRROGUE"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261218/e20795cab944bffa51e5a1e99a0b31ec.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**【通讯节点·四】 **",
+          "ko": "**【통신 노드·4】 **",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "●SideStory「雅赛努斯复仇记」复刻活动将于1月中旬开启，【在凝固的时光中探寻】限时寻访将同期进行复刻，该活动同期上架的家具也将限时复刻。此外，还将有【时代】系列全新时装在本次复刻活动中上架贩售。",
+          "ko": "●SideStory 「아테누스 복수록」 복각 이벤트가 1월 중순 개방됩니다. 【얼어붙은 시간 속에서의 탐색】 기간 한정 헤드헌팅도 같은 기간 복각되며, 당시 판매되었던 가구도 기간 한정으로 복각됩니다. 이외에도 【에포크】 시리즈 신규 의상이 이번 복각 이벤트에서 판매됩니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1279",
+            "KR1299",
+            "KR1302",
+            "KRGACHA",
+            "KRITEM",
+            "KRMAIN",
+            "KRROGUE"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**注意：**",
+          "ko": "**주의:**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "本次复刻活动关卡将继承玩家此前的活动关卡进度及首次掉落进度；",
+          "ko": "이번 복각 이벤트 스테이지에는 플레이어의 기존 이벤트 스테이지 진행도 및 최초 드롭 진행도가 계승됩니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1279",
+            "KR1299",
+            "KR1302",
+            "KRGACHA",
+            "KRITEM",
+            "KRMAIN",
+            "KRROGUE"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "本次复刻活动结束后该活动关卡将常驻至【曲谱】；",
+          "ko": "이번 복각 이벤트가 종료된 후 해당 이벤트 스테이지는 【악보】에 상시 수록됩니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1279",
+            "KR1299",
+            "KR1302",
+            "KRGACHA",
+            "KRITEM",
+            "KRMAIN",
+            "KRROGUE"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "本次复刻活动中部分无法重复获得的活动奖励将在重复获得时按照对应比例兑换为【情报凭证】，【情报凭证】兑换比例可参照活动中相应【情报凭证转换规则】；",
+          "ko": "이번 복각 이벤트에서 중복 획득할 수 없는 일부 이벤트 보상은 중복 획득 시 해당 비율에 따라 【정보증명서】로 교환되며, 【정보증명서】 교환 비율은 이벤트 내 관련 【정보증명서 변환 규칙】을 참고해 주세요.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1279",
+            "KR1299",
+            "KR1302",
+            "KRGACHA",
+            "KRITEM",
+            "KRMAIN",
+            "KRROGUE"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "【情报凭证】商店内物品将在活动开启时在原有的商品数量上进行叠加补货及新增其他商品。",
+          "ko": "【정보증명서】 상점 내 물품은 이벤트 개방 시 기존 상품 수량에 추가 재입고되며, 기타 상품도 신규 추가됩니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1279",
+            "KR1299",
+            "KR1302",
+            "KRGACHA",
+            "KRITEM",
+            "KRMAIN",
+            "KRROGUE"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261218/9f9f4a622fa0b9bdd3a2673767819892.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**【通讯节点·五】 **",
+          "ko": "**【통신 노드·5】 **",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "●「卫戍协议·规程·序列I」协议更新将于1月下旬开启，本次更新在新增盟约、策略、装备等内容的同时还将轮换、调整部分内容，更多内容请关注后续游戏内【协议数据库】及官方自媒体相关介绍。",
+          "ko": "●「위수 협의·규정·시퀀스 I」협의 업데이트가 1월 하순 개방됩니다. 이번 업데이트에서는 신규 맹약, 전략, 장비 등의 콘텐츠가 추가되고 일부 콘텐츠가 순환·조정됩니다. 자세한 내용은 향후 게임 내 【협의 데이터베이스】 및 공식 SNS의 관련 소개를 참고해 주세요.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1279",
+            "KR1299",
+            "KR1302",
+            "KRGACHA",
+            "KRITEM",
+            "KRMAIN",
+            "KRROGUE"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "最后，感谢大家阅读本期制作组通讯，以下为本次的制作组通讯奖励：",
+          "ko": "끝으로 이번 제작팀 통신을 읽어 주신 여러분께 감사드리며, 이번 제작팀 통신 보상은 다음과 같습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**奖励内容：**合成玉*200、全新装置*5",
+          "ko": "**보상 내용:** 합성옥×200, 리뉴얼 장치×5",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1279",
+            "KR1299",
+            "KR1302",
+            "KRGACHA",
+            "KRITEM",
+            "KRMAIN",
+            "KRROGUE"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**发放时间：**12月22日17:00（邮件领取有效期：7日）",
+          "ko": "**지급 시간:** 12월 22일 17:00(우편 수령 유효 기간: 7일)",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": [],
+          "ko_kst": "**지급 시간:** 12월 22일 18:00(우편 수령 유효 기간: 7일)"
+        },
+        {
+          "type": "paragraph",
+          "source": "**发放范围：**12月22日17:00前所有注册并创建角色的玩家",
+          "ko": "**지급 대상:** 12월 22일 17:00 전까지 등록 및 캐릭터 생성을 완료한 모든 플레이어",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": [],
+          "ko_kst": "**지급 대상:** 12월 22일 18:00 전까지 등록 및 캐릭터 생성을 완료한 모든 플레이어"
+        },
+        {
+          "type": "paragraph",
+          "source": " ",
+          "ko": " ",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": " ",
+          "ko": " ",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "*制作组通讯并不代表版本更新及活动最终内容，详细活动计划与版本更新内容等请以届时相关公告为准*",
+          "ko": "*제작팀 통신은 버전 업데이트 및 이벤트의 최종 내용을 대변하지 않으며, 상세 이벤트 계획과 버전 업데이트 내용 등은 해당 시점의 관련 공지를 기준으로 합니다.*",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": " ",
+          "ko": " ",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": " ",
+          "ko": " ",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": " ",
+          "ko": " ",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "《明日方舟》制作组",
+          "ko": "《명일방주》 제작팀",
+          "align": "right",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "2026年12月22日",
+          "ko": "2026년 12월 22일",
+          "align": "right",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        }
+      ],
+      "titleTranslationBasis": "cn_translation",
+      "titleSourceRefs": [
+        "KR1302"
+      ],
+      "kstVerified": true
+    },
+    "7573": {
+      "title_ko": "커널 헤드헌팅\n오퍼레이터 획득 확률 UP",
+      "header_ko": "",
+      "title_source": "中坚寻访\\n干员出率上升",
+      "header_source": "",
+      "displayType": 2,
+      "category": 1,
+      "displayTime": "2026-12-10",
+      "blocks": [],
+      "titleTranslationBasis": "official_terms_cn_content",
+      "titleSourceRefs": [
+        "KRMETA",
+        "KRMAIN"
+      ],
+      "kstVerified": true,
+      "posterPeriodKst": {
+        "sourceImage": "https://web.hycdn.cn/announce/images/20261209/4b2cdee2aa477ba05407d1d10e80c626.png",
+        "sourceImageFile": "images/20261209-4b2cdee2aa477ba05407d1d10e80c626.png",
+        "sourceImageSha256": "d1c537b24cf98bc8008878607b0130355327822332b2ad8fe23f7baae5198d1a",
+        "cn": [
+          "2026-12-10T04:00:00+08:00",
+          "2026-12-24T03:59:00+08:00"
+        ],
+        "kst": [
+          "2026-12-10T05:00:00+09:00",
+          "2026-12-24T04:59:00+09:00"
+        ],
+        "label_ko": "2026.12.10 05:00 ~ 2026.12.24 04:59"
+      }
+    },
+    "7574": {
+      "title_ko": "【허락받지 못한 땅】\n복각 개방 예정",
+      "header_ko": "SideStory 「허락받지 못한 땅」 복각 개방 예정",
+      "title_source": "【未许之地】\\n复刻即将开启",
+      "header_source": "SideStory「未许之地」复刻即将开启",
+      "displayType": 1,
+      "category": 1,
+      "displayTime": "2026-12-11",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261207/400f5f0fd548ffd6d5f8b86753c4c9d5.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**一、SideStory「未许之地」限时复刻开启**",
+          "ko": "**1. SideStory 「허락받지 못한 땅」 이벤트 기간 한정 재개방**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动时间：**12月16日 04:00 - 12月30日 03:59",
+          "ko": "**이벤트 기간:** 12월 16일 04:00 - 12월 30일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KROPERATOR",
+            "KRGACHA"
+          ],
+          "ko_kst": "**이벤트 기간:** 12월 16일 05:00 - 12월 30일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "**解锁条件：**通关主线1-10",
+          "ko": "**개방 조건:** 메인 스테이지 1-10 클리어",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_match",
+          "referenceKeys": [
+            "KR1279"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动说明：**活动期间将开放「未许之地」活动关卡，玩家可通过活动关卡作战、完成相关活动任务以及活动商店获取相关活动奖励",
+          "ko": "**이벤트 상세:** 이벤트 기간 중 【허락받지 못한 땅】 이벤트 스테이지가 개방되며, 해당 이벤트 스테이지 클리어를 통해 관련 임무를 달성하고 이벤트 상점에서 보상을 획득할 수 있습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动关卡开启时间：**",
+          "ko": "**스테이지 개방 기간:**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**◆「天空生活展会」&「逃离哥伦比亚」：**12月16日 04:00 - 12月26日 03:59",
+          "ko": "**◆「하늘 생활 전시회」&「컬럼비아 대탈출」:** 12월 16일 04:00 - 12월 26일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KRGACHA"
+          ],
+          "ko_kst": "**◆「하늘 생활 전시회」&「컬럼비아 대탈출」:** 12월 16일 05:00 - 12월 26일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261207/2a3612dd808f64955ef47dfbb7b56579.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**【浮空舱检修单】**",
+          "ko": "**【공중선실 점검표】**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_match",
+          "referenceKeys": [
+            "KR1279"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动说明：**活动期间，玩家可通过活动关卡作战完成【浮空舱检修单】中相关任务获取奖励",
+          "ko": "**이벤트 상세:** 이벤트 기간 중 이벤트 스테이지 클리어를 통해 【공중선실 점검표】 관련 임무를 달성하고 보상을 획득할 수 있습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_match",
+          "referenceKeys": [
+            "KR1279"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**主要奖励：**活动干员{R}【★★★★★：天空盒】{/R}、{R}【天空生活体验舱】家具（部分）{/R}、模组养成材料、「天空氧气瓶」等",
+          "ko": "**주요 보상:** 이벤트 보상 오퍼레이터 {R}【★★★★★: 스카이박스】{/R}, {R}【하늘 생활 체험캡슐】 테마 가구(일부){/R}, 모듈 육성 재료, 하늘 산소통 등",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**【平流层售楼处】**",
+          "ko": "**【성층권 분양센터】**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**开放时间：**12月16日 04:00 - 12月30日 03:59",
+          "ko": "**개방 기간:** 12월 16일 04:00 - 12월 30일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KROPERATOR",
+            "KRGACHA"
+          ],
+          "ko_kst": "**개방 기간:** 12월 16일 05:00 - 12월 30일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "**兑换说明：**活动期间，玩家可通过活动关卡作战及【浮空舱检修单】获取「天空氧气瓶」，消耗「天空氧气瓶」来交易【平流层售楼处】中物品",
+          "ko": "**이벤트 상세:** 이벤트 스테이지 및 【공중선실 점검표】를 통해 【하늘 산소통】을 획득할 수 있으며, 이를 소모하여 【성층권 분양센터】의 상품을 교환할 수 있습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**主要物品：**{R}【天空盒】信物{/R}、{R}【天空生活体验舱】家具（部分）{/R}、{R}寻访凭证{/R}、高级养成素材、龙门币、作战记录等",
+          "ko": "**주요 물품:**{R}【스카이박스】 증표{/R}, {R}【하늘 생활 체험캡슐】 테마 가구(일부){/R}, {R}헤드헌팅 허가증{/R}, 고급 육성 재료, 용문폐, 작전기록 등",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**注意：**",
+          "ko": "**주의:**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}◆本次复刻活动对应蚀刻章套组的相关蚀刻章中，部分蚀刻章的获取条件将进行相应调整，完成相应条件可获取活动对应蚀刻章。由于部分蚀刻章获取条件进行调整，部分已参与过之前活动并满足现蚀刻章获取条件的玩家将在上线时立即获得相应蚀刻章{/R}",
+          "ko": "{R}◆이번 복각 이벤트 관련 훈장 세트의 일부 훈장 획득 조건이 조정되며, 해당 조건을 달성하면 이벤트 관련 훈장을 획득할 수 있습니다. 일부 훈장 획득 조건이 조정되므로 기존 이벤트에 참여했으며 현재의 훈장 획득 조건을 만족한 일부 플레이어는 접속 시 해당 훈장을 즉시 획득합니다.{/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}◆本次复刻活动结束后，活动对应蚀刻章套组的相关蚀刻章无法通过【曲谱】或其他任何渠道再次进行获取{/R}",
+          "ko": "{R}◆이번 복각 이벤트 종료 후 이벤트 관련 훈장 세트의 훈장은 【악보】 또는 그 밖의 어떠한 경로로도 다시 획득할 수 없습니다.{/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KROPERATOR",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆本次复刻活动为轻量化复刻，活动关卡将继承玩家此前的活动关卡进度、首次掉落进度",
+          "ko": "◆이번 복각 이벤트는 경량화 복각이며, 이벤트 스테이지에는 플레이어의 이전 이벤트 스테이지 진행도와 최초 드롭 진행도가 계승됩니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KROPERATOR",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆本次复刻活动中部分无法重复获得的活动奖励将在重复获得时按照对应比例兑换为【情报凭证】，【情报凭证】兑换比例可参照活动中相应【情报凭证转换规则】",
+          "ko": "◆이번 복각 이벤트에서 중복 획득할 수 없는 일부 이벤트 보상은 중복 획득 시 해당 비율에 따라 【정보증명서】로 교환되며, 【정보증명서】 교환 비율은 이벤트 내 관련 【정보증명서 변환 규칙】을 참고해 주세요.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KROPERATOR",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆【情报凭证】商店内物品将在活动开启时在原有的商品数量上进行叠加补货及新增其他商品",
+          "ko": "◆【정보증명서】 상점 내 물품은 이벤트 개방 시 기존 상품 수량에 추가 재입고되며, 기타 상품도 신규 추가됩니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KROPERATOR",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆本次活动关卡内【娜斯提】、【响石】、【天空盒】信赖获取提升",
+          "ko": "◆이번 이벤트 스테이지에서 【내스티】, 【케언】, 【스카이박스】의 신뢰도 획득량이 증가합니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KROPERATOR",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆本次活动结束后，该活动关卡将于12月30日04:00常驻至【曲谱】",
+          "ko": "◆이번 이벤트 종료 후 해당 이벤트 스테이지는 12월 30일 04:00부터 【악보】에 상시 수록됩니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KROPERATOR",
+            "KRGACHA"
+          ],
+          "ko_kst": "◆이번 이벤트 종료 후 해당 이벤트 스테이지는 12월 30일 05:00부터 【악보】에 상시 수록됩니다."
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261207/92c94632fd0d75a7ff78892bf6569f23.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**二、【现实之上六百米】限时寻访复刻开启**",
+          "ko": "**2. 【진실 너머 600미터】 이벤트 헤드헌팅 복각 개방**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动时间：**12月16日 16:00 - 12月30日 03:59",
+          "ko": "**이벤트 기간:** 12월 16일 16:00 - 12월 30일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KROPERATOR",
+            "KRGACHA"
+          ],
+          "ko_kst": "**이벤트 기간:** 12월 16일 17:00 - 12월 30일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动说明：**活动期间【现实之上六百米】限时寻访开启，该寻访中以下干员获得概率提升",
+          "ko": "**이벤트 설명:** 이벤트 기간 중 이벤트 헤드헌팅 【진실 너머 600미터】가 개방되며, 본 헤드헌팅을 통해 아래 지정 오퍼레이터를 획득할 확률이 상승합니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_match",
+          "referenceKeys": [
+            "KR1279"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}★★★★★★：娜斯提（占6★出率的50%）{/R}",
+          "ko": "{R}★★★★★★: 내스티(6★ 등장 확률 중 50%){/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KROPERATOR",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}★★★★★： 响石 / 嘉辛塔（占5★出率的50%）{/R}",
+          "ko": "{R}★★★★★: 케언 / 재신타(5★ 등장 확률 중 50%){/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KROPERATOR",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**注意：**本次活动【现实之上六百米】寻访为【标准寻访】，卡池内可出现的干员也将与最新一期的常驻【标准寻访】保持一致；如果连续150次没有获得该限时寻访中出率上升的六星干员，则下一次招募到的六星干员必定为该限时寻访中出率上升的六星干员",
+          "ko": "**주의:** 【진실 너머 600미터】는 【표준 헤드헌팅】입니다. 해당 헤드헌팅에서 출현 가능한 오퍼레이터는 최신 상시 【표준 헤드헌팅】과 동일합니다. 헤드헌팅에서 연속 150회 동안 확률 UP 6★ 오퍼레이터를 획득하지 못한 경우, 그다음에 획득하는 6★ 오퍼레이터는 확률 UP 6★ 오퍼레이터로 확정됩니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261207/786201c03d6871354af45d33119f2442.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**三、【时代】系列，新装限时上架**",
+          "ko": "**3. 【에포크】 시리즈 신상 컬렉션 기간 한정 판매**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动时间：**12月16日 04:00 - 12月30日 03:59",
+          "ko": "**이벤트 기간:** 12월 16일 04:00 - 12월 30일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KROPERATOR",
+            "KRGACHA"
+          ],
+          "ko_kst": "**이벤트 기간:** 12월 16일 05:00 - 12월 30일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动说明：**活动期间以下干员新增时装将在时装商店上架并限时贩售：",
+          "ko": "**이벤트 상세:** 이벤트 기간 중 아래 오퍼레이터의 컬렉션이 기간 한정으로 판매됩니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}◆【时代】系列 - 探天 - 天空盒{/R}",
+          "ko": "{R}◆【에포크】 시리즈 - 하늘 탐색 - 스카이박스{/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KROPERATOR",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261207/bd11ddb9bd586e09aba56952f3a1209a.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**四、主题家具限时复刻获取**",
+          "ko": "**4. 테마 가구 기간 한정 복각 획득**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动说明：**活动期间将限时复刻【天空生活体验舱】系列 ",
+          "ko": "**이벤트 설명:** 이벤트 기간 중 【하늘 생활 체험캡슐】 시리즈를 기간 한정으로 다시 획득할 수 있습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**获取方式：**",
+          "ko": "**획득 방법:**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KROPERATOR",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆「未许之地」活动奖励及兑换（部分）",
+          "ko": "◆「허락받지 못한 땅」이벤트 보상 및 교환(일부)",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆家具商店限时售卖（部分）",
+          "ko": "◆가구 상점 기간 한정 판매(일부)",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆家具商店售卖时间：12月16日 04:00 - 12月30日 03:59",
+          "ko": "◆가구 상점 판매 기간: 12월 16일 04:00 - 12월 30일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1279",
+            "KRITEM",
+            "KROPERATOR",
+            "KRGACHA"
+          ],
+          "ko_kst": "◆가구 상점 판매 기간: 12월 16일 05:00 - 12월 30일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "更多活动内容请持续关注《明日方舟》游戏内公告及官方公告。",
+          "ko": "자세한 이벤트 내용은 《명일방주》 게임 내 공지 및 공식 공지를 계속 확인해 주세요.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "【明日方舟】运营组",
+          "ko": "【명일방주】 운영팀",
+          "align": "right",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "2026年12月11日",
+          "ko": "2026년 12월 11일",
+          "align": "right",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        }
+      ],
+      "titleTranslationBasis": "official_phrase_adapted_cn",
+      "titleSourceRefs": [
+        "KR1279"
+      ],
+      "kstVerified": true,
+      "sourceImageClockBlocks": [
+        10,
+        29,
+        38,
+        44
+      ]
+    },
+    "8201": {
+      "title_ko": "연말연시 기념\n이벤트 개방 예정",
+      "header_ko": "연말연시 기념 기간 한정 이벤트 개방 예정",
+      "title_source": "跨年纪念\\n活动即将开启",
+      "header_source": "跨年纪念限时活动即将开启",
+      "displayType": 1,
+      "category": 1,
+      "displayTime": "2026-12-21",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261218/a934683c7686100722113704bbc466fe.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**一、跨年纪念，限时签到活动开启**",
+          "ko": "**1. 연말연시 기념, 기간 한정 출석 이벤트 개방**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动时间：**12月30日 04:00 - 2027年01月09日 03:59",
+          "ko": "**이벤트 기간:** 12월 30일 04:00 - 2027년 01월 09일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": [],
+          "ko_kst": "**이벤트 기간:** 12월 30일 05:00 - 2027년 01월 09일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动说明：**活动期间内，玩家累计签到7日可获得纪念家具、应急理智浓缩液、合成玉等活动奖励",
+          "ko": "**이벤트 설명:** 이벤트 기간 중 플레이어는 7일간 누적 출석하여 기념 가구, 긴급 이성 강화 회복제, 합성옥 등의 이벤트 보상을 획득할 수 있습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": " ",
+          "ko": " ",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "累计签到第一日：龙门币*30000、应急理智浓缩液*1",
+          "ko": "누적 출석 1일: 용문폐×30000, 긴급 이성 강화 회복제×1",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "累计签到第二日：招聘许可*5、芯片助剂*1",
+          "ko": "누적 출석 2일: 모집 허가증×5, 칩 첨가제×1",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "累计签到第三日：技巧概要·卷1*30、合成玉*200",
+          "ko": "누적 출석 3일: 스킬개론 제1권×30, 합성옥×200",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "累计签到第四日：技巧概要·卷2*20、{R}家具【“欢庆时分”气球】*1{/R}",
+          "ko": "누적 출석 4일: 스킬개론 제2권×20, {R}가구【“축하의 순간” 풍선】×1{/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "累计签到第五日：家具零件*300、中级作战记录*20",
+          "ko": "누적 출석 5일: 가구 부품×300, 중급작전기록×20",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "累计签到第六日：赤金*20、模组数据块*1",
+          "ko": "누적 출석 6일: 순금×20, 모듈 데이터 칩×1",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "累计签到第七日：加急许可*5、技巧概要·卷3*8",
+          "ko": "누적 출석 7일: 즉시 완료 허가증×5, 스킬개론 제3권×8",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**注意：**本次签到活动中领取的【应急理智浓缩液】到期时间请以游戏内显示为准",
+          "ko": "**주의:** 이번 출석 이벤트에서 수령한 【긴급 이성 강화 회복제】의 유효 기간은 게임 내 표시를 기준으로 합니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261218/ae6a160eb21ece4b12030fd256db4032.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**二、【跨年欢庆·中坚】限时寻访开启**",
+          "ko": "**2. 【커널 셀레브레이션】 기간 한정 헤드헌팅 개방**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KR1299",
+            "KRGACHA",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动时间：**12月24日 04:00 - 2027年01月07日 03:59",
+          "ko": "**이벤트 기간:** 12월 24일 04:00 - 2027년 01월 07일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KR1299",
+            "KRGACHA",
+            "KROPERATOR"
+          ],
+          "ko_kst": "**이벤트 기간:** 12월 24일 05:00 - 2027년 01월 07일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动说明：**活动期间【跨年欢庆·中坚】限时寻访开启，该寻访中首次招募到的六星干员必定为【中坚寻访】中未获得过的六星干员之一：",
+          "ko": "**이벤트 상세:** 이벤트 기간 동안 【커널 셀레브레이션】이 개방됩니다. 최초로 획득하는 6★ 오퍼레이터는 【커널 헤드헌팅】 중 이전에 획득하지 못한 6★ 오퍼레이터 중 한 명입니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KR1299",
+            "KRGACHA",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}能天使、推进之王、伊芙利特、艾雅法拉、安洁莉娜、闪灵、夜莺、星熊、塞雷娅、银灰、斯卡蒂、陈、黑、赫拉格、麦哲伦、莫斯提马、煌、阿、刻俄柏、风笛、傀影、温蒂、早露、铃兰、棘刺、森蚺、史尔特尔、瑕光、泥岩、山、空弦、嵯峨、异客、凯尔希、卡涅利安、帕拉斯、水月、琴柳、远牙、焰尾、灵知、老鲤、澄闪、菲亚梅塔、号角、艾丽妮、黑键、多萝西{/R}",
+          "ko": "{R}엑시아 · 시즈 · 이프리트 · 에이야퍄들라 · 안젤리나 · 샤이닝 · 나이팅게일 · 호시구마 · 사리아 · 실버애쉬 · 스카디 · 첸 · 슈바르츠 · 헬라그 · 마젤란 · 모스티마 · 블레이즈 · 아 · 케오베 · 백파이프 · 팬텀 · 위디 · 로사 · 스즈란 · 쏜즈 · 유넥티스 · 수르트 · 블레미샤인 · 머드락 · 마운틴 · 아르케토 · 사가 · 패신저 · 켈시 · 카넬리안 · 팔라스 · 미즈키 · 사일라흐 · 파투스 · 플레임테일 · 노시스 · 리 · 골든글로우 · 피아메타 · 혼 · 아이린 · 에벤홀츠 · 도로시{/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KR1299",
+            "KRGACHA",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": " ",
+          "ko": " ",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**【跨年欢庆·中坚】说明**",
+          "ko": "**【커널 셀레브레이션】 상세 안내**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1299",
+            "KR1307",
+            "KR1305",
+            "KRGACHA",
+            "KRITEM"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆在【跨年欢庆·中坚】系列寻访中，首次获得的六星干员必定为可出现的干员中未获得过的六星中坚干员。如果可出现的六星干员均已获得，则首次获得的六星干员为可出现的六星中坚干员中的一位",
+          "ko": "◆【커널 셀레브레이션】 중 최초로 획득하는 6★ 오퍼레이터는 출현 가능한 6★ 커널 오퍼레이터 중 획득하지 못한 오퍼레이터입니다. 출현 가능한 6★를 모두 보유하고 있을 경우, 최초로 획득하는 6★ 오퍼레이터는 출현 가능한 6★ 커널 오퍼레이터 중 한 명입니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1299",
+            "KR1307",
+            "KR1305",
+            "KRGACHA",
+            "KRITEM"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆在任意两个不同的【跨年欢庆·中坚】寻访中，没有获得六星干员的累计次数不会累计，该次数会因为【跨年欢庆·中坚】的结束而清零。因为累计次数而增加的获得概率，不会应用于接下来任意一次【跨年欢庆·中坚】寻访",
+          "ko": "◆동일하지 않은 두 【커널 셀레브레이션】 간에는 6★ 오퍼레이터를 획득하지 못한 횟수가 누적되지 않으며, 해당 횟수는 【커널 셀레브레이션】이 끝날 때 초기화됩니다. 횟수 누적으로 인해 증가한 획득 확률은 다음에 진행되는 어떠한 【커널 셀레브레이션】에도 적용되지 않습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1299",
+            "KR1307",
+            "KR1305",
+            "KRGACHA",
+            "KRITEM"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆【跨年欢庆·中坚】寻访中，没有获得六星干员的抽取次数不会累计/应用到其他任意寻访，与其他任意寻访的已有累计次数互不影响",
+          "ko": "◆【커널 셀레브레이션】 중 6★ 오퍼레이터를 획득하지 못한 횟수는 다른 어떠한 헤드헌팅에도 누적·적용되지 않으며, 다른 헤드헌팅의 기존 누적 횟수와 상호 영향을 주지 않습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1299",
+            "KR1307",
+            "KR1305",
+            "KRGACHA",
+            "KRITEM"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**注意：**",
+          "ko": "**주의:**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KR1299",
+            "KRGACHA",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆【跨年欢庆·中坚】寻访中可出现的六星、五星、四星干员均为【中坚寻访】范围内的干员，通过【跨年欢庆·中坚】寻访获得干员时，将附赠通用凭证和中坚信物（重复获得相同干员时附赠）",
+          "ko": "◆【커널 셀레브레이션】 중 출현하는 6★, 5★, 4★ 오퍼레이터는 【커널 헤드헌팅】에서 출현 가능한 오퍼레이터이며, 오퍼레이터 획득 시 범용증명서와 커널 증표를 증정해 드립니다(동일한 오퍼레이터 획득 시 증정).",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1299",
+            "KR1307",
+            "KR1305",
+            "KRGACHA",
+            "KRITEM"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261218/27c564cfb0b18c4866c1858385250679.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**三、跨年纪念，【跨年欢庆·同心】限时寻访开启**",
+          "ko": "**3. 연말연시 기념, 【셀레브레이션 한마음】 기간 한정 헤드헌팅 개방**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KR1299",
+            "KRGACHA",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动时间：**2027年01月01日 00:00 - 01月15日 03:59",
+          "ko": "**이벤트 기간:** 2027년 01월 01일 00:00 - 01월 15일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KR1299",
+            "KRGACHA",
+            "KROPERATOR"
+          ],
+          "ko_kst": "**이벤트 기간:** 2027년 01월 01일 01:00 - 01월 15일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动说明：**活动期间【跨年欢庆·同心】限时寻访开启，该寻访中首次招募到的六星干员必定为开服起至【现实之上六百米】期间标准寻访中未获得过的六星干员之一：",
+          "ko": "**이벤트 상세:** 이벤트 기간 동안 【셀레브레이션 한마음】이 개방됩니다. 최초로 획득하는 6★ 오퍼레이터는 서버 오픈 후부터 【진실 너머 600미터】까지의 표준 헤드헌팅에서 출현 가능한 6★ 오퍼레이터 중 획득하지 못한 오퍼레이터입니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KR1299",
+            "KRGACHA",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}鸿雪、玛恩纳、白铁、斥罪、焰影苇草、林、仇白、伊内丝、霍尔海雅、圣约送葬人、提丰、琳琅诗怀雅、涤火杰西卡、赫德雷、薇薇安娜、锏、莱伊、左乐、阿斯卡纶、逻各斯、乌尔比安、妮芙、娜仁图亚、维娜·维多利亚、忍冬、引星棘刺、烛煌、隐德来希、死芒、Mon3tr、蕾缪安、酒神、司霆惊蛰、遥、真言、圣聆初雪、娜斯提{/R}",
+          "ko": "{R}파죰카 · 무에나 · 스테인리스 · 페넌스 · 리드 더 플레임 섀도우 · 린 · 치우바이 · 이네스 · 오올헤약 · 이그제큐터 디 엑스 포에데레 · 티폰 · 스와이어 디 엘리건트 위트 · 제시카 더 리버레이티드 · 외드레르 · 비비아나 · 데겐블레허 · 레이 · 좌락 · 아스카론 · 로고스 · 울피아누스 · 님프 · 나란투야 · 비나 빅토리아 · 불피스폴리아 · 쏜즈 더 로드스타 · 블레이즈 디 이그나이팅 스파크 · 엔텔레키아 · 네크라스 · Mon3tr · 르무엔 · 트라고디아 · 레이즈 더 썬더브링어 · 하루카 · 만트라 · 프라마닉스 더 프레리타 · 내스티{/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KR1299",
+            "KRGACHA",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": " ",
+          "ko": " ",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**注意：**",
+          "ko": "**주의:**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KR1299",
+            "KRGACHA",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆【跨年欢庆·同心】为【跨年欢庆寻访】系列寻访",
+          "ko": "◆【셀레브레이션 한마음】은 【셀레브레이션 헤드헌팅】 시리즈로 분류됩니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1299",
+            "KR1307",
+            "KR1305",
+            "KRGACHA",
+            "KRITEM"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**{R}◆【跨年欢庆寻访】详细说明请参照相关卡池公告说明{/R}**",
+          "ko": "**{R}◆【셀레브레이션 헤드헌팅】에 대한 상세 안내는 해당 헤드헌팅 공지를 참고해 주세요.{/R}**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1299",
+            "KR1307",
+            "KR1305",
+            "KRGACHA",
+            "KRITEM"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261218/c9a6ae7e895e4e94ed3055f7074463d3.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**四、跨年纪念，新年组合包限时上架**",
+          "ko": "**4. 연말연시 기념, 신년 패키지 기간 한정 판매**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KR1299",
+            "KRGACHA",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动说明：**活动期间，采购中心将限时售卖以下组合包",
+          "ko": "**이벤트 상세:** 이벤트 기간 중 게임 내 【구매센터】를 통해 다음 패키지가 기간 한정으로 판매됩니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1299",
+            "KR1307",
+            "KR1305",
+            "KRGACHA",
+            "KRITEM"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": " ",
+          "ko": " ",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**[新年寻访组合包·中坚]（限购两次）**",
+          "ko": "**[스페셜 헤드헌팅·커널](2회 한정 판매)**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1299",
+            "KR1307",
+            "KR1305",
+            "KRGACHA",
+            "KRITEM"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**售卖时间：**12月24日 04:00 - 2027年01月07日 03:59",
+          "ko": "**판매 기간:** 12월 24일 04:00 - 2027년 01월 07일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ],
+          "ko_kst": "**판매 기간:** 12월 24일 05:00 - 2027년 01월 07일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "**组合包内容：**十连中坚寻访凭证*1",
+          "ko": "**패키지 구성:** 커널 헤드헌팅 10회 허가증×1",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261218/0addb8ac513058e6e110ef2a48679382.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**[新年寻访组合包]（限购两次）**",
+          "ko": "**[로도스 아일랜드 헤드헌팅 팩](2회 한정 판매)**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1299",
+            "KR1307",
+            "KR1305",
+            "KRGACHA",
+            "KRITEM"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**售卖时间：**2027年01月01日 00:00 - 01月15日 03:59",
+          "ko": "**판매 기간:** 2027년 01월 01일 00:00 - 01월 15일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ],
+          "ko_kst": "**판매 기간:** 2027년 01월 01일 01:00 - 01월 15일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "**售卖说明：**玩家在购买该寻访组合包时，需选择一项定制选项进行购买，定制选项如下：",
+          "ko": "**판매 설명:** 플레이어는 해당 헤드헌팅 패키지 구매 시 맞춤 선택지 중 하나를 선택해 구매해야 합니다. 맞춤 선택지는 아래와 같습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": " ",
+          "ko": " ",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}α类新年寻访凭证  （六星干员仅出现：伊内丝、司霆惊蛰、隐德来希）{/R}",
+          "ko": "{R}스페셜 헤드헌팅 허가증 α (획득 가능한 6★ 오퍼레이터: 이네스, 레이즈 더 썬더브링어, 엔텔레키아만 해당){/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1299",
+            "KR1307",
+            "KR1305",
+            "KRGACHA",
+            "KRITEM"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}β类新年寻访凭证  （六星干员仅出现：怒潮凛冬、锏、引星棘刺）{/R}",
+          "ko": "{R}스페셜 헤드헌팅 허가증 β (획득 가능한 6★ 오퍼레이터: 지마 더 레이징 타이드, 데겐블레허, 쏜즈 더 로드스타만 해당){/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1299",
+            "KR1307",
+            "KR1305",
+            "KRGACHA",
+            "KRITEM"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}γ类新年寻访凭证  （六星干员仅出现：玛恩纳、焰影苇草、异客）{/R}",
+          "ko": "{R}스페셜 헤드헌팅 허가증 γ (획득 가능한 6★ 오퍼레이터: 무에나, 리드 더 플레임 섀도우, 패신저만 해당){/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1299",
+            "KR1307",
+            "KR1305",
+            "KRGACHA",
+            "KRITEM"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": " ",
+          "ko": " ",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "玩家在定制完成且购买成功后将获得对应的定制寻访凭证，使用该寻访凭证后将进行一次【新年特别十连寻访】并从定制寻访凭证内出现的六星干员中随机必得一位 ",
+          "ko": "플레이어는 맞춤 선택을 완료하고 구매에 성공하면 해당 맞춤 헤드헌팅 허가증을 획득합니다. 사용 시 【스페셜 헤드헌팅 10회】를 1회 진행하며, 해당 맞춤 허가증에 명시된 획득 가능한 6★ 오퍼레이터 중 무작위로 한 명을 확정 획득할 수 있습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1299",
+            "KR1307",
+            "KR1305",
+            "KRGACHA",
+            "KRITEM"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": " ",
+          "ko": " ",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**【新年特别十连寻访】说明**",
+          "ko": "**【스페셜 헤드헌팅 10회】설명**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆该新年寻访组合包只能选择其中一种定制选项进行购买。且限购两次，一经购买，无法修改",
+          "ko": "◆이 로도스 아일랜드 헤드헌팅 팩는 맞춤 선택지 중 한 종류만 선택하여 구매할 수 있습니다. 또한 구매 횟수는 2회로 제한되며, 구매 후에는 변경할 수 없습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆该寻访为【新年特别十连寻访】，在任何一个【新年特别十连寻访】中，没有获得六星干员的抽取次数不会累计/应用到任意一次【标准寻访】，与【标准寻访】中的已有累计次数互不影响",
+          "ko": "◆해당 헤드헌팅은 【스페셜 헤드헌팅 10회】으로, 어떠한 【스페셜 헤드헌팅 10회】에서든 6성 오퍼레이터를 획득하지 못한 모집 횟수는 어떠한 【표준 헤드헌팅】에도 누적되거나 적용되지 않으며, 【표준 헤드헌팅】의 기존 누적 횟수와 상호 영향을 주지 않습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆在【新年特别十连寻访】中，10次寻访内必定获得六星干员，可获得的六星干员各不相同，以各【新年特别十连寻访】列表为准",
+          "ko": "◆【스페셜 헤드헌팅 10회】에서는 10회 헤드헌팅 이내에 반드시 6성 오퍼레이터를 획득합니다. 획득 가능한 6성 오퍼레이터는 서로 다르며, 각각의 【스페셜 헤드헌팅 10회】목록을 기준으로 합니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": " ",
+          "ko": " ",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**注意：**",
+          "ko": "**주의:**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "◆新年特别十连寻访凭证**{R}使用期限截止至：2027年02月19日03:59{/R}**",
+          "ko": "◆스페셜 헤드헌팅 10회 허가증의 **{R}유효기간: 2027년 02월 19일 03:59까지{/R}**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1299",
+            "KR1307",
+            "KR1305",
+            "KRGACHA",
+            "KRITEM"
+          ],
+          "ko_kst": "◆스페셜 헤드헌팅 10회 허가증의 **{R}유효기간: 2027년 02월 19일 04:59까지{/R}**"
+        },
+        {
+          "type": "paragraph",
+          "source": "◆新年特别十连寻访凭证只能使用一次，使用后会自动抽取【新年特别十连寻访】",
+          "ko": "◆스페셜 헤드헌팅 10회 허가증은 1회만 사용할 수 있으며, 사용 후 자동으로 【스페셜 헤드헌팅 10회】모집이 진행됩니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆**{R}超出期限但仍未使用的情况下，该新年特别十连寻访凭证将会在过期后从仓库内销毁{/R}**，请务必在使用期限前使用新年特别十连寻访凭证",
+          "ko": "◆**{R}사용 기한이 지난 뒤까지 사용하지 않으면 해당 스페셜 헤드헌팅 10회 허가증은 만료 후 창고에서 삭제됩니다.{/R}** 반드시 사용 기한 전에 스페셜 헤드헌팅 10회 허가증을 사용해 주세요.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": " ",
+          "ko": " ",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**除定制寻访凭证内必得一位六星干员外，【新年特别十连寻访】随机抽取概率公示如下：**",
+          "ko": "**맞춤 헤드헌팅 허가증에서 반드시 획득하는 6성 오퍼레이터 한 명을 제외한 【스페셜 헤드헌팅 10회】무작위 모집 확률은 다음과 같습니다.**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "六星干员：2%",
+          "ko": "6성 오퍼레이터: 2%",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "五星干员：8%",
+          "ko": "5성 오퍼레이터: 8%",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "四星干员：50%",
+          "ko": "4성 오퍼레이터: 50%",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "三星干员：40%",
+          "ko": "3성 오퍼레이터: 40%",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261218/7fefd65aa31a9da68e478b509d922442.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**[罗德岛新年组合包]**",
+          "ko": "**[로도스 아일랜드 스페셜 팩]**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1299",
+            "KR1307",
+            "KR1305",
+            "KRGACHA",
+            "KRITEM"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**售卖时间：**2027年01月01日 00:00 - 01月15日 03:59",
+          "ko": "**판매 기간:** 2027년 01월 01일 00:00 - 01월 15일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ],
+          "ko_kst": "**판매 기간:** 2027년 01월 01일 01:00 - 01월 15일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "**组合包内容：**至纯源石*51、十连寻访凭证*1、合成玉*2100、模组数据块*4",
+          "ko": "**패키지 구성:** 순오리지늄×51, 헤드헌팅 10회 허가증×1, 합성옥×2100, 모듈 데이터 칩×4",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**[高级特训组合包]**",
+          "ko": "**[고급 특훈 패키지]**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1299",
+            "KR1307",
+            "KR1305",
+            "KRGACHA",
+            "KRITEM"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**售卖时间：**2027年01月01日 00:00 - 01月29日 03:59",
+          "ko": "**판매 기간:** 2027년 01월 01일 00:00 - 01월 29일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ],
+          "ko_kst": "**판매 기간:** 2027년 01월 01일 01:00 - 01월 29일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "**组合包内容：{R}资深干员特训邀请函*2、高级资深干员特训邀请函*1{/R}**",
+          "ko": "**패키지 구성:{R}특별 채용 특훈 초대장×2, 고급 특별 채용 특훈 초대장×1{/R}**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KRITEM",
+            "KR1299",
+            "KR1307"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "**高级资深干员特训邀请函：**使用该邀请函后可选择一名任意等级，但未晋升至精英阶段2的6星干员直接晋升至精英阶段2，等级1。干员晋升后不会返还已投入的养成资源",
+          "ko": "**고급 특별 채용 특훈 초대장:** 해당 초대장을 사용하여 레벨에 관계없이 2차 정예화를 진행하지 않은 6성 오퍼레이터를 선택해 바로 2차 정예화 1레벨로 승급시킬 수 있습니다. 정예화 진행 후 이미 사용한 육성 재료는 반환하지 않습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1299",
+            "KR1307",
+            "KR1305",
+            "KRGACHA",
+            "KRITEM"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "更多活动内容请持续关注《明日方舟》游戏内公告及官方公告。",
+          "ko": "자세한 이벤트 내용은 《명일방주》 게임 내 공지 및 공식 공지를 계속 확인해 주세요.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "【明日方舟】运营组",
+          "ko": "【명일방주】 운영팀",
+          "align": "right",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "2026年12月21日",
+          "ko": "2026년 12월 21일",
+          "align": "right",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        }
+      ],
+      "titleTranslationBasis": "cn_translation",
+      "titleSourceRefs": [
+        "KR1299",
+        "KR1307"
+      ],
+      "kstVerified": true,
+      "sourceImageClockBlocks": [
+        1,
+        39,
+        47
+      ]
+    },
+    "8202": {
+      "title_ko": "셀레브레이션 한마음\n기간 한정 헤드헌팅 개방",
+      "header_ko": "【셀레브레이션 한마음】 기간 한정 헤드헌팅 개방 예정",
+      "title_source": "跨年欢庆·同心\\n限时寻访开启",
+      "header_source": "【跨年欢庆·同心】限时寻访即将开启",
+      "displayType": 1,
+      "category": 1,
+      "displayTime": "2026-12-21",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261218/27c564cfb0b18c4866c1858385250679.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动时间：**2027年01月01日 00:00 - 01月15日 03:59",
+          "ko": "**이벤트 기간:** 2027년 01월 01일 00:00 - 01월 15일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KRGACHA",
+            "KROPERATOR"
+          ],
+          "ko_kst": "**이벤트 기간:** 2027년 01월 01일 01:00 - 01월 15일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动说明：**活动期间【跨年欢庆·同心】限时寻访开启，该寻访中首次招募到的六星干员必定为开服起至【现实之上六百米】期间标准寻访中未获得过的六星干员之一：",
+          "ko": "**이벤트 상세:** 이벤트 기간 동안 【셀레브레이션 한마음】이 개방됩니다. 최초로 획득하는 6★ 오퍼레이터는 서버 오픈 후부터 【진실 너머 600미터】까지의 표준 헤드헌팅에서 출현 가능한 6★ 오퍼레이터 중 획득하지 못한 오퍼레이터입니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1307",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}鸿雪、玛恩纳、白铁、斥罪、焰影苇草、林、仇白、伊内丝、霍尔海雅、圣约送葬人、提丰、琳琅诗怀雅、涤火杰西卡、赫德雷、薇薇安娜、锏、莱伊、左乐、阿斯卡纶、逻各斯、乌尔比安、妮芙、娜仁图亚、维娜·维多利亚、忍冬、引星棘刺、烛煌、隐德来希、死芒、Mon3tr、蕾缪安、酒神、司霆惊蛰、遥、真言、圣聆初雪、娜斯提{/R}",
+          "ko": "{R}파죰카 · 무에나 · 스테인리스 · 페넌스 · 리드 더 플레임 섀도우 · 린 · 치우바이 · 이네스 · 오올헤약 · 이그제큐터 디 엑스 포에데레 · 티폰 · 스와이어 디 엘리건트 위트 · 제시카 더 리버레이티드 · 외드레르 · 비비아나 · 데겐블레허 · 레이 · 좌락 · 아스카론 · 로고스 · 울피아누스 · 님프 · 나란투야 · 비나 빅토리아 · 불피스폴리아 · 쏜즈 더 로드스타 · 블레이즈 디 이그나이팅 스파크 · 엔텔레키아 · 네크라스 · Mon3tr · 르무엔 · 트라고디아 · 레이즈 더 썬더브링어 · 하루카 · 만트라 · 프라마닉스 더 프레리타 · 내스티{/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KRGACHA",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": " ",
+          "ko": " ",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**注意：**",
+          "ko": "**주의:**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KRGACHA",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆【跨年欢庆·同心】为【跨年欢庆寻访】系列寻访",
+          "ko": "◆【셀레브레이션 한마음】은 【셀레브레이션 헤드헌팅】 시리즈로 분류됩니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_phrase_adapted_cn",
+          "referenceKeys": [
+            "KR1307",
+            "KRGACHA"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆【跨年欢庆·同心】寻访中可出现的六星、五星、四星干员范围均为开服起至【现实之上六百米】期间标准寻访内的干员",
+          "ko": "◆【셀레브레이션 한마음】헤드헌팅에 등장할 수 있는 6성, 5성, 4성 오퍼레이터는 모두 게임 서비스 개시 이후 【진실 너머 600미터】 기간까지의 표준 헤드헌팅에서 등장하는 오퍼레이터입니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KRGACHA",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": " ",
+          "ko": " ",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": " ",
+          "ko": " ",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**【跨年欢庆寻访】说明**",
+          "ko": "**【셀레브레이션 헤드헌팅】설명**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KRGACHA",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆在【跨年欢庆寻访】系列寻访中，首次获得的6星干员必定为可出现的干员中未获得过的6星干员。如果可出现的6星干员均已获得，则首次获得的6星干员为可出现的6星干员中的一位",
+          "ko": "◆【셀레브레이션 헤드헌팅】 시리즈 헤드헌팅에서 최초로 획득하는 6성 오퍼레이터는 반드시 등장 가능한 6성 오퍼레이터 중 이전에 획득한 적 없는 오퍼레이터입니다. 등장 가능한 6성 오퍼레이터를 모두 이미 획득했다면 최초로 획득하는 6성은 등장 가능한 6성 오퍼레이터 중 한 명입니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KRGACHA",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": " ",
+          "ko": " ",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "◆在【跨年欢庆寻访】中，如果连续50次没有获得6星干员，则下一次获得6星干员的概率将从原本2%提升至4%，如果该次还没有寻访到6星干员，则下一次寻访获得6星的概率由4%提升到6%。依此类推，每次提高2%获得6星干员的概率，直至达到100%时必定获得6星干员",
+          "ko": "◆【셀레브레이션 헤드헌팅】에서 연속 50회 동안 6성 오퍼레이터를 획득하지 못하면 다음 6성 오퍼레이터 획득 확률은 기존 2%에서 4%로 상승합니다. 해당 모집에서도 6성 오퍼레이터를 획득하지 못하면 다음 헤드헌팅에서 6성 오퍼레이터를 획득할 확률이 4%에서 6%로 상승합니다. 이와 같은 방식으로 6성 오퍼레이터 획득 확률이 매회 2%씩 증가하여 100%에 도달하면 반드시 6성 오퍼레이터를 획득합니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KRGACHA",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": " ",
+          "ko": " ",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "◆在**任意两个不同的**【跨年欢庆寻访】中，没有获得6星干员的累计次数不会累计，该次数会因为【跨年欢庆寻访】的结束而清零。因为累计次数而增加的获得概率，不会应用于接下来任意一次【跨年欢庆寻访】",
+          "ko": "◆**서로 다른 두** 【셀레브레이션 헤드헌팅】사이에서 6성 오퍼레이터를 획득하지 못한 누적 횟수는 이월되지 않으며, 그 횟수는 【셀레브레이션 헤드헌팅】종료 시 초기화됩니다. 누적 횟수로 인해 증가한 획득 확률은 이후의 어떠한 【셀레브레이션 헤드헌팅】에도 적용되지 않습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KRGACHA",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": " ",
+          "ko": " ",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "◆【跨年欢庆寻访】中，没有获得6星干员的抽取次数不会累计/应用到其他任意寻访，与其他任意寻访的已有累计次数互不影响",
+          "ko": "◆【셀레브레이션 헤드헌팅】에서 6성 오퍼레이터를 획득하지 못한 모집 횟수는 다른 어떠한 헤드헌팅에도 누적되거나 적용되지 않으며, 다른 헤드헌팅의 기존 누적 횟수와 상호 영향을 주지 않습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KRGACHA",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "** 注意：**",
+          "ko": "** 주의:**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KRGACHA",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "◆任何时候在任意一个【跨年欢庆寻访】中获得6星干员，下一次在【跨年欢庆寻访】中获得6星干员的概率将恢复到2%",
+          "ko": "◆언제든 어떠한 【셀레브레이션 헤드헌팅】에서 6성 오퍼레이터를 획득하면, 다음 【셀레브레이션 헤드헌팅】의 6성 오퍼레이터 획득 확률은 다시 2%로 돌아갑니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KRGACHA",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": " ",
+          "ko": " ",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "【跨年欢庆寻访】随机抽取概率公示如下：",
+          "ko": "【셀레브레이션 헤드헌팅】의 무작위 모집 확률은 다음과 같습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KRGACHA",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "六星干员：2%",
+          "ko": "6성 오퍼레이터: 2%",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KRGACHA",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "五星干员：8%",
+          "ko": "5성 오퍼레이터: 8%",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KRGACHA",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "四星干员：50%",
+          "ko": "4성 오퍼레이터: 50%",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KRGACHA",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": "三星干员：40%",
+          "ko": "3성 오퍼레이터: 40%",
+          "align": "left",
+          "links": [],
+          "translationBasis": "official_terms_cn_content",
+          "referenceKeys": [
+            "KR1307",
+            "KRGACHA",
+            "KROPERATOR"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "source": " ",
+          "ko": " ",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": " ",
+          "ko": " ",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "更多活动内容请持续关注《明日方舟》游戏内公告及官方公告。",
+          "ko": "자세한 이벤트 내용은 《명일방주》 게임 내 공지 및 공식 공지를 계속 확인해 주세요.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": " ",
+          "ko": " ",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "【明日方舟】运营组",
+          "ko": "【명일방주】 운영팀",
+          "align": "right",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "2026年12月21日",
+          "ko": "2026년 12월 21일",
+          "align": "right",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        }
+      ],
+      "titleTranslationBasis": "official_terms_cn_content",
+      "titleSourceRefs": [
+        "KR1307",
+        "KRGACHA"
+      ],
+      "kstVerified": true
+    },
+    "8297": {
+      "title_ko": "《별의 소원을 편지에 담아》\n웹 이벤트 개방",
+      "header_ko": "",
+      "title_source": "《星愿入笺》\\n网页活动开启",
+      "header_source": "",
+      "displayType": 2,
+      "category": 4,
+      "displayTime": "2026-12-23",
+      "blocks": [],
+      "titleTranslationBasis": "cn_translation",
+      "titleSourceRefs": [
+        "KRMETA",
+        "KR1447"
+      ],
+      "kstVerified": true,
+      "posterPeriodKst": {
+        "sourceImage": "https://web.hycdn.cn/announce/images/20261223/572f6c23259d88280fbd2acc0dbba944.png",
+        "sourceImageFile": "images/20261223-572f6c23259d88280fbd2acc0dbba944.png",
+        "sourceImageSha256": "e31827ad9f7a687420521339f308c9b1987b5c2d5ade1daf40db21069b2376f3",
+        "cn": [
+          "2026-12-23T20:00:00+08:00",
+          "2027-01-23T03:59:00+08:00"
+        ],
+        "kst": [
+          "2026-12-23T21:00:00+09:00",
+          "2027-01-23T04:59:00+09:00"
+        ],
+        "label_ko": "2026.12.23 21:00 ~ 2027.01.23 04:59"
+      }
+    },
+    "9114": {
+      "title_ko": "PC 원클릭 스크린샷\n기능 이용 관련 안내",
+      "header_ko": "《명일방주》 PC 클라이언트 원클릭 스크린샷 기능 이용 관련 안내",
+      "title_source": "PC端一键截图\\n功能使用声明",
+      "header_source": "《明日方舟》PC端一键截图功能使用声明",
+      "displayType": 1,
+      "category": 2,
+      "displayTime": "2026-11-01",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "source": "在使用PC端一键截图功能时，请您遵守《{L}用户协议{/L}》与《{L}隐私政策{/L}》的相关约定。",
+          "ko": "PC 클라이언트의 원클릭 스크린샷 기능 이용 시 《{L}이용자 약관{/L}》 및 《{L}개인정보 보호정책{/L}》 관련 약정에 따라 주시기 바랍니다.",
+          "align": "left",
+          "links": [
+            "https://user.hypergryph.com/protocol/plain/ak/service",
+            "https://user.hypergryph.com/protocol/plain/ak/privacy"
+          ],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "您在使用PC端一键截图功能时知悉并同意以下内容：",
+          "ko": "PC 클라이언트의 원클릭 스크린샷 기능을 이용함으로써 귀하는 아래 내용을 숙지하고 동의합니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "1. 该功能由您本人主动触发，截图仅供您个人留存，并保存在您的电脑本地，不会上传至游戏服务器，请妥善保管截图文件；",
+          "ko": "1. 이 기능은 이용자가 직접 실행하며, 스크린샷은 개인 보관 용도로만 사용할 수 있습니다. 파일은 이용자의 PC에 로컬 저장되고 게임 서버로 업로드되지 않으므로 스크린샷 파일을 잘 보관해 주세요.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "2. 游戏中部分界面可能包含您个人及/或他人的个人信息。请注意，未经他人同意，请勿使用一键截图功能截取并保存他人信息，使用一键截图功能前请检查画面中是否出现相关信息；",
+          "ko": "2. 게임의 일부 화면에는 귀하 또는 타인의 개인정보가 포함될 수 있습니다. 타인의 동의 없이 원클릭 스크린샷 기능으로 타인의 정보를 촬영하거나 저장하지 마십시오. 기능 사용 전 해당 정보가 화면에 표시되는지 확인해 주세요.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "3. 请勿将使用本功能截取的内容用于骚扰、侵权、造谣、欺诈等不当用途；",
+          "ko": "3. 이 기능으로 촬영한 내용물을 괴롭힘, 권리 침해, 허위 소문 유포, 사기 등 부적절한 용도로 사용하지 마십시오.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "4. 不得通过一键截图功能截取保存部分自定义摆放玩法或可编辑内容中摆放、编辑、展示的违法违规内容，包括但不限于色情低俗、血腥暴力、赌博、歧视、侮辱诽谤、侵犯他人合法权益及其他在法律法规和用户协议中禁止的或不适宜的内容；",
+          "ko": "4. 원클릭 스크린샷 기능을 사용해 일부 사용자 맞춤 배치 게임 모드 또는 편집 가능한 콘텐츠에 배치·편집·전시된 불법·위반 콘텐츠를 촬영하여 저장해서는 안 됩니다. 여기에는 음란하거나 저속한 콘텐츠, 유혈 폭력, 도박, 차별, 모욕 및 명예훼손, 타인의 적법한 권익 침해, 기타 법률·법규와 이용자 약관에서 금지하거나 부적절한 콘텐츠가 포함되며 이에 한정되지 않습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        },
+        {
+          "type": "paragraph",
+          "source": "5. 如您违反《{L}用户协议{/L}》《{L}隐私政策{/L}》及上述条款约定或相关法律法规规定，我们将视情况采取限制功能、封禁账号等措施，并保留依法向有关司法机关或行政机关处理的权利。",
+          "ko": "5. 귀하가 《{L}이용자 약관{/L}》, 《{L}개인정보 보호정책{/L}》 및 위 약정 또는 관련 법률·법규를 위반할 경우, 당사는 상황에 따라 기능 제한, 계정 이용 정지 등의 조치를 취하며 관련 사법기관 또는 행정기관에 적법하게 이관하여 처리할 권리를 보유합니다.",
+          "align": "left",
+          "links": [
+            "https://user.hypergryph.com/protocol/plain/ak/service",
+            "https://user.hypergryph.com/protocol/plain/ak/privacy"
+          ],
+          "translationBasis": "cn_translation",
+          "referenceKeys": []
+        }
+      ],
+      "titleTranslationBasis": "cn_translation",
+      "titleSourceRefs": [
+        "KRPOLICY",
+        "KRMAIN"
+      ],
+      "kstVerified": true
+    },
+    "9117": {
+      "title_ko": "테스트 컬렉션\nPart.2",
+      "header_ko": "",
+      "title_source": "忒斯特收藏\\nPart.2",
+      "header_source": "",
+      "displayType": 2,
+      "category": 1,
+      "displayTime": "2026-12-23",
+      "blocks": [],
+      "titleTranslationBasis": "official_terms_cn_content",
+      "titleSourceRefs": [
+        "KR1447",
+        "KRSKIN"
+      ],
+      "kstVerified": true,
+      "posterPeriodKst": {
+        "sourceImage": "https://web.hycdn.cn/announce/images/20261218/4d7e43c39640f1a1964a47f1490e65af.jpg",
+        "sourceImageFile": "images/20261218-4d7e43c39640f1a1964a47f1490e65af.jpg",
+        "sourceImageSha256": "7733a22bf5851636ce6d620df8bde4d0a993c8a687a1ee2448f61d0f160e107e",
+        "cn": [
+          "2026-12-23T20:30:00+08:00",
+          "2027-01-20T03:59:00+08:00"
+        ],
+        "kst": [
+          "2026-12-23T21:30:00+09:00",
+          "2027-01-20T04:59:00+09:00"
+        ],
+        "label_ko": "2026.12.23 21:30 ~ 2027.01.20 04:59"
+      }
+    }
+  },
+  "validation": {
+    "entries": 19,
+    "articleCount": 10,
+    "totalBlocks": 329,
+    "nonEmptyTranslatedParagraphs": 225,
+    "inlineImages": 21,
+    "numberAlignmentReview": [
+      {
+        "cid": "2037",
+        "paragraph": 1,
+        "source_numbers": [],
+        "ko_numbers": [
+          "3"
+        ]
+      },
+      {
+        "cid": "4830",
+        "paragraph": 1,
+        "source_numbers": [],
+        "ko_numbers": [
+          "1"
+        ]
+      },
+      {
+        "cid": "4830",
+        "paragraph": 5,
+        "source_numbers": [],
+        "ko_numbers": [
+          "2"
+        ]
+      },
+      {
+        "cid": "4830",
+        "paragraph": 12,
+        "source_numbers": [],
+        "ko_numbers": [
+          "3"
+        ]
+      },
+      {
+        "cid": "6764",
+        "paragraph": 3,
+        "source_numbers": [],
+        "ko_numbers": [
+          "1"
+        ]
+      },
+      {
+        "cid": "6764",
+        "paragraph": 10,
+        "source_numbers": [],
+        "ko_numbers": [
+          "2"
+        ]
+      },
+      {
+        "cid": "6764",
+        "paragraph": 11,
+        "source_numbers": [
+          "1"
+        ],
+        "ko_numbers": [
+          "2",
+          "1"
+        ]
+      },
+      {
+        "cid": "6764",
+        "paragraph": 12,
+        "source_numbers": [],
+        "ko_numbers": [
+          "3"
+        ]
+      },
+      {
+        "cid": "6764",
+        "paragraph": 14,
+        "source_numbers": [],
+        "ko_numbers": [
+          "4"
+        ]
+      },
+      {
+        "cid": "6764",
+        "paragraph": 21,
+        "source_numbers": [],
+        "ko_numbers": [
+          "5"
+        ]
+      },
+      {
+        "cid": "7574",
+        "paragraph": 1,
+        "source_numbers": [],
+        "ko_numbers": [
+          "1"
+        ]
+      },
+      {
+        "cid": "7574",
+        "paragraph": 22,
+        "source_numbers": [],
+        "ko_numbers": [
+          "2",
+          "600"
+        ]
+      },
+      {
+        "cid": "7574",
+        "paragraph": 24,
+        "source_numbers": [],
+        "ko_numbers": [
+          "600"
+        ]
+      },
+      {
+        "cid": "7574",
+        "paragraph": 27,
+        "source_numbers": [
+          "150"
+        ],
+        "ko_numbers": [
+          "600",
+          "6",
+          "6",
+          "6",
+          "150"
+        ]
+      },
+      {
+        "cid": "7574",
+        "paragraph": 28,
+        "source_numbers": [],
+        "ko_numbers": [
+          "3"
+        ]
+      },
+      {
+        "cid": "7574",
+        "paragraph": 32,
+        "source_numbers": [],
+        "ko_numbers": [
+          "4"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 1,
+        "source_numbers": [],
+        "ko_numbers": [
+          "1"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 4,
+        "source_numbers": [
+          "30000",
+          "1"
+        ],
+        "ko_numbers": [
+          "1",
+          "1",
+          "30000"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 5,
+        "source_numbers": [
+          "5",
+          "1"
+        ],
+        "ko_numbers": [
+          "2",
+          "5",
+          "1"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 6,
+        "source_numbers": [
+          "1",
+          "30",
+          "200"
+        ],
+        "ko_numbers": [
+          "3",
+          "1",
+          "30",
+          "200"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 7,
+        "source_numbers": [
+          "2",
+          "20",
+          "1"
+        ],
+        "ko_numbers": [
+          "4",
+          "2",
+          "20",
+          "1"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 8,
+        "source_numbers": [
+          "300",
+          "20"
+        ],
+        "ko_numbers": [
+          "5",
+          "300",
+          "20"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 9,
+        "source_numbers": [
+          "20",
+          "1"
+        ],
+        "ko_numbers": [
+          "6",
+          "20",
+          "1"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 10,
+        "source_numbers": [
+          "5",
+          "3",
+          "8"
+        ],
+        "ko_numbers": [
+          "7",
+          "5",
+          "3",
+          "8"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 12,
+        "source_numbers": [],
+        "ko_numbers": [
+          "2"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 14,
+        "source_numbers": [],
+        "ko_numbers": [
+          "6",
+          "6"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 17,
+        "source_numbers": [],
+        "ko_numbers": [
+          "6",
+          "6",
+          "6",
+          "6",
+          "6"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 18,
+        "source_numbers": [],
+        "ko_numbers": [
+          "6"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 19,
+        "source_numbers": [],
+        "ko_numbers": [
+          "6"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 21,
+        "source_numbers": [],
+        "ko_numbers": [
+          "6",
+          "5",
+          "4"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 22,
+        "source_numbers": [],
+        "ko_numbers": [
+          "3"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 24,
+        "source_numbers": [],
+        "ko_numbers": [
+          "6",
+          "6",
+          "600"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 29,
+        "source_numbers": [],
+        "ko_numbers": [
+          "4"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 31,
+        "source_numbers": [],
+        "ko_numbers": [
+          "2"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 33,
+        "source_numbers": [
+          "1"
+        ],
+        "ko_numbers": [
+          "10",
+          "1"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 34,
+        "source_numbers": [],
+        "ko_numbers": [
+          "2"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 37,
+        "source_numbers": [],
+        "ko_numbers": [
+          "6"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 38,
+        "source_numbers": [],
+        "ko_numbers": [
+          "6"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 39,
+        "source_numbers": [],
+        "ko_numbers": [
+          "6"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 40,
+        "source_numbers": [],
+        "ko_numbers": [
+          "10",
+          "1",
+          "6"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 41,
+        "source_numbers": [],
+        "ko_numbers": [
+          "10"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 42,
+        "source_numbers": [],
+        "ko_numbers": [
+          "2"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 43,
+        "source_numbers": [],
+        "ko_numbers": [
+          "10",
+          "10",
+          "6"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 44,
+        "source_numbers": [
+          "10"
+        ],
+        "ko_numbers": [
+          "10",
+          "10",
+          "10",
+          "6",
+          "6"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 46,
+        "source_numbers": [
+          "2027",
+          "02",
+          "19",
+          "03",
+          "59"
+        ],
+        "ko_numbers": [
+          "10",
+          "2027",
+          "02",
+          "19",
+          "03",
+          "59"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 47,
+        "source_numbers": [],
+        "ko_numbers": [
+          "10",
+          "10",
+          "1"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 48,
+        "source_numbers": [],
+        "ko_numbers": [
+          "10",
+          "10"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 49,
+        "source_numbers": [],
+        "ko_numbers": [
+          "6",
+          "10"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 50,
+        "source_numbers": [
+          "2"
+        ],
+        "ko_numbers": [
+          "6",
+          "2"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 51,
+        "source_numbers": [
+          "8"
+        ],
+        "ko_numbers": [
+          "5",
+          "8"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 52,
+        "source_numbers": [
+          "50"
+        ],
+        "ko_numbers": [
+          "4",
+          "50"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 53,
+        "source_numbers": [
+          "40"
+        ],
+        "ko_numbers": [
+          "3",
+          "40"
+        ]
+      },
+      {
+        "cid": "8201",
+        "paragraph": 56,
+        "source_numbers": [
+          "51",
+          "1",
+          "2100",
+          "4"
+        ],
+        "ko_numbers": [
+          "51",
+          "10",
+          "1",
+          "2100",
+          "4"
+        ]
+      },
+      {
+        "cid": "8202",
+        "paragraph": 2,
+        "source_numbers": [],
+        "ko_numbers": [
+          "6",
+          "6",
+          "600"
+        ]
+      },
+      {
+        "cid": "8202",
+        "paragraph": 6,
+        "source_numbers": [],
+        "ko_numbers": [
+          "6",
+          "5",
+          "4",
+          "600"
+        ]
+      },
+      {
+        "cid": "8202",
+        "paragraph": 15,
+        "source_numbers": [
+          "2"
+        ],
+        "ko_numbers": [
+          "6",
+          "2"
+        ]
+      },
+      {
+        "cid": "8202",
+        "paragraph": 16,
+        "source_numbers": [
+          "8"
+        ],
+        "ko_numbers": [
+          "5",
+          "8"
+        ]
+      },
+      {
+        "cid": "8202",
+        "paragraph": 17,
+        "source_numbers": [
+          "50"
+        ],
+        "ko_numbers": [
+          "4",
+          "50"
+        ]
+      },
+      {
+        "cid": "8202",
+        "paragraph": 18,
+        "source_numbers": [
+          "40"
+        ],
+        "ko_numbers": [
+          "3",
+          "40"
+        ]
+      }
+    ],
+    "sourceAudit": {
+      "articleCount": 10,
+      "titleCount": 19,
+      "nonEmptyParagraphCount": 225,
+      "inlineImageCount": 21,
+      "emptyParagraphCount": 83,
+      "changedParagraphCount": 79,
+      "changedTitleOrHeaderCount": 7,
+      "paragraphBasisCounts": {
+        "cn_translation": 62,
+        "official_terms_cn_content": 118,
+        "blank_or_image": 104,
+        "official_phrase_match": 9,
+        "official_phrase_adapted_cn": 36
+      },
+      "titleBasisCounts": {
+        "official_terms_cn_content": 8,
+        "cn_translation": 8,
+        "official_phrase_adapted_cn": 3
+      },
+      "noMissingSourceNumericValues": true,
+      "emphasisAndLinkMarkerCountsPreserved": true,
+      "sourceStructureAndLinksUnchanged": true
+    }
+  },
+  "sourceAuditFile": "translations-ko-source-audit.json",
+  "sourceAuditVersion": 2,
+  "displayTimeZone": "Asia/Seoul",
+  "displayUtcOffset": "+09:00",
+  "displayTimezoneVersion": 1
+}

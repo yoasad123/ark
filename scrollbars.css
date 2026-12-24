@@ -1,0 +1,10 @@
+/* Hide native scrollbar chrome only in four verified scrollports; native overflow/scroll remain. */
+html.rhodes .viewport,
+html.rhodes main #list,
+#bulletinDialog[data-official-bulletin=true] .obList,
+#bulletinDialog[data-official-bulletin=true] .obArticle:not([data-kind=poster]){scrollbar-width:none!important;-ms-overflow-style:none}
+html.rhodes .viewport::-webkit-scrollbar,
+html.rhodes main #list::-webkit-scrollbar,
+#bulletinDialog[data-official-bulletin=true] .obList::-webkit-scrollbar,
+#bulletinDialog[data-official-bulletin=true] .obArticle:not([data-kind=poster])::-webkit-scrollbar{display:none!important;width:0;height:0}
+html.rhodes .viewport:focus-visible,html.rhodes main #list:focus-visible{outline:2px solid #00a9d7;outline-offset:-2px}

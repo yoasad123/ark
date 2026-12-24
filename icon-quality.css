@@ -1,0 +1,47 @@
+/* Resolution-independent UI icons matching native Arknights geometric symbols. No font or artwork bitmap upscale. */
+#arkSceneDialog{font-family:'Pretendard Variable','Ark Popup Han',system-ui,sans-serif}
+#arkSceneDialog button,#arkSceneDialog label,#arkSceneDialog input{font-family:inherit}
+#characterDialog.arkAssistantUI :is(.arkAssistantControls,.arkAssistantAction,.arkAssistantIdentity,.arkAssistantTray,.arkAssistantSideTitle),#lobbyAdjustPanel{
+ font-family:'Pretendard Variable','Ark Popup Han',system-ui,sans-serif;text-rendering:optimizeLegibility;
+}
+:is(#characterDialog,#arkSceneDialog,#lobbyAdjustPanel,.mast .tools) img[data-icon-quality=vector]{image-rendering:auto;object-fit:contain}
+#arkSceneDialog .arkSceneBackArrow{
+ display:block;width:clamp(23px,2.3vw,35px);height:clamp(23px,2.3vw,35px);border:0;transform:none;
+ margin-left:13%;background:url('i/official-ui/vector-chevron-left.svg') center/contain no-repeat;
+}
+#arkSceneDialog #arkSceneOrder{display:inline-block;flex:none;width:18px;height:11px;line-height:1;font-size:0;background:url('i/official-ui/vector-caret-up.svg') center/contain no-repeat}
+#arkSceneDialog #arkSceneOrder[data-vector-direction=down]{transform:rotate(180deg)}
+#arkSceneDialog .arkSceneToggle{gap:clamp(8px,.8vw,16px)}
+#arkSceneDialog .arkSceneToggle input{
+ appearance:none;display:block;flex:none;width:clamp(21px,1.75vw,34px);height:clamp(21px,1.75vw,34px);
+ border:2px solid #eef2f5;background:#16212ab8;border-radius:0;box-sizing:border-box;margin:0;
+}
+#arkSceneDialog .arkSceneToggle input:checked{border-color:white;background:white url('i/official-ui/vector-check-square.svg') center/85% 85% no-repeat}
+#arkSceneDialog .arkSceneToggle input:checked::after{display:none;content:none}
+#arkSceneDialog .arkSceneMark>span{font-size:0;line-height:0;color:transparent;background:#fff url('i/official-ui/vector-check-square.svg') center/86% 86% no-repeat}
+/* Keep the existing two-button positions and tone; balanced intrinsic live SVG + actual text. */
+#arkSceneDialog .arkSceneActions button{
+ display:flex;align-items:center;justify-content:center;gap:clamp(8px,1vw,17px);padding:0 9px!important;
+ min-height:44px;line-height:1.15;
+}
+#arkSceneDialog .arkSceneActions button img{
+ position:static;flex:none;width:clamp(27px,2.2vw,40px);height:clamp(27px,2.2vw,40px);margin:0;object-fit:contain;
+}
+#arkSceneCancel img{filter:none!important}
+#characterDialog.arkAssistantUI .arkAssistantAction{gap:10px;line-height:1.15}
+#characterDialog.arkAssistantUI .arkAssistantActionIcon{flex:none;width:clamp(25px,2.8vw,46px);height:clamp(25px,2.8vw,46px);max-height:90%;object-fit:contain}
+#characterDialog.arkAssistantUI .arkAssistantSelectedMark{object-fit:contain}
+/* Footer resize is measured, not guessed from text length or viewport. */
+#arkSceneDialog .arkSceneAside{bottom:calc(var(--sc-footer-actual,var(--sc-footer)) + 8px)}
+@media(max-width:899px),(max-width:1079px) and (orientation:portrait){
+ #arkSceneDialog .arkSceneActions button{height:44px;min-height:44px}
+ #arkSceneDialog .arkSceneActions button img{width:28px;height:28px}
+ #arkSceneDialog .arkSceneBackArrow{width:23px;height:23px;margin-left:12%}
+}
+@media(max-width:700px) and (orientation:portrait){
+ #characterDialog.arkAssistantUI .arkAssistantActionIcon{width:25px;height:25px}
+}
+@media(max-height:450px) and (orientation:landscape){
+ #arkSceneDialog .arkSceneActions button{height:35px;min-height:35px}
+ #arkSceneDialog .arkSceneActions button img{width:25px;height:25px}
+}

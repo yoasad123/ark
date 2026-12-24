@@ -1,0 +1,139 @@
+/* Scene chooser candidate. Scoped to one dialog and two entry buttons. */
+#arkSceneDialog{
+  box-sizing:border-box;position:fixed;inset:0;margin:0;
+  width:100vw;height:100dvh;max-width:none;max-height:none;
+  padding:0;border:0;border-radius:0;background:#16212a;color:#fff;overflow:hidden;
+  isolation:isolate;font-family:PretendardVariable,Pretendard,system-ui,sans-serif;
+  --sc-right:24%;--sc-footer:13.7dvh;--sc-gap:clamp(12px,1.1vw,22px);
+}
+#arkSceneDialog[open]{display:block}
+#arkSceneDialog::backdrop{background:#111b25}
+#arkSceneDialog *,#arkSceneDialog *::before{box-sizing:border-box}
+#arkSceneDialog button{
+  border:0;border-radius:0;padding:0;color:#fff;cursor:pointer;min-height:0;box-shadow:none;font:inherit;
+}
+#arkSceneDialog button:focus-visible,#arkSceneDialog input:focus-visible{
+  outline:3px solid #fff;outline-offset:-3px;box-shadow:0 0 0 2px #00aee9 inset;
+}
+#arkSceneDialog button:disabled{cursor:default;opacity:.5}
+.arkSceneBackdrop{position:absolute;inset:0;display:grid;place-items:center;background:#19242e;overflow:hidden}
+.arkScenePicture{
+ position:relative;width:min(100vw,177.734375dvh);height:auto;aspect-ratio:1820/1024;max-height:100%;
+}
+#arkSceneBackground{display:block;width:100%;height:100%;object-fit:contain}
+#arkSceneBackground.arkSceneLoading{opacity:.25}
+#arkScenePlayerLayer{position:absolute;inset:0;pointer-events:none}
+#arkScenePlayerLayer img{position:absolute;object-fit:fill;max-width:none;max-height:none}
+#arkSceneAssistant{position:absolute;pointer-events:none;z-index:1}
+#arkSceneAssistant[hidden],#arkScenePlayerLayer[hidden],#arkSceneStatus[hidden],#arkSceneLocale[hidden]{display:none!important}
+#arkSceneStatus{position:absolute;z-index:2;top:45%;left:37%;transform:translate(-50%,-50%);background:#18232eeb;color:#fff;padding:12px 20px;font-size:16px}
+#arkSceneDialog .arkSceneTop{
+  position:absolute;z-index:3;display:flex;align-items:center;gap:clamp(8px,.9vw,18px);
+  left:1.9%;top:2.3%;height:clamp(46px,6.2dvh,68px)
+}
+#arkSceneBack{
+  width:clamp(92px,10.2vw,200px);height:100%;
+  background:#282828eb!important;box-shadow:0 5px 14px #0005!important;display:grid;place-items:center;
+}
+.arkSceneBackArrow{width:28px;height:28px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(45deg);justify-self:start;margin-left:18%}
+.arkSceneToggle{
+ display:flex;height:100%;align-items:center;gap:clamp(8px,.8vw,16px);
+ padding:0 clamp(12px,2.1vw,40px);border:2px solid #ffffff73;
+ background:#7b87915e;color:#f6f6f6;font-size:clamp(14px,1.4vw,27px);font-weight:600;cursor:pointer;
+}
+.arkSceneToggle input{appearance:none;width:clamp(20px,1.9vw,37px);height:clamp(20px,1.9vw,37px);border:3px solid #eee8;background:#3334;display:grid;place-items:center;outline-offset:2px}
+.arkSceneToggle input:checked{background:#fff;border-color:#fff}
+.arkSceneToggle input:checked::after{content:"";width:61%;height:38%;border-left:3px solid #029fd4;border-bottom:3px solid #029fd4;transform:rotate(-45deg) translateY(-2px)}
+.arkSceneAside{
+ position:absolute;z-index:3;top:4.25%;right:2.07%;bottom:calc(var(--sc-footer) - 2.65dvh);width:var(--sc-right);
+ display:flex;flex-direction:column;gap:clamp(7px,.9vw,18px);min-height:0;
+}
+#arkSceneSort{
+ width:100%;min-height:clamp(30px,3.9dvh,43px)!important;
+ display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:0 8px!important;
+ background:linear-gradient(to right,#2a333a9c 0 63%,#353535dd 63% 100%)!important;
+ font-size:clamp(11px,1.12vw,22px);font-weight:600;color:#f0f0f0;
+}
+#arkSceneOrder{font-size:1.6em;line-height:.75}
+.arkSceneList{
+ display:flex;flex-direction:column;gap:var(--sc-gap);min-height:0;overflow:auto;overscroll-behavior:contain;
+ scrollbar-color:#a0b0bc80 transparent;scrollbar-width:thin;padding:2px 0 4px;
+}
+#arkSceneDialog .arkSceneCard{
+ position:relative;display:block;flex:none;width:100%;aspect-ratio:341/114;overflow:hidden;
+ background:#26313a;text-align:right;border:2px solid transparent!important;box-shadow:0 3px 7px #0006;
+}
+.arkSceneCard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
+.arkSceneCardName{
+  position:absolute;right:0;bottom:0;left:0;padding:4px 8px;text-shadow:0 2px 5px #000;
+  font-weight:650;font-size:clamp(13px,1.28vw,25px);
+  background:linear-gradient(transparent,#0009);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.arkSceneMark{display:none;position:absolute;z-index:1;inset:0 auto 0 0;width:15%;background:#009fda;place-items:center;font-size:clamp(16px,2vw,36px);font-weight:800}
+.arkSceneCard[aria-pressed=true]{border-color:#00a7e2!important}
+.arkSceneCard[aria-pressed=true] .arkSceneMark{display:grid}
+.arkSceneCard[aria-pressed=true] img{left:15%;width:85%;object-position:center}
+.arkSceneFooter{
+  position:absolute;z-index:4;inset:auto 0 0;min-height:var(--sc-footer);
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+  padding:clamp(12px,2.3dvh,26px) 1.55% clamp(12px,2.8dvh,30px) 2.4%;
+  background:linear-gradient(90deg,#171717ed,#171717bd);
+}
+.arkSceneCaption{min-width:0;max-width:67%;text-align:left;display:grid;gap:6px}
+#arkSceneName{font-size:clamp(21px,2vw,40px);font-weight:700;margin:0;text-shadow:0 2px 8px #0008}
+#arkSceneDescription{color:#d0d0d0;font-size:clamp(13px,1.26vw,24px);margin:0;line-height:1.4}
+#arkSceneLocale{font-size:clamp(10px,.9vw,16px);color:#f4cd91}
+.arkSceneActions{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(10px,1.1vw,22px);width:30.3%;flex:none}
+#arkSceneDialog .arkSceneActions button{
+ display:flex;justify-content:center;align-items:center;position:relative;min-height:44px;height:clamp(44px,5dvh,54px);
+ font-size:clamp(15px,1.45vw,28px);font-weight:650;padding-left:12%;white-space:nowrap;
+}
+#arkSceneCancel{background:linear-gradient(90deg,#686868,#383838)!important}
+#arkSceneConfirm{background:linear-gradient(90deg,#00a4d4,#005b79)!important}
+#arkSceneConfirm:disabled{background:#343434!important}
+.arkSceneActions img{position:absolute;left:7%;height:calc(100% + 8px);width:auto;object-fit:contain}
+#arkSceneFromCharacter{padding:7px 12px;white-space:nowrap;font:inherit;font-weight:600}
+@media(max-width:899px),(max-width:1079px) and (orientation:portrait){
+ #arkSceneDialog{--sc-footer:clamp(112px,17dvh,160px);--sc-thumbh:min(35vw,122px)}
+ .arkSceneBackdrop{inset:0 0 auto;height:min(43dvh,56.267vw)}
+ .arkScenePicture{width:100%;height:100%}
+ #arkSceneDialog .arkSceneTop{left:10px;top:8px;height:38px;gap:8px}
+ #arkSceneBack{width:62px;min-width:0}
+ .arkSceneBackArrow{width:17px;height:17px;margin-left:16px}
+ .arkSceneToggle{padding:0 10px;font-size:13px}
+ .arkSceneAside{top:calc(min(43dvh,56.267vw) + 8px);left:10px;right:10px;bottom:calc(var(--sc-footer) + 8px);width:auto;gap:4px}
+ #arkSceneSort{min-height:28px!important}
+ .arkSceneList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:8px}
+ .arkSceneCardName{font-size:13px}
+ .arkSceneMark{font-size:14px}
+ .arkSceneFooter{display:flex;flex-direction:column;align-items:stretch;gap:9px;padding:10px 12px}
+ .arkSceneCaption{max-width:none}
+ #arkSceneName{font-size:21px}
+ #arkSceneDescription{font-size:13px}
+ #arkSceneLocale{font-size:11px}
+ .arkSceneActions{width:100%;gap:12px}
+ #arkSceneDialog .arkSceneActions button{height:38px;min-height:38px;font-size:16px}
+ #arkSceneStatus{left:50%}
+}
+@media(max-height:450px) and (orientation:landscape){
+ #arkSceneDialog{--sc-footer:20dvh;--sc-right:27%}
+ .arkSceneFooter{gap:12px;padding:7px 2%;min-height:var(--sc-footer)}
+ .arkSceneCaption{gap:2px}
+ #arkSceneName{font-size:17px}
+ #arkSceneDescription{font-size:11px}
+ #arkSceneDialog .arkSceneActions button{height:35px;min-height:35px}
+}
+@media(prefers-reduced-motion:reduce){#arkSceneDialog *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Preserve readable portrait rows and real selected-frame accent. */
+#arkSceneDialog .arkSceneCard[aria-pressed=true]{border-color:#00a7e2!important}
+.arkSceneMark>span{display:grid;place-items:center;background:#f7f7f7;color:#009fda;width:46%;aspect-ratio:1;font-size:.72em;line-height:1}
+#arkSceneCancel img{filter:grayscale(1)}
+@media(max-width:899px),(max-width:1079px) and (orientation:portrait){
+ .arkSceneList{grid-auto-rows:max-content;align-items:start;align-content:start}
+ #arkSceneDialog .arkSceneCard{height:auto;min-height:calc((100vw - 32px) / 5.98);aspect-ratio:341/114}
+}
+
+/* Lobby background: actual text bounds, no circular button truncation. */
+#characterDialog.arkAssistantUI>header>#arkSceneFromCharacter{width:auto!important;min-width:max-content;height:42px;padding:0 14px!important;border:1px solid #777;background:#303030;color:#fff;border-radius:0;white-space:nowrap;line-height:1;font-size:14px}
+@media(max-width:700px){#characterDialog.arkAssistantUI>header>#arkSceneFromCharacter{height:34px;font-size:12px;padding:0 10px!important}}

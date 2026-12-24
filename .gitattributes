@@ -1,1 +1,5 @@
 /vendor/* -text
+# Cache fingerprints use the exact served file bytes.
+/*.js -text
+/*.css -text
+/index.html -text
