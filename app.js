@@ -3267,11 +3267,12 @@ function openSkinDetail(key,invoker){
  return `<button type="button" data-detail-select="${r.key}" class="skinDetailSlide ${n===0?'current':Math.abs(n)===2?'outer':'near'}" aria-label="${esc(r.op+' '+r.kr)}" aria-current="${n===0?'true':'false'}" ${n===0?'data-detail-current':''}><img class="skinSlidePortrait" src="${skinPortraitAsset(r.key)}" alt=""><img class="skinSlideBrand" src="${OFFICIAL_SHOP+skinBrandAsset(r.group)}.png" alt=""><span>${esc(r.kr)}</span></button>`;
  }).join('');
  $('#skinDetailTitle').textContent=op+' · '+kr;
- $('#skinDetailBody').innerHTML=`<div class="skinDetailMedia" data-skin-group-theme="${skinGroupAsset(group)}" style="--skin-main:${palette[0]};--skin-accent:${palette[1]};--skin-card:${palette[3]};--skin-name:${palette[4]}"><img class="skinBackdropBrand" src="${OFFICIAL_SHOP+skinGroupAsset(group)}.png" alt="" aria-hidden="true"><img class="skinDetailCrosshair" src="${OFFICIAL_SHOP}select-deco-static.png" alt="" aria-hidden="true">
- <div class="skinDetailVisual"><img class="skinDetailArtwork" src="${skinArtAsset(key)}" alt="${esc(op+' '+kr+' 전체 일러스트')}"><video id="skinDetailVideo" muted playsinline preload="none" loop disablepictureinpicture disableremoteplayback hidden aria-label="무음 모션 미리보기"></video></div>
+ $('#skinDetailBody').innerHTML=`<div class="skinDetailMedia" data-skin-group-theme="${skinGroupAsset(group)}" style="--skin-main:${palette[0]};--skin-accent:${palette[1]};--skin-card:${palette[3]};--skin-name:${palette[4]}"><img class="skinBackdropBrand" src="${OFFICIAL_SHOP+skinGroupAsset(group)}.png" alt="" aria-hidden="true"><button type="button" id="skinViewAdjust" class="skinDetailCrosshair" aria-label="미리보기 배치 조정" title="미리보기 배치 조정" aria-pressed="false"><img src="${OFFICIAL_SHOP}select-deco-static.png" alt=""></button>
+ <div class="skinDetailVisual"><div class="skinDetailRender"><img class="skinDetailArtwork" src="${skinArtAsset(key)}" alt="${esc(op+' '+kr+' 전체 일러스트')}"><video id="skinDetailVideo" muted playsinline preload="none" loop disablepictureinpicture disableremoteplayback hidden aria-label="무음 모션 미리보기"></video></div></div>
  <aside class="skinDetailPortraits" aria-label="공식 인게임 초상"><img id="skinDetailAvatar" src="${skinPortraitAsset(key,'avatar')}" alt="${esc(op+' 정사각 초상')}"><img id="skinDetailTall" src="${skinPortraitAsset(key,'tall')}" alt="${esc(op+' 세로 초상')}"></aside>
  <div class="skinDetailCaption"><img class="skinDetailDeco" src="${OFFICIAL_SHOP+skinGroupAsset(group)}-deco.png" alt="${skinBrand(group)}"><p class="skinDetailCaptionName"><span>${esc(meta.model)}</span><small>일러스트 · ${esc(meta.drawer.join(", "))}</small></p><p class="skinDescription" data-source="${meta.locale}">${esc(SKIN_DESCRIPTION[key]||'')}</p>${key==='moon'?'<div class="skinDetailGift"><img src="'+MOON_GIFT.image+'" alt=""><div><b>'+MOON_GIFT.name+' ×1</b><small>프로필 아이콘</small></div></div>':''}</div>
  <div class="skinDetailToolbar"><div class="skinGameControls"><button type="button" id="skinDetailZoom" aria-label="원화 확대" title="원화 확대" aria-pressed="false"><img src="i/official-ui/zoom.png" alt=""></button>${key==='amiya-guard'?'<button type="button" id="skinFormSwitch" aria-label="말에서 내린 모습으로 전환" title="말에서 내린 모습으로 전환" data-form="amiya-guard"><img src="i/official-ui/form-mount.png" alt=""></button>':''}<span id="skinMotionSlot"></span></div></div><p id="skinDetailMotionNote" role="status" hidden></p>
+ <div class="skinViewAdjustTools" hidden role="group" aria-label="미리보기 배치 조정"><button type="button" id="skinViewSmaller" aria-label="미리보기 축소" title="축소">−</button><button type="button" id="skinViewReset" aria-label="미리보기 배치 초기화" title="배치 초기화"><img src="i/official-ui/adjust-reset.png" alt=""></button><button type="button" id="skinViewLarger" aria-label="미리보기 확대" title="확대">+</button></div>
  <div class="skinZoomControls" hidden role="group" aria-label="원화 확대 조절"><button type="button" id="skinZoomOut" aria-label="축소" title="축소">−</button><button type="button" id="skinZoomFit" aria-label="전체 맞춤" title="전체 맞춤"><img src="i/official-ui/adjust-reset.png" alt=""></button><button type="button" id="skinZoomIn" aria-label="확대" title="확대">+</button></div>
  </div>
  <div class="skinDetailInfo"><div class="skinDetailCollection" style="--skin-main:${palette[0]}"><small>#OUTFIT OF THE DAY</small><b>${esc(meta.group)}</b></div>
@@ -3346,6 +3347,38 @@ function openSkinDetail(key,invoker){
  }
  const zoom=$('#skinDetailZoom'),form=$('#skinFormSwitch'),slot=$('#skinMotionSlot'),zoomTools=body.querySelector('.skinZoomControls');
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),pointers=new Map();
+  const crosshair=body.querySelector('#skinViewAdjust'),viewTools=body.querySelector('.skinViewAdjustTools'),renderLayer=visual.querySelector('.skinDetailRender');
+ let viewScale=1,viewX=0,viewY=0,viewAdjust=false;
+ const releasePointers=()=>{for(const id of pointers.keys()){try{if(visual.hasPointerCapture(id))visual.releasePointerCapture(id)}catch{}}pointers.clear();visual.classList.remove('skinZoomDragging');};
+ function paintViewAdjust(){
+  const lim=.26+Math.max(0,(viewScale-1)*.5);
+  viewX=clamp(viewX,-lim,lim);viewY=clamp(viewY,-lim,lim);
+  renderLayer.style.setProperty('--preview-x',(viewX*100)+'%');renderLayer.style.setProperty('--preview-y',(viewY*100)+'%');
+  renderLayer.style.setProperty('--preview-scale',viewScale);
+  $('#skinViewSmaller').disabled=viewScale<=.7001;$('#skinViewLarger').disabled=viewScale>=2.4999;
+ }
+ function resetViewAdjust(){viewScale=1;viewX=viewY=0;paintViewAdjust();}
+ function viewScaleAt(next,clientX,clientY,toX=clientX,toY=clientY){
+  const r=visual.getBoundingClientRect();if(!r.width||!r.height)return;
+  const cx=r.left+r.width/2,cy=r.top+r.height/2;next=clamp(next,.7,2.5);
+  viewX=((toX-cx)-(clientX-cx-viewX*r.width)*(next/viewScale))/r.width;
+  viewY=((toY-cy)-(clientY-cy-viewY*r.height)*(next/viewScale))/r.height;
+  viewScale=next;paintViewAdjust();
+ }
+ function viewCenterScale(next){const r=visual.getBoundingClientRect();viewScaleAt(next,r.left+r.width/2,r.top+r.height/2);}
+ function setViewAdjust(on,focus=false){
+  releasePointers();viewAdjust=on;visual.classList.toggle('is-preview-adjusting',on);viewTools.hidden=!on;
+  crosshair.setAttribute('aria-pressed',String(on));
+  crosshair.setAttribute('aria-label',on?'미리보기 배치 조정 완료':'미리보기 배치 조정');crosshair.title=crosshair.getAttribute('aria-label');
+  if(on){visual.tabIndex=0;visual.setAttribute('role','group');visual.setAttribute('aria-label','미리보기 배치 조정: 드래그로 이동, 휠·두 손가락으로 확대 및 축소');if(focus)visual.focus({preventScroll:true});}
+  else if(!dialog.classList.contains('art-only')){visual.removeAttribute('tabindex');visual.removeAttribute('role');visual.removeAttribute('aria-label');if(focus)crosshair.focus({preventScroll:true});}
+ }
+ crosshair.onclick=()=>{setViewAdjust(!viewAdjust,true);};
+ $('#skinViewSmaller').onclick=()=>viewCenterScale(viewScale/1.15);
+ $('#skinViewLarger').onclick=()=>viewCenterScale(viewScale*1.15);
+ $('#skinViewReset').onclick=resetViewAdjust;
+ paintViewAdjust();
+
  function paintZoom(){
   const w=visual.clientWidth,h=visual.clientHeight,nw=art.naturalWidth||w,nh=art.naturalHeight||h,fit=Math.min(w/nw,h/nh);
   const bx=Math.max(0,(nw*fit*scale-w)/2),by=Math.max(0,(nh*fit*scale-h)/2);
@@ -3361,7 +3394,7 @@ function openSkinDetail(key,invoker){
   scale=next;paintZoom();
  }
  function setZoom(on){
-  pointers.clear();visual.classList.remove('skinZoomDragging');
+  if(on)setViewAdjust(false);releasePointers();
   visual.classList.toggle('is-zoomed',on);media.classList.toggle('show-zoom',on);dialog.classList.toggle('art-only',on);zoomTools.hidden=!on;
   dialog.querySelector('.skinGameBack').setAttribute('aria-label',on?'상세로 돌아가기':'뒤로가기');
   zoom.setAttribute('aria-pressed',String(on));zoom.setAttribute('aria-label',on?'원화 확대 해제':'원화 확대');zoom.title=on?'원화 확대 해제':'원화 확대';
@@ -3408,32 +3441,33 @@ function openSkinDetail(key,invoker){
  zoom.onclick=()=>{stopMotion();setZoom(true);visual.focus({preventScroll:true});};
  const closeZoom=()=>{setZoom(false);zoom.focus({preventScroll:true});};
  const closeMotion=()=>{stopMotion();$('#skinDetailPlay')?.focus({preventScroll:true});};
- dialog.querySelector('.skinGameBack').onclick=e=>{if(dialog.classList.contains('art-only')){e.stopPropagation();closeZoom();}else if(playing){e.stopPropagation();closeMotion();}};
- dialog.oncancel=e=>{if(dialog.classList.contains('art-only')){e.preventDefault();closeZoom();}else if(playing){e.preventDefault();closeMotion();}};
+ dialog.querySelector('.skinGameBack').onclick=e=>{if(viewAdjust){e.stopPropagation();setViewAdjust(false,true);}else if(dialog.classList.contains('art-only')){e.stopPropagation();closeZoom();}else if(playing){e.stopPropagation();closeMotion();}};
+ dialog.oncancel=e=>{if(viewAdjust){e.preventDefault();setViewAdjust(false,true);}else if(dialog.classList.contains('art-only')){e.preventDefault();closeZoom();}else if(playing){e.preventDefault();closeMotion();}};
  function centerScale(next){const r=visual.getBoundingClientRect();scaleAt(next,r.left+r.width/2,r.top+r.height/2);}
  $('#skinZoomOut').onclick=()=>centerScale(scale/1.2);
  $('#skinZoomIn').onclick=()=>centerScale(scale*1.2);
  $('#skinZoomFit').onclick=()=>{scale=1;panX=panY=0;paintZoom();};
- const wheel=e=>{if(!dialog.classList.contains('art-only'))return;e.preventDefault();scaleAt(scale*Math.exp(-e.deltaY*(e.deltaMode===1?.03:.0018)),e.clientX,e.clientY);};
+ const wheel=e=>{if(viewAdjust){e.preventDefault();viewScaleAt(viewScale*Math.exp(-e.deltaY*(e.deltaMode===1?.03:.0018)),e.clientX,e.clientY);return;}if(!dialog.classList.contains('art-only'))return;e.preventDefault();scaleAt(scale*Math.exp(-e.deltaY*(e.deltaMode===1?.03:.0018)),e.clientX,e.clientY);};
  visual.addEventListener('wheel',wheel,{passive:false});
  visual.onpointerdown=e=>{
-  if(!dialog.classList.contains('art-only')||(e.pointerType==='mouse'&&e.button!==0))return;
+  if((!viewAdjust&&!dialog.classList.contains('art-only'))||(e.pointerType==='mouse'&&e.button!==0))return;
   if(pointers.size>=2)return;e.preventDefault();pointers.set(e.pointerId,[e.clientX,e.clientY]);
   try{visual.setPointerCapture(e.pointerId);}catch{}visual.classList.add('skinZoomDragging');
  };
  visual.onpointermove=e=>{
-  if(!pointers.has(e.pointerId)||!dialog.classList.contains('art-only'))return;e.preventDefault();
+  if(!pointers.has(e.pointerId)||(!viewAdjust&&!dialog.classList.contains('art-only')))return;e.preventDefault();
   const before=[...pointers.values()];const old=pointers.get(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);
   if(before.length===2){
    const after=[...pointers.values()],dist=p=>Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]),
     mid=p=>[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2],a=mid(before),b=mid(after),d=dist(before);
-   if(d>1)scaleAt(scale*dist(after)/d,a[0],a[1],b[0],b[1]);
-  }else{panX+=e.clientX-old[0];panY+=e.clientY-old[1];paintZoom();}
+   if(d>1){if(viewAdjust)viewScaleAt(viewScale*dist(after)/d,a[0],a[1],b[0],b[1]);else scaleAt(scale*dist(after)/d,a[0],a[1],b[0],b[1]);}
+  }else if(viewAdjust){viewX+=(e.clientX-old[0])/Math.max(1,visual.clientWidth);viewY+=(e.clientY-old[1])/Math.max(1,visual.clientHeight);paintViewAdjust();}else{panX+=e.clientX-old[0];panY+=e.clientY-old[1];paintZoom();}
  };
  const endPointer=e=>{pointers.delete(e.pointerId);if(!pointers.size)visual.classList.remove('skinZoomDragging');};
  visual.onpointerup=visual.onpointercancel=visual.onlostpointercapture=endPointer;
- visual.ondblclick=e=>{if(dialog.classList.contains('art-only')){e.preventDefault();scaleAt(scale>1.01?1:1.55,e.clientX,e.clientY);}};
+ visual.ondblclick=e=>{if(viewAdjust){e.preventDefault();resetViewAdjust();return;}if(dialog.classList.contains('art-only')){e.preventDefault();scaleAt(scale>1.01?1:1.55,e.clientX,e.clientY);}};
  visual.onkeydown=e=>{
+  if(viewAdjust){const r=visual.getBoundingClientRect();if(e.key==='+'||e.key==='='){e.preventDefault();viewCenterScale(viewScale*1.15);}else if(e.key==='-'){e.preventDefault();viewCenterScale(viewScale/1.15);}else if(e.key==='0'||e.key==='Home'){e.preventDefault();resetViewAdjust();}else if(e.key.startsWith('Arrow')){e.preventDefault();viewX+=(e.key==='ArrowLeft'?-32:e.key==='ArrowRight'?32:0)/Math.max(1,r.width);viewY+=(e.key==='ArrowUp'?-32:e.key==='ArrowDown'?32:0)/Math.max(1,r.height);paintViewAdjust();}return;}
   if(!dialog.classList.contains('art-only'))return;
   if(e.key==='+'||e.key==='='){e.preventDefault();centerScale(scale*1.2);}
   else if(e.key==='-'){e.preventDefault();centerScale(scale/1.2);}
@@ -3447,7 +3481,7 @@ function openSkinDetail(key,invoker){
  document.fonts?.ready.then(()=>{if(skinDetailGeneration===gen&&dialog.open)scheduleSkinFit();});
  dialog._skinZoomCleanup=()=>{observer.disconnect();if(fitFrame)cancelAnimationFrame(fitFrame);fitFrame=0;caption.removeEventListener('load',scheduleSkinFit,true);visual.removeEventListener('wheel',wheel);art.removeEventListener('load',loaded);pointers.clear();dialog._skinZoomCleanup=null;};
  if(form)form.onclick=()=>{
-  stopMotion();setZoom(false);selectedForm=selectedForm==='amiya-guard'?'amiya-guard-alt':'amiya-guard';form.dataset.form=selectedForm;const mounted=selectedForm==='amiya-guard';
+  stopMotion();setViewAdjust(false);resetViewAdjust();setZoom(false);selectedForm=selectedForm==='amiya-guard'?'amiya-guard-alt':'amiya-guard';form.dataset.form=selectedForm;const mounted=selectedForm==='amiya-guard';
   form.querySelector('img').src='i/official-ui/'+(mounted?'form-mount':'form-dismount')+'.png';form.title=mounted?'말에서 내린 모습으로 전환':'말 탄 모습으로 전환';form.setAttribute('aria-label',form.title);
   art.src=skinArtAsset(selectedForm);$('#skinDetailAvatar').src=skinPortraitAsset(selectedForm,'avatar');$('#skinDetailTall').src=skinPortraitAsset(selectedForm,'tall');body.querySelector('.skinDetailSlide.current .skinSlidePortrait').src=skinPortraitAsset(selectedForm);updateMotionControl();
  };

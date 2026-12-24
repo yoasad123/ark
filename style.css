@@ -4524,3 +4524,52 @@ html.rhodes::-webkit-scrollbar-thumb:hover,.rhodes .viewport::-webkit-scrollbar-
 }
 
 #sheet:has(.help--guide) .helpExample{display:block;width:100%;height:auto;max-width:100%;margin:12px 0 0;border:1px solid var(--g);box-sizing:border-box}
+
+/* The native crosshair is an actual in-place preview placement control.
+   The shared stage layer keeps still and motion in the same registration. */
+#skinDetailDialog .skinDetailRender{
+ position:absolute;inset:0;display:grid;place-items:center;min-width:0;min-height:0;pointer-events:none;
+ transform-origin:center;transition:none;
+}
+#skinDetailDialog:not(.art-only) .skinDetailRender{
+ transform:translate(var(--preview-x,0%),var(--preview-y,0%)) scale(var(--preview-scale,1));
+}
+#skinDetailDialog:not(.art-only) .skinDetailMedia .skinDetailCrosshair{
+ display:grid;place-items:center;position:absolute;z-index:8;top:1%;right:calc(17% + 8px);
+ width:clamp(44px,4.8%,52px);height:clamp(44px,4.8%,52px);min-width:44px;min-height:44px;
+ border:1px solid transparent;border-radius:0;background:transparent;padding:3px;
+ pointer-events:auto;cursor:pointer;
+}
+#skinDetailDialog .skinDetailCrosshair img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+#skinDetailDialog:not(.art-only) .skinDetailMedia.show-video .skinDetailCrosshair{background:#e5e9ebde}
+#skinDetailDialog:not(.art-only) .skinDetailMedia .skinDetailCrosshair:is([aria-pressed=true],:focus-visible){border-color:#00a6ce;background:#edf7f8;outline:2px solid #00a6ce;outline-offset:-2px}
+#skinDetailDialog:not(.art-only) .skinDetailVisual.is-preview-adjusting{
+ touch-action:none;cursor:grab;outline:none;user-select:none;
+}
+#skinDetailDialog:not(.art-only) .skinDetailVisual.is-preview-adjusting.skinZoomDragging{cursor:grabbing}
+#skinDetailDialog .skinViewAdjustTools{position:absolute;z-index:8;right:clamp(10px,2vw,24px);bottom:clamp(10px,2vh,24px);display:flex;gap:5px;padding:4px;background:#18212bdc;box-shadow:0 2px 6px #0005}
+#skinDetailDialog .skinViewAdjustTools[hidden],#skinDetailDialog.art-only .skinViewAdjustTools{display:none!important}
+#skinDetailDialog .skinViewAdjustTools button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:0;background:#f4f4f4;color:#28323a;font:600 26px/1 Arial,sans-serif}
+#skinDetailDialog .skinViewAdjustTools button img{width:100%;height:100%;object-fit:contain}
+#skinDetailDialog .skinViewAdjustTools button:disabled{opacity:.4;cursor:default}
+#skinDetailDialog .skinViewAdjustTools button:focus-visible{outline:2px solid #00a6ce;outline-offset:-2px}
+@media(max-width:480px){#skinDetailDialog .skinViewAdjustTools{right:8px;bottom:8px;padding:3px;gap:3px}#skinDetailDialog .skinViewAdjustTools button{width:36px;height:36px}}
+
+/* Compact preview toolbar already sits at top right. Crosshair occupies the
+   free header gap, never the original play/form/zoom hit boxes. */
+@media(max-width:480px) and (orientation:portrait),(max-height:540px) and (orientation:landscape){
+ #skinDetailDialog:not(.art-only) .skinDetailMedia .skinDetailCrosshair{
+  top:6px;left:104px;right:auto;width:44px;height:44px;background:#f7f7f7;
+ }
+}
+
+/* Reserve the existing compact controls' hit boxes on very narrow phones. */
+@media(max-width:360px) and (orientation:portrait){
+ #skinDetailDialog:not(.art-only) header .skinGameBack{width:72px}
+ #skinDetailDialog:not(.art-only) .skinDetailMedia .skinDetailCrosshair{left:88px}
+}
+
+/* Keep compact adjustment tools clear of the right-side portraits. */
+@media(max-width:360px) and (orientation:portrait),(max-height:540px) and (orientation:landscape){
+ #skinDetailDialog .skinViewAdjustTools{left:8px;right:auto}
+}
