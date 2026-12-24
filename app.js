@@ -1752,7 +1752,7 @@ function openHelp() {
   ];
   const sheet = $('#sheet');
   sheet.innerHTML = `<div class="nm helpTitle">사용법<button type="button" class="shx" aria-label="닫기">×</button></div>
-    <div class="help help--guide"><p class="helpIntro">명일방주 중섭의 결제 가격과 패키지 효율을 비교하는 계산기입니다. 판매 기록과 이벤트·스킨 정보도 확인할 수 있습니다.</p>
+    <div class="help help--guide"><p class="helpIntro">현재 판매 중인 패키지와 스킨의 가격을 결제 통화별로 비교하고, 패키지 효율을 확인할 수 있습니다. 과거 패키지 판매 기록과 이벤트·스킨 정보도 함께 볼 수 있습니다.</p>
       <div class="helpTopicList">${sections.map(([title,body],i)=>`<details name="help-topic" ${i===0?'open':''}><summary>${title}</summary><p>${body}</p></details>`).join('')}</div></div>
     <div class="sb helpActions"><button type="button" class="p" id="pok">닫기</button></div>`;
   sheet.onchange = null;
