@@ -1120,10 +1120,6 @@ function compareProducts(a, b) {
   return (delta || tie || 0) * (st.sd ? -1 : 1);
 }
 
-// These source-confirmed seasonal offers already belong to their event-day sale record.
-// Keep them purchasable in the all-current list and PKM, but do not create a duplicate
-// unrelated limited-category section for the same promotion.
-const EVENT_GROUPED_PACK_IDS = new Set(NEWYEAR_PACK_ROWS.map(d=>'y'+d[0]));
 function productSections(mode) {
   const products = [];
   for (const pack of packs()) {
@@ -1156,8 +1152,7 @@ function productSections(mode) {
     o: []
   };
   for (const group of ['all', 'a', 'mo', 'w', 'p', 'n', 'r', 'u']) {
-    const list = products.filter(x => group === 'all' ? inSales(x) : x.g === group &&
-      (group !== 'a' || !EVENT_GROUPED_PACK_IDS.has(x.id)));
+    const list = products.filter(x => group === 'all' ? inSales(x) : x.g === group);
     if (list.length) sections[group] = list;
   }
   sections.s = [];

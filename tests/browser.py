@@ -254,6 +254,8 @@ def run_browser():
             key=js("name=>Object.values(PKM).find(p=>p.name===name).id",raw)
             for _ in range(limit): click('[data-ck="'+key+'"]')
             assert page.is_disabled('[data-ck="'+key+'"]')
+        tab('a')
+        assert page.locator('#list .row[data-x]').filter(has_text='新年寻访组合包·中坚').count()==1
         tab('past')
         assert page.locator('#pastRows summary').count()
         assert not page.locator('#pastRows summary').filter(has_text='신년 커널 헤드헌팅').count()
