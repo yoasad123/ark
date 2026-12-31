@@ -706,7 +706,9 @@ const EVENT_PACK_ART = new Map([
   ['罗德岛新年组合包', {src:'i/events/newyear-rhodespack.webp',focus:'29% center',width:1200,height:385}],
   ['高级特训组合包', {src:'i/events/newyear-rhodespack.webp',focus:'76% center',width:1200,height:385}],
   ...['α','β','γ'].map(k=>['新年寻访组合包-'+k+'类', {src:'i/events/newyear-specialpack.webp',focus:'center',width:1200,height:385}]),
-  ['时光缝具资金箱', {src:'i/events/pack-2027-01-05.webp',focus:'72% center',width:1560,height:500}],
+  ['时光缝具资金箱', {src:'i/events/pack-2027-01-05.webp',focus:'84% center',width:1560,height:500}],
+  // 칩 패키지는 같은 이름으로 다시 팔리므로 날짜가 적힌 이 배너는 이번 판매 기간에만 쓴다.
+  ...(Date.now()<Date.parse('2027-01-19T04:00:00+08:00') ? [['术师芯片礼包', {src:'i/events/pack-2027-01-05.webp',focus:'17% center',width:1560,height:500}]] : []),
 ]);
 // Verified artwork for existing shop products; calculator/catalog semantics stay unchanged.
 const OFFICIAL_PACK_ART = new Set(['supply','train','growth','decor','chips','lmd','records','materials','card','headhunt','start','monthly','hire']);
