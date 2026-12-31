@@ -81,7 +81,7 @@
     for(const b of grid.querySelectorAll('[data-character-choice]')){
       b.setAttribute('aria-pressed',String(b.dataset.characterChoice===draft));
     }
-    if(adjust){adjust.disabled=draft!==active();adjust.title=adjust.disabled?'어시스턴트 변경을 확인한 후 위치 조정':'위치 조정';}
+    if(adjust){adjust.disabled=draft!==active();adjust.title=adjust.disabled?'어시스턴트를 먼저 확인하면 위치를 조정할 수 있습니다':'위치 조정';}
   }
   function renderGrid(){
     const fragment=document.createDocumentFragment();

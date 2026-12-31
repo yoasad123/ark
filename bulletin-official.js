@@ -2,15 +2,15 @@
 'use strict';
 const dialog=document.querySelector('#bulletinDialog');
 if (!dialog || dialog.querySelector('.officialBulletinRoot')) return;
-const legacyOpen=window.openBulletin;
 const base=new URL('i/bulletin-official/',document.baseURI);
 const cats=[{id:1,title:'이벤트 공지',icon:'event'}];
-const byKey={'event-2026-12-23':'4830','event-2026-12-16':'7574','pool-2026-12-16':'4832','pool-2026-12-17':'0499','pool-2026-12-10':'7573','pool-2026-12-24':'8201','pool-2027-01-01':'8202','skin-test23':'2926','skin-test18':'3345','skin-test14':'9117','skin-epoque62':'4831'};
+const byKey={'event-2027-01-05':'9109','pool-2027-01-05':'9109','pool-2026-12-31':'1053','event-2026-12-23':'4830','event-2026-12-16':'7574','pool-2026-12-16':'4832','pool-2026-12-17':'0499','pool-2026-12-10':'7573','pool-2026-12-24':'8201','pool-2027-01-01':'8202','skin-test23':'2926','skin-test18':'3345','skin-test14':'9117','skin-epoque62':'4831'};
 // A banner can refer to a subsection of a composite official article. Match the
 // unique official image and its immediate source-language heading, never a
 // translated string, a guessed numeric scroll offset, or a future notice.
 const bannerSections=Object.freeze({
- 'pool-2026-12-24':Object.freeze({cid:'8201',image:'https://web.hycdn.cn/announce/images/20261218/ae6a160eb21ece4b12030fd256db4032.jpg',heading:'二、【跨年欢庆·中坚】限时寻访开启'})
+ 'pool-2026-12-24':Object.freeze({cid:'8201',image:'https://web.hycdn.cn/announce/images/20261218/ae6a160eb21ece4b12030fd256db4032.jpg',heading:'二、【跨年欢庆·中坚】限时寻访开启'}),
+ 'pool-2027-01-05':Object.freeze({cid:'9109',image:'https://web.hycdn.cn/announce/images/20261229/9e418be23a00a5443a61dcb96462e02c.jpg',heading:'二、【千端之丝，万终之结】限时寻访开启'})
 });
 const state={category:1,cid:null,view:'list',lists:new Map(),selected:new Map(),invoker:null,token:0,data:null,translations:null};
 const E=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!=null)el.textContent=String(text);return el;};
@@ -52,7 +52,7 @@ function makeLink(text,href){
  const u=officialURL(href);
  if(!u)return E('span',null,text);
  const a=E('a','obExplicitLink',text);a.href=u;a.target='_blank';a.rel='noopener noreferrer';
- a.title='사용자가 직접 선택한 경우에만 공식 사이트가 열립니다';return a;
+ a.title='누르면 공식 사이트가 새 창으로 열립니다';return a;
 }
 function appendText(el,text,flags={}){
  const n=flags.href?makeLink(text,flags.href):E(flags.bold?'strong':'span',null,text);
@@ -105,12 +105,12 @@ function readEntry(cid){return state.data?.entries.find(e=>e.cid===cid);}
 function imageFor(url,alt,lazy=true){
  const f=state.data?.images[url];
  const file=f?.file;
- if(!file||!/^images\/[0-9a-f-]+\.(?:jpg|jpeg|png|webp)$/i.test(file))return E('p','obError','공식 이미지 파일 확인 필요');
+ if(!file||!/^images\/[0-9a-f-]+\.(?:jpg|jpeg|png|webp)$/i.test(file))return E('p','obError','이미지를 찾을 수 없습니다');
  const img=E('img','obImage');img.src=new URL(file,base).href;
  img.alt=alt||'';img.width=f.width;img.height=f.height;img.draggable=false;img.decoding='async';
  if(lazy){img.loading='lazy';if(Number.isFinite(f.width)&&f.width>0&&Number.isFinite(f.height)&&f.height>0)img.style.aspectRatio=`${f.width} / ${f.height}`;}
  img.addEventListener('error',()=>{
-  const x=E('p','obError','공식 이미지 로드 실패');
+  const x=E('p','obError','이미지를 불러오지 못했습니다');
   if(img.dataset.obBlock!=null){
    x.dataset.obBlock=img.dataset.obBlock;
    if(Number.isFinite(f.width)&&f.width>0&&Number.isFinite(f.height)&&f.height>0){
@@ -127,11 +127,11 @@ function poster(e){
  // Site supports its own skin-shop listing, not game-specific actions.
  if(e.jump==='uniwebview://move?target=shop&param1=SKINSHOP'&&typeof window.goTab==='function'){
   const b=btn('obPosterAction',null,()=>{dialog.close();window.goTab('s',true);});
-  b.setAttribute('aria-label','계산기 스킨 판매 목록 보기');b.append(img);wrap.append(b);
+  b.setAttribute('aria-label','스킨 탭에서 보기');b.append(img);wrap.append(b);
  }else if(officialURL(e.jump)){
   const a=makeLink('',e.jump);a.className='obPosterAction';a.setAttribute('aria-label',entryTitle(e).replace(/\n/g,' ')+' 공식 페이지 열기 (새 창)');a.append(img);wrap.append(a);
  }else{
-  if(e.jump)wrap.setAttribute('aria-label','게임 내 기능으로 가는 포스터 (계산기에서는 열람만 가능)');
+  if(e.jump)wrap.setAttribute('aria-label','게임 안에서만 이동할 수 있는 배너');
   wrap.append(img);
  }
  const tr=translationsFor(e),period=hasVerifiedKst(tr)&&tr.posterPeriodKst;
@@ -153,10 +153,10 @@ function paragraphArticle(e){
  if(e.header_cn){header=E('h3','obArticleHeader',entryHeader(e,t));article.append(header);}
  const kst=hasVerifiedKst(t);
  const note=E('small','obTimeNote',kst?'한국 시간 (KST · UTC+9)':t?'중국 시각 · UTC+8':'중국어 원문 · UTC+8');
- note.title=kst?'본문의 시각은 한국 표준시입니다. 날짜만 명시된 원문 발행일은 그대로 유지합니다.':t?'공지 원문의 모든 시간은 중국 표준시입니다.':'검증된 한국어 번역이 준비되지 않았습니다. 중국어 공식 원문을 표시합니다.';
+ note.title=kst?'본문 시간은 한국 시간으로 바꿔 적었습니다. 날짜만 적힌 공지 작성일은 원문 그대로입니다.':t?'본문 시간은 모두 중국 시간입니다.':'아직 한국어 번역이 없어서 중국어 원문을 보여 줍니다.';
  if(header)header.append(note);else article.append(note);
  e.blocks.forEach((b,i)=>{
-  if(b.type==='image'){const image=imageFor(b.url,'공식 공지 삽화');image.dataset.obBlock=String(i);article.append(image);return;}
+  if(b.type==='image'){const image=imageFor(b.url,'공지 이미지');image.dataset.obBlock=String(i);article.append(image);return;}
   const p=E('p','obParagraph'+(b.align==='right'?' obRight':''));p.dataset.obBlock=String(i);
   if(t)translationParagraph(p,{...t.blocks[i],ko:kst?t.blocks[i].ko_kst??t.blocks[i].ko:t.blocks[i].ko,links:t.blocks[i].links});
   else sourceParagraph(p,b);
@@ -260,10 +260,10 @@ function switchCat(category,requested=null,{mobileList=false,explicitBanner=fals
   if(!mobileList&&section)jumpToBannerSection(sel,section);
  }else{
   if(missingBanner){
-   const notice='해당 배너에 연결된 공식 공지가 없습니다. 공지 목록에서 확인할 수 있습니다.';
+   const notice='이 배너와 이어진 공지가 없습니다. 목록에서 다른 공지를 볼 수 있습니다.';
    right.dataset.kind='article';right.replaceChildren(E('p','obStatus',notice));right.scrollTop=0;
    if(isMobile()){rail.prepend(E('p','obStatus',notice));state.view='list';}else state.view='detail';
-  }else{state.view='list';right.replaceChildren(E('p','obError','현재 공지 없음'));}
+  }else{state.view='list';right.replaceChildren(E('p','obError','지금은 공지가 없습니다.'));}
   syncView();prev.disabled=next.disabled=true;
  }
 }
@@ -275,7 +275,7 @@ function refreshTime(){
  if(!selected){
   if(state.cid===null&&right.querySelector('.obStatus')){
    state.lists.set(state.category,rail.scrollTop);buildList();
-   if(isMobile())rail.prepend(E('p','obStatus','해당 배너에 연결된 공식 공지가 없습니다. 공지 목록에서 확인할 수 있습니다.'));
+   if(isMobile())rail.prepend(E('p','obStatus','이 배너와 이어진 공지가 없습니다. 목록에서 다른 공지를 볼 수 있습니다.'));
    return;
   }
   switchCat(state.category,null,{mobileList:oldView==='list'});return;
@@ -295,9 +295,8 @@ function ensureData(){
   try{
    const d=await response('official-bulletin.json');
    if(d.schemaVersion!==1||!Array.isArray(d.entries)||!d.images)throw Error('공지 구조 오류');
-   const counts=[1,2,4].map(c=>d.entries.filter(e=>e.category===c).length);
-   if(counts.join(',')!=='11,6,2'||d.entries.length!==19)throw Error('공지 수 검증 실패');
-   if(new Set(d.entries.map(e=>e.cid)).size!==19||d.entries.filter(e=>e.displayType===2).length!==9)throw Error('공지 중복/유형 오류');
+   if(!d.entries.some(e=>e.category===1)||new Set(d.entries.map(e=>e.cid)).size!==d.entries.length)throw Error('공지 누락/중복 오류');
+   if(d.entries.some(e=>![1,2].includes(e.displayType)||!Array.isArray(e.blocks)||(e.displayType===2&&!d.images[e.banner])))throw Error('공지 유형 오류');
    state.data=d;
    try{const tr=await response('translations-ko.json');if(tr.schemaVersion===1)state.translations=tr;}catch(_){}
    return state.data;
@@ -310,7 +309,7 @@ function resolveTarget(kind,invoker){
  if(explicit)return {cid:explicit,category:1,mobileList:false,explicitBanner:!!invoker?.dataset.slideKey,section:bannerSections[key]||null};
  // A keyed lobby card must not fall back to a different current/next pickup.
  if(invoker?.dataset.slideKey)return {cid:null,category:1,mobileList:true,explicitBanner:true,section:null};
- if(kind==='pickup')return {cid:'0499',category:1,mobileList:false};
+ if(kind==='pickup')return {cid:'1053',category:1,mobileList:false};
  if(kind==='skin')return {cid:'2926',category:1,mobileList:false};
  if(kind==='system')return {cid:null,category:1,mobileList:true};
  if(kind==='news')return {cid:null,category:1,mobileList:true};
@@ -321,11 +320,6 @@ function toggle(on){
  dialog.setAttribute('aria-labelledby',on?'obDialogTitle':'bulletinTitle');
 }
 function open(kind='event',invoker=null){
- if(kind==='history'){
-  toggle(false);
-  if(typeof legacyOpen==='function')return legacyOpen(kind,invoker);
-  return;
- }
  stopSectionJump();
  const selection=resolveTarget(kind,invoker),gallery=document.querySelector('#mobileScheduleDialog');
  state.invoker=gallery?.open?document.querySelector('#moreTools summary'):invoker||document.activeElement;
@@ -341,7 +335,7 @@ function open(kind='event',invoker=null){
   switchCat(direct?.category||selection.category,selection.cid,{mobileList:selection.mobileList,explicitBanner:selection.explicitBanner,section:selection.section});
  }).catch(()=>{
   if(token!==state.token||!dialog.open||root.hidden)return;
-  const panel=E('div','obError','공지 파일을 불러오지 못했습니다. 기존 계산기 데이터와 별개입니다.');
+  const panel=E('div','obError','공지를 불러오지 못했습니다. 계산기는 그대로 쓸 수 있습니다.');
   panel.append(btn('obRetry','다시 시도',()=>open(kind,invoker)));rail.replaceChildren(panel);state.view='list';syncView();
  });
 }

@@ -247,7 +247,7 @@ function purchaseLimit(k) {
   if (/^o[0-9]+f$/.test(k)) return 1;
   const x = PKM[k];
   if (!x || x.g === 'u') return Infinity;
-  if (x.name==='新年寻访组合包·中坚') return 2;
+  if (/^新年寻访组合包(·中坚|-[αβγ]类)$/.test(x.name)) return 2;
   if (x.g === 'n' || x.g === 'r' || x.limited) return 1;
   if (x.name === '月卡') return 3;
   return MONTHLY[x.name] ?? Infinity;
@@ -271,13 +271,13 @@ function enforceLimits() {
   }
   if (changed) {
     sv('cart', CART);
-    toast('구매 한도에 맞춰 수량을 조정했습니다.', 3500);
+    toast('구매 한도를 넘은 수량은 뺐습니다.', 3500);
   }
 }
 
 function canAdd(k) {
   if ((CART[k] || 0) < purchaseLimit(k)) return true;
-  toast(`${limitText(k)} 상품입니다.`);
+  toast(`더 담을 수 없습니다. (${limitText(k)})`);
   return false;
 }
 let clearedCart = null,
@@ -364,7 +364,7 @@ function cartEstimate(L, c, f, convert, summary) {
     <div><span>수수료 합계</span><b>${fmt(w-base)}원</b></div>
     <div class="tt"><span>예상 합계</span><b>약 ${fmt(w)}원</b></div></div>
     <div class="compare" role="group" aria-label="장바구니 결제 통화">${options}</div>
-    <div class="ds">${w>low?`${cartCurrency(lowCode)} 선택 시 ${fmt(w-low)}원 절약 · `:''}건별 수수료 포함</div>`;
+    ${w>low?`<div class="ds">최저 ${cartCurrency(lowCode)} · ${fmt(w-low)}원 절약</div>`:''}`;
 }
 
 function cartHTML() {
@@ -441,8 +441,10 @@ const isDecemberFunds=(id,name,start,end)=>name==='月夜梦城资金箱' && (Nu
   ? Number(start)===decemberSale.start
   : Number(id)===2394948173241000 && Number(end)===1797386919763);
 const decemberChip = {...decemberSale,name:'术师芯片礼包',price:30};
-let chipSales = ld('chipSales',[decemberChip]).filter(s =>
-  typeof s?.name==='string' && positive(s.price) && positive(s.start) && s.end>s.start);
+// 공식 공지로 확인한 판매는 공개 게임 데이터에 올라오기 전에도 유지한다.
+const mergeChips=rows=>[...new Map(rows.map(s=>[s.name+'|'+s.start,s])).values()];
+let chipSales = mergeChips([...ANNOUNCED_CHIP_SALES,...ld('chipSales',[decemberChip]).filter(s =>
+  typeof s?.name==='string' && positive(s.price) && positive(s.start) && s.end>s.start)]);
 function chipSchedule(data) {
   return (data?.recommendList || []).flatMap(row=>{
     const sale = row?.templateParam?.normalGiftParam;
@@ -458,7 +460,7 @@ async function refreshChipSales() {
   // Keep ended chip sales for historical composition records, not the active shop.
   const incoming=chipSchedule(data), key=s=>s.name+'|'+s.start;
   const prior=chipSales.filter(s=>s.end<=now||incoming.some(x=>key(x)===key(s)));
-  chipSales=[...new Map([...prior,...incoming].map(s=>[key(s),s])).values()];
+  chipSales=mergeChips([...ANNOUNCED_CHIP_SALES,...prior,...incoming]);
   sv('chipSales',chipSales);
   sv('chipChecked',now);
   pastPacks = saleRecords(saleRows,Date.now());
@@ -472,12 +474,12 @@ const packAvailable=(d,now)=>packStart(d[6])<=now&&now<packEnd(d[4]);
 const archivePackRows=(oldRows,newRows)=>[...new Map([...oldRows,...newRows].map(d=>[String(d[0])+'|'+String(d[6]??''),d])).values()];
 function packs() {
   const now = Date.now();
-  const coveredBySchedule=d=>NEWYEAR_PACK_ROWS.some(s=>d[1]===s[1] && packStart(d[6])<s[4] && s[6]<packEnd(d[4]));
-  return [...BASEP.filter(d=>!coveredBySchedule(d)),...NEWYEAR_PACK_ROWS].flatMap(d => {
+  const coveredBySchedule=d=>SCHEDULED_PACK_ROWS.some(s=>d[1]===s[1] && packStart(d[6])<s[4] && s[6]<packEnd(d[4]));
+  return [...BASEP.filter(d=>!coveredBySchedule(d)),...SCHEDULED_PACK_ROWS].flatMap(d => {
     if (!/^\d+$/.test(String(d[0])) || st.hide.includes('y'+d[0]) || (d[3]==='lmd' && d[4]>4e12)) return [];
     const chip = CHIP8.test(d[1]);
     const sale = chip ? chipSales.find(s=>s.name===d[1] && s.start<=now && now<s.end)
-      : isDecemberFunds(d[0],d[1],d[6],d[4]) ? decemberSale : NEWYEAR_PACK_ROWS.includes(d) ? {start:d[6],end:d[4]} : null;
+      : isDecemberFunds(d[0],d[1],d[6],d[4]) ? decemberSale : SCHEDULED_PACK_ROWS.includes(d) ? {start:d[6],end:d[4]} : null;
     if ((chip && !sale) || (sale ? now<sale.start || now>=sale.end : !packAvailable(d,now))) return [];
     return {
     id: 'y' + d[0],
@@ -703,6 +705,8 @@ const EVENT_PACK_ART = new Map([
   ['新年寻访组合包·中坚', {src:'i/events/newyear-kernelpack.webp',focus:'65% center',width:1000,height:321}],
   ['罗德岛新年组合包', {src:'i/events/newyear-rhodespack.webp',focus:'29% center',width:1200,height:385}],
   ['高级特训组合包', {src:'i/events/newyear-rhodespack.webp',focus:'76% center',width:1200,height:385}],
+  ...['α','β','γ'].map(k=>['新年寻访组合包-'+k+'类', {src:'i/events/newyear-specialpack.webp',focus:'center',width:1200,height:385}]),
+  ['时光缝具资金箱', {src:'i/events/pack-2027-01-05.webp',focus:'72% center',width:1560,height:500}],
 ]);
 // Verified artwork for existing shop products; calculator/catalog semantics stay unchanged.
 const OFFICIAL_PACK_ART = new Set(['supply','train','growth','decor','chips','lmd','records','materials','card','headhunt','start','monthly','hire']);
@@ -753,7 +757,7 @@ const TABN = {
   r: '복귀',
   u: '내 패키지',
   past: '판매 기록',
-  s: '스킨 판매',
+  s: '스킨',
   v: '환산표'
 };
 
@@ -855,22 +859,21 @@ function vEntries() {
 }
 // https://arknights.wiki.gg/wiki/Shop#Outfit
 const outfits = [
-  [15, '일러스트 · 전투 의상 변경', '공격·스킬 이펙트 유지'],
-  [18, '공격·스킬 이펙트 변경', ''],
-  [21, 'Live 2D', '로비 일러스트에 모션 추가'],
-  [24, 'Live 2D · 전용 음성', '획득·등장 애니메이션 추가'],
-  [27, 'Live 2D · 일러스트 전환', '전용 음성 · 획득·등장 애니메이션']
+  [15, '일러스트 · SD'],
+  [18, '이펙트'],
+  [21, 'Live2D'],
+  [24, 'Live2D + 전용 보이스'],
+  [27, 'Live2D 2종 + 전용 보이스']
 ];
 
 function outfitValues(query) {
-  const key = query.toLowerCase().replace(/라투디|live\s*2d/g, 'live 2d').replace(/더빙/g, '음성');
+  const key = query.toLowerCase().replace(/라투디|live\s*2d|라이브\s*(?:2d|투디)/g, 'live2d').replace(/더빙|음성/g, '보이스').replace(/^(\d+)돌$/, '$1');
   const rows = outfits.filter(row => [...row, '스킨', '时装'].join(' ').toLowerCase().includes(key));
   if (!rows.length) return '';
-  return `<div class="skins"><div class="vth"><span>스킨 · 순오리지늄</span><span>뽑기 환산</span><span>원화 가치</span></div>
-    ${rows.map(([n,title,desc])=>`<div class="vr">
-      <div class="n"><b class="stoneCost"><img src="${ICON('至纯源石')}" alt="순오리지늄 " width="18" height="18">${n}</b> ${title}${desc?`<small>${desc}</small>`:''}</div>
-      <span class="s">${fP(n*.3)}뽑</span><span class="w">${st.rate ? fmt(cost(648)*n/185)+'원' : NA}</span></div>`).join('')}
-    <p class="ds">1트럭 기준 · 일부 스킨은 구성이 다릅니다. <a href="https://arknights.wiki.gg/wiki/Shop#Outfit" target="_blank" rel="noopener noreferrer">가격 기준</a></p></div>`;
+  return `<div class="skins"><div class="vth"><span>스킨</span><span>뽑</span><span>원화</span></div>
+    ${rows.map(([n,title])=>`<div class="vr">
+      <div class="n"><b class="stoneCost"><img src="${ICON('至纯源石')}" alt="순오리지늄 " width="18" height="18">${n}</b> ${title}</div>
+      <span class="s">${fP(n*.3)}뽑</span><span class="w">${st.rate ? fmt(cost(648)*n/185)+'원' : NA}</span></div>`).join('')}</div>`;
 }
 
 function tierTabs() {
@@ -888,7 +891,7 @@ function valueInfo(e, current, custom) {
   const note = itemNote(n);
   const more = [];
   if (training[n]) more.push(KR[n]);
-  if (n.includes('技巧集')) more.push('훈련 중인 스킬 제외');
+  if (n.includes('技巧集')) more.push('훈련 중인 스킬에는 못 씀');
   if (chipGuide[n] && n.startsWith('自助')) more.push(classNames);
   if (tier) more.push(`<button class="tierLink" data-tier="${tier}">T${tier} 재료 목록 · ${MATERIALS[tier].length}종 보기 →</button>`);
   if (live.length) more.push('판매 중 · '+live.join(' · '));
@@ -929,7 +932,7 @@ function vlist() {
       return ivOf(b.rep)-ivOf(a.rep);
     });
     if (!A.length) continue;
-    const hints = {'가챠':'1트럭 기준 · 커널 제외','경험치':'경험치 1 = 용문폐 1','용문폐':'용문폐 1만 = 이성 36','육성권':'성급별 전용 · 육성 상태에 따라 가치 변동'};
+    const hints = {'가챠':'커널 제외','경험치':'경험치 1 = 용문폐 1'};
     const heading = `<div class="vh">${VGN[g]}${hints[g]?` <small>${hints[g]}</small>`:''}</div>`;
     let rows = '';
     for (const e of A) {
@@ -977,7 +980,7 @@ function renderRates() {
   }).join('');
   $('#pay').innerHTML = payLine();
   const note = $('#feeNote');
-  if (current === 'cny') note.textContent = isU() ? '알리페이 3% 면제 적용' : '알리페이 ¥200 초과 시 3% 추가';
+  if (current === 'cny') note.textContent = isU() ? '알리페이 3% 면제 중' : '알리페이는 ¥200 넘으면 3% 추가';
   else if (current === 'usd') note.textContent = '';
   else if (st.pay.p.pp === 'p') note.textContent = '페이팔 환전 · USD 청구 (+1%)';
   else note.textContent = '';
@@ -1166,7 +1169,7 @@ function scheduleEventChange() {
   const now = Date.now();
   clearTimeout(eventTimer);
   const times = [...EVENT_WINDOWS,...PICKUPS,...OUTFIT_SALES,...NEWYEAR_ANNOUNCEMENTS,decemberSale,...chipSales].flatMap(s=>[s.start,s.end])
-    .concat(announcedAt,Object.values(OFFICIAL_BULLETIN_ENDS),[...BASEP,...NEWYEAR_PACK_ROWS].flatMap(d=>[packStart(d[6]),packEnd(d[4])]));
+    .concat(announcedAt,Object.values(OFFICIAL_BULLETIN_ENDS),[...BASEP,...SCHEDULED_PACK_ROWS].flatMap(d=>[packStart(d[6]),packEnd(d[4])]));
   // The existing skin countdown floors remaining whole days (minimum one).
   // Re-render on the first millisecond where that visible day count changes.
   for (const g of OUTFIT_SALES.filter(g=>g.start<=now&&now<g.end)) {
@@ -1207,32 +1210,31 @@ function lineup(stars, names) {
 }
 
 const EVENT_DESCRIPTION={
- '2026-12-23':{title:'영롱한 소원 이벤트 안내',krSource:'https://ark-kr-static-online-1300509597.yo-star.com/announce/Android/announcement/1447.html',source:'https://ak.hypergryph.com/news/0782',published:'12/23',text:['기념 PV 누적 조회수 목표를 달성하면 특집/길시용월, 바니바니 무드등, 토끼 선물 상자와 작전 기록 등 보상이 해금됩니다.','12/23 22:00 이전 생성된 계정에 아미야의 감사의 편지가 지급됩니다. 우편 유효기간은 10일입니다.']},
- '2026-12-16':{title:'SideStory 허락받지 못한 땅 복각',krSource:'https://ark-kr-static-online-1300509597.yo-star.com/announce/Android/announcement/1279.html',source:'https://ak.hypergryph.com/news/4912',published:'12/11',text:['메인 1-10 클리어 시 참여할 수 있습니다. 복각은 이전 스테이지 진행도 및 최초 보상 기록을 이어갑니다.','스테이지: 12/16 05:00 ~ 12/26 05:00. 교환소: 12/30 05:00까지.','하늘 생활 전시회에서 이벤트 보상을 획득할 수 있으며, 컬럼비아 대탈출 및 공중선실 점검표 등 이벤트 콘텐츠가 개방됩니다.']}
+ '2026-12-23':{title:'영롱한 소원 이벤트 안내',krSource:'https://ark-kr-static-online-1300509597.yo-star.com/announce/Android/announcement/1447.html',source:'https://ak.hypergryph.com/news/0782',published:'12/23',text:['기념 PV 누적 조회수가 목표를 넘을 때마다 특집/길시용월, 바니바니 무드등, 토끼 선물 상자, 작전기록 같은 보상이 풀립니다.','12/23 22:00 전에 만든 계정에는 아미야의 감사 편지가 우편으로 옵니다. 우편은 10일 뒤에 사라집니다.']},
+ '2026-12-16':{title:'SideStory 허락받지 못한 땅 복각',krSource:'https://ark-kr-static-online-1300509597.yo-star.com/announce/Android/announcement/1279.html',source:'https://ak.hypergryph.com/news/4912',published:'12/11',text:['메인 1-10을 클리어하면 참여할 수 있습니다. 복각이라 예전 스테이지 진행도와 첫 클리어 보상 기록이 그대로 이어집니다.','스테이지: 12/16 05:00 ~ 12/26 05:00. 교환소: 12/30 05:00까지.','이벤트 보상은 하늘 생활 전시회에서 받습니다. 컬럼비아 대탈출, 공중선실 점검표 같은 콘텐츠도 열립니다.']}
 };
 const NOTICE_DETAIL={
- 'newyear-kernel':['첫 번째로 획득한 6성은 커널 대상 중 미보유 오퍼레이터가 보장됩니다. 전부 보유했다면 대상 중 무작위 한 명입니다.','다른 헤드헌팅과 천장 횟수는 공유하지 않습니다.'],
+ 'newyear-kernel':['처음 나오는 6성은 커널 대상 중 아직 없는 오퍼레이터로 확정입니다. 전부 갖고 있으면 대상 중 한 명이 랜덤으로 나옵니다.','다른 헤드헌팅과 천장을 공유하지 않습니다.'],
  'newyear-login':['1일 용문폐 30,000·이성 농축액 1개 / 2일 공개모집 허가증 5개·칩 첨가제 1개 / 3일 스킬개론 1권 30개·합성옥 200개.','4일 신년 기념 풍선 가구·스킬개론 2권 20개 / 5일 가구 부품 300·중급 작전기록 20 / 6일 순금 20·모듈 데이터 칩 1 / 7일 긴급채용권 5·스킬개론 3권 8.'],
- 'newyear-unowned':['첫 6성은 대상 중 미보유 오퍼레이터가 확정됩니다. 모든 대상 보유 시 대상 중 한 명을 획득합니다.','대상은 게임 출시부터 진실 너머 600미터까지 표준 모집에 추가된 공지 대상 오퍼레이터로 제한됩니다. 다른 모집과 천장은 공유하지 않습니다.'],
- 'newyear-kernelpack':['정가 68위안 · 최대 2회 구매 · 커널 헤드헌팅 10회 허가증 1장.'],
- 'newyear-specialpack':['정가 168위안 · 최대 2회. α/β/γ 중 하나를 구매할 때 지정하며 구매 후 변경할 수 없습니다.','α: 이네스 · 레이즈 더 썬더브링어 · 엔텔레키아','β: 지마 더 레이징 타이드 · 데겐블레허 · 쏜즈 더 로드스타','γ: 무에나 · 리드 더 플레임 섀도우 · 패신저','선택한 유형의 세 후보 중 6성 한 명을 반드시 획득하며, 나머지 결과에서도 6성이 추가로 나올 수 있습니다. 사용기한 2/19 05:00 전 (한국 시간). 일반 헤드헌팅과 천장을 공유하지 않습니다.'],
- 'newyear-rhodespack':['구성은 공지별로 다릅니다. 로도스 198위안: 순오리지늄 51, 10연차 허가증 1, 합성옥 2,100, 모듈 데이터 칩 4. 고급 특훈 168위안: 5성 초대장 2, 6성 초대장 1.']
+ 'newyear-unowned':['처음 나오는 6성은 대상 중 아직 없는 오퍼레이터로 확정입니다. 전부 갖고 있으면 대상 중 한 명이 나옵니다.','대상은 게임 출시부터 진실 너머 600미터까지 표준 헤드헌팅에 추가된 오퍼레이터이고, 명단은 공지에 있습니다. 다른 헤드헌팅과 천장을 공유하지 않습니다.'],
+ 'newyear-kernelpack':['68위안 · 2번까지 구매 가능 · 커널 10연차 허가증 1장'],
+ 'newyear-specialpack':['168위안 · 2번까지 구매 가능. 살 때 α/β/γ 중 하나를 고르고, 산 뒤에는 바꿀 수 없습니다.','α: 이네스 · 레이즈 더 썬더브링어 · 엔텔레키아','β: 지마 더 레이징 타이드 · 데겐블레허 · 쏜즈 더 로드스타','γ: 무에나 · 리드 더 플레임 섀도우 · 패신저','고른 유형의 세 명 중 6성 한 명이 확정이고, 나머지 뽑기에서 6성이 더 나올 수도 있습니다. 한국 시간 2/19 05:00 전까지 써야 합니다. 일반 헤드헌팅과 천장을 공유하지 않습니다.'],
+ 'newyear-rhodespack':['패키지마다 구성이 다릅니다. 로도스 198위안: 순오리지늄 51, 10연차 허가증 1, 합성옥 2,100, 모듈 데이터 칩 4. 고급 특훈 168위안: 5성 초대장 2, 6성 초대장 1.']
 };
 const noticeArt = k => 'i/events/'+(['2026-12-23','2026-12-16','skin-test23','skin-test18','skin-test14'].includes(k)?'kr-':'')+k+'.webp';
 function articleDate(d){return d.slice(5).replace('-','/')}
 function noticeMeta(a){return a.title==='허락받지 못한 땅 · 복각'?'12/11':'12/21'}
-function renderShopNotices(groups,annual,now,history=false) {
+function renderShopNotices(groups,annual,now) {
   const skins = $('#skinSales'), notices = $('#upcomingSales');
   skins.hidden = !groups.length;
   if (skins.hidden) skins.open=false;
-  skins.querySelector('summary b').textContent=history?'스킨 판매 기록':'현재 판매 스킨';
   $('#skinCount').textContent=groups.reduce((n,g)=>n+g.items.length,0)+'종';
   $('#skinSaleList').innerHTML=groups.map(g=>`
     <article class="outfitGroup" data-skin-group="${g.key}" data-bulletin-item="${g.key}" data-label="${({'skin-test23':'테스트 컬렉션\n신규 의상 판매','skin-test18':'테스트 컬렉션\nPart.1','skin-test14':'테스트 컬렉션\nPart.2','skin-epoque62':'시대 컬렉션\n신규 의상 판매'})[g.key]||g.title}" data-date="${g.key==='skin-epoque62'?'12/16':'12/23'}">
       <div class="outfitBanner">
         <h3>${g.key==='skin-epoque62'?'시대 컬렉션':'테스트 컬렉션'} · ${g.type==='신규'?'기간 한정 판매':'기간 한정 재판매'}</h3>
         <img src="${noticeArt(g.key)}" alt="${esc(g.title)} 공식 판매 배너" decoding="async">
-        <p class="noticeTime"><b>중섭 판매 기간:</b> ${g.end<=now?'판매 종료 · ':''}${koreaTime(g.start)} ~ ${koreaTime(g.end)} (한국 시간)</p>
+        <p class="noticeTime"><b>중섭 판매 기간:</b> ${koreaTime(g.start)} ~ ${koreaTime(g.end)} (한국 시간)</p>
       </div>
       <div class="outfitRows">${g.items.map(([operator,name,price,note,korean])=>`
         <div class="outfitRow"><div><b>${esc(korean||name)}</b><span>${esc(operator)} · <span lang="zh-CN">${esc(name)}</span></span>${note&&note!=='기존 판매가 기준'?`<small>${esc(note)}</small>`:''}</div>
@@ -1270,7 +1272,7 @@ mobileBody.addEventListener('touchstart',e=>{if(e.touches.length===1)noticeTouch
 mobileBody.addEventListener('touchend',e=>{if(!noticeTouch||e.changedTouches.length!==1)return;const [x,y]=noticeTouch;noticeTouch=null;const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5&&matchMedia('(max-width:680px)').matches)stepMobileNotice(dx<0?1:-1);},{passive:true});
 $('#bulletinList').onclick=e=>{const b=e.target.closest('[data-notice-choice]');if(b)chooseNotice(b.dataset.noticeChoice,b.dataset.noticeType);};
 function syncBulletinPanel() {
-  const targets={event:'#eventDetail',pickup:'#pickups',skin:'#skinSales',notice:'#upcomingSales',history:'#skinSales'};
+  const targets={event:'#eventDetail',pickup:'#pickups',skin:'#skinSales',notice:'#upcomingSales'};
   const active=targets[bulletinSelection]||targets.event;
   let has=false;
   for(const sel of new Set(Object.values(targets))) {
@@ -1298,10 +1300,9 @@ function syncBulletinPanel() {
   const selectedIndex=items.findIndex(x=>x.type===bulletinSelection&&x.el.dataset.bulletinItem===key);
   $('#mobileNoticePrev').disabled=items.length<2;$('#mobileNoticeNext').disabled=items.length<2;
 
-  const labels={event:'현재 이벤트',pickup:'현재 픽업',skin:'현재 판매 스킨',notice:'이벤트 · 상점 일정',history:'스킨 판매 기록'};
+  const labels={event:'현재 이벤트',pickup:'현재 픽업',skin:'현재 판매 스킨',notice:'이벤트 · 상점 일정'};
   $('#bulletinTitle').textContent=labels[bulletinSelection];
-  $('#bulletinDialog').dataset.history=String(bulletinSelection==='history');
-  $('#bulletinDialog').querySelectorAll('[data-bulletin-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bulletinMode===(bulletinSelection==='history'?'skin':bulletinSelection)));
+  $('#bulletinDialog').querySelectorAll('[data-bulletin-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bulletinMode===bulletinSelection));
 }
 function openBulletin(kind,invoker) {
   const dialog=$('#bulletinDialog');
@@ -1337,84 +1338,101 @@ for(const id of ['bulletinDialog','characterDialog','mobileScheduleDialog','skin
 }
 let lobbySlideKey='';
 
-const reduceCarouselMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function animateCarousel(track,target,direction=0,wrap=false){
- if(!track||track._moving)return;
- const max=Math.max(0,track.scrollWidth-track.clientWidth),from=track.scrollLeft,to=Math.max(0,Math.min(max,target));
- if(Math.abs(to-from)<1)return;
- if(reduceCarouselMotion()){track.scrollTo({left:to,behavior:'instant'});return;}
- track._moving=true;
- const duration=440,ease='cubic-bezier(.22,.68,.25,1)',snap=track.style.scrollSnapType;
- track.style.scrollSnapType='none';
- const finish=()=>{track.style.scrollSnapType=snap;track._moving=false;};
- if(wrap&&track.animate){
-  // Show the exiting viewport and arriving viewport moving side by side.
-  // Actual list is repositioned behind the departing overlay; no long reverse scroll.
-  const parent=track.parentElement,box=track.getBoundingClientRect(),pr=parent.getBoundingClientRect();
-  const ghost=track.cloneNode(true);ghost.removeAttribute('id');ghost.setAttribute('aria-hidden','true');ghost.inert=true;
-  ghost.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
-  ghost.style.cssText+=';position:absolute!important;pointer-events:none!important;overflow:hidden!important;z-index:2!important;left:'+(box.left-pr.left)+'px;top:'+(box.top-pr.top)+'px;width:'+box.width+'px;height:'+box.height+'px;scroll-snap-type:none!important;';
-  parent.append(ghost);ghost.scrollLeft=from;
-  track.scrollLeft=to;
-  const sign=direction>0?1:-1;
-  const leaving=ghost.animate([{transform:'translateX(0)'},{transform:'translateX('+(-sign*100)+'%)'}],{duration,easing:ease});
-  const entering=track.animate([{transform:'translateX('+(sign*100)+'%)'},{transform:'translateX(0)'}],{duration,easing:ease});
-  Promise.allSettled([leaving.finished,entering.finished]).then(()=>{ghost.remove();finish();});
-  return;
+// 끝이 없는 스킨 목록. 카드를 복제하지 않고 지나간 카드의 자리만 반대쪽으로 옮겨
+// 처음과 끝이 한 줄로 이어진다. 끌기, 휠, 버튼, 방향키가 같은 위치 값을 쓴다.
+function bindSkinRail(track){
+ const cards=[...track.children],n=cards.length,buttons=track.parentElement.querySelectorAll('[data-skin-page]');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let step=0,visible=1,pos=skinPage,target=pos,frame=0,drag=null,wheel=null,skipClick=false;
+ const mod=x=>((x%n)+n)%n,loops=()=>n>visible;
+ function paint(){
+  const at=loops()?mod(pos):0;
+  cards.forEach((card,i)=>{
+   const slot=i-at<=-1?i-at+n:i-at;
+   card.style.transform=slot===i?'':'translate3d('+(slot-i)*step+'px,0,0)';
+   if(slot<visible+2||slot>n-3)card.querySelector('.officialSkinPortrait').loading='eager';
+  });
  }
- const t0=performance.now();
- function step(t){
-  if(!track.isConnected){finish();return;}
-  const k=Math.min((t-t0)/duration,1),smooth=1-Math.pow(1-k,3);
-  track.scrollLeft=from+(to-from)*smooth;
-  if(k<1)requestAnimationFrame(step);else{track.scrollLeft=to;finish();}
+ function stop(){cancelAnimationFrame(frame);frame=0;}
+ function glide(to){
+  stop();target=to;skinPage=mod(to);
+  const from=pos,distance=Math.abs(to-from),duration=Math.min(900,300+110*distance);let began=null;
+  if(reduced.matches||distance<.001){pos=target=mod(to);paint();return;}
+  frame=requestAnimationFrame(function tick(now){
+   if(!track.isConnected)return;
+   began??=now;
+   const k=Math.min(1,(now-began)/duration);
+   pos=from+(to-from)*(1-Math.pow(1-k,3));
+   if(k<1)frame=requestAnimationFrame(tick);else{frame=0;pos=target=mod(to);}
+   paint();
+  });
  }
- requestAnimationFrame(step);
-}
-function scrollCarousel(track,delta){
- if(!track||track._moving||!track.firstElementChild)return;
- const card=track.firstElementChild;
- const step=card.getBoundingClientRect().width+parseFloat(getComputedStyle(track).columnGap||0),max=track.scrollWidth-track.clientWidth;
- if(max<=2)return;
- if(delta<0&&track.scrollLeft<=2)animateCarousel(track,max,-1,true);
- else if(delta>0&&track.scrollLeft>=max-2)animateCarousel(track,0,1,true);
- else animateCarousel(track,track.scrollLeft+delta*step,delta);
-}
-function bindCarousel(track,onChange){
- if(!track)return;
- let input=null,skipClick=false,touchEdge=null;
- track.addEventListener('touchstart',e=>{skipClick=false;if(e.touches.length===1)touchEdge={x:e.touches[0].clientX,y:e.touches[0].clientY,left:track.scrollLeft,max:track.scrollWidth-track.clientWidth};else touchEdge=null;},{passive:true});
- track.addEventListener('touchend',e=>{if(!touchEdge||e.changedTouches.length!==1)return;const t=touchEdge;touchEdge=null;const dx=e.changedTouches[0].clientX-t.x,dy=e.changedTouches[0].clientY-t.y;if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)){skipClick=true;setTimeout(()=>skipClick=false,300);}if(t.max>2&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5){if(t.left<=2&&dx>0)animateCarousel(track,t.max,-1,true);else if(t.left>=t.max-2&&dx<0)animateCarousel(track,0,1,true);}},{passive:true});
- track.addEventListener('scroll',()=>{onChange();},{passive:true});
- track.addEventListener('keydown',e=>{
-  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
-  e.preventDefault();if(e.key==='Home'||e.key==='End')animateCarousel(track,e.key==='Home'?0:track.scrollWidth);else scrollCarousel(track,e.key==='ArrowLeft'?-1:1);
- });
+ const nudge=delta=>{if(loops())glide((frame?target:Math.round(pos))+delta);};
+ // 짧게 밀어도 한 장은 넘어가고, 빠르게 밀면 속도만큼 여러 장이 이어서 지나간다.
+ const landing=(from,speed,moved)=>{const to=Math.round(pos+speed*260);return to===Math.round(from)&&moved?to+Math.sign(pos-from):to;};
  track.addEventListener('pointerdown',e=>{
-  if(track._moving||e.pointerType!=='mouse'||e.button!==0||e.target.closest('[data-carousel-dir]'))return;
-  skipClick=false;input={x:e.clientX,left:track.scrollLeft,moved:false,dx:0};
+  skipClick=false;
+  if(!loops()||!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
+  const caught=frame&&Math.abs(target-pos)>.1;
+  stop();
+  drag={id:e.pointerId,x:e.clientX,from:pos,origin:caught?target:Math.round(pos),caught,locked:false,trail:[[e.timeStamp,e.clientX]]};
  });
  track.addEventListener('pointermove',e=>{
-  if(!input)return;
-  const dx=e.clientX-input.x;input.dx=dx;
-  if(Math.abs(dx)>7&&!input.moved){input.moved=true;track.setPointerCapture(e.pointerId);track.classList.add('dragging');}
-  if(input.moved){e.preventDefault();track.scrollLeft=input.left-dx;}
- });
- function finish(){
-  if(!input)return;
-  const drag=input;skipClick=input.moved;input=null;
-  if(skipClick)track.style.scrollSnapType='none';
-  track.classList.remove('dragging');
-  if(skipClick&&track.firstElementChild){
-   const width=track.firstElementChild.getBoundingClientRect().width+parseFloat(getComputedStyle(track).columnGap||0);
-   const landing=Math.abs(drag.dx)>=Math.min(50,width*.16)?Math.round(drag.left/width)-Math.sign(drag.dx)*Math.max(1,Math.round(Math.abs(drag.dx)/width)):Math.round(drag.left/width);const max=track.scrollWidth-track.clientWidth;const target=drag.left<=2&&drag.dx>45?max:drag.left>=max-2&&drag.dx<-45?0:landing*width;animateCarousel(track,target,drag.dx>0?-1:1,(drag.left<=2&&drag.dx>45)||(drag.left>=max-2&&drag.dx<-45));
-   setTimeout(()=>{skipClick=false;track.style.scrollSnapType='';},520);
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.x;
+  if(!drag.locked){
+   if(Math.abs(dx)<6)return;
+   drag.locked=true;track.setPointerCapture(e.pointerId);track.classList.add('dragging');
   }
+  drag.trail.push([e.timeStamp,e.clientX]);
+  while(drag.trail.length>2&&e.timeStamp-drag.trail[0][0]>100)drag.trail.shift();
+  pos=drag.from-dx/step;paint();
+ });
+ function release(e,cancel=false){
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=drag;drag=null;track.classList.remove('dragging');
+  skipClick=d.locked||d.caught;
+  if(!d.locked){glide(d.origin);return;}
+  const [t,x]=d.trail[0],last=d.trail.at(-1);
+  const speed=cancel||e.timeStamp-last[0]>80?0:-(last[1]-x)/step/Math.max(8,last[0]-t);
+  glide(landing(d.from,speed,!cancel&&Math.abs(pos-d.from)*step>=Math.min(50,step*.16)));
  }
- track.addEventListener('pointerup',finish);track.addEventListener('pointercancel',finish);track.addEventListener('lostpointercapture',finish);
- track.addEventListener('pointerleave',()=>{if(input&&!input.moved)finish()});
- track.addEventListener('click',e=>{if(skipClick){e.preventDefault();e.stopImmediatePropagation();skipClick=false;}},true);
+ track.addEventListener('pointerup',e=>release(e));
+ track.addEventListener('pointercancel',e=>release(e,true));
+ // 손가락은 누른 카드가 먼저 잡고 있다가 목록으로 넘어온다. 그때 카드가 놓는 신호는 끝이 아니다.
+ track.addEventListener('lostpointercapture',e=>{if(e.target===track)release(e,true)});
+ track.addEventListener('pointerleave',e=>{if(drag&&!drag.locked)release(e,true)});
+ track.addEventListener('click',e=>{if(skipClick&&e.detail){skipClick=false;e.preventDefault();e.stopImmediatePropagation();}},true);
  track.addEventListener('dragstart',e=>e.preventDefault());
+ track.addEventListener('wheel',e=>{
+  const raw=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.shiftKey?e.deltaY:0;
+  if(!raw||!loops()||drag)return;
+  e.preventDefault();stop();
+  if(wheel)clearTimeout(wheel.timer);else wheel={from:pos};
+  pos+=raw*(e.deltaMode===1?16:1)/step;paint();
+  wheel.timer=setTimeout(()=>{const from=wheel.from;wheel=null;if(track.isConnected&&!drag)glide(landing(from,0,Math.abs(pos-from)>.12));},130);
+ },{passive:false});
+ track.addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)||!loops())return;
+  e.preventDefault();
+  if(e.key==='Home'||e.key==='End'){const base=Math.round(pos),gap=mod((e.key==='Home'?0:n-1)-base);glide(base+(gap>n/2?gap-n:gap));}
+  else nudge(e.key==='ArrowLeft'?-1:1);
+ });
+ track.addEventListener('focusin',e=>{
+  const i=cards.indexOf(e.target.closest('.skinShopCard'));
+  if(i<0||!loops()||!e.target.matches(':focus-visible'))return;
+  const slot=mod(i-Math.round(frame?target:pos));
+  if(slot>=visible)nudge(slot===n-1?-1:slot-visible+1);
+ });
+ track.addEventListener('scroll',()=>{track.scrollLeft=0;});
+ buttons.forEach(b=>b.onclick=()=>nudge(Number(b.dataset.skinPage)));
+ new ResizeObserver(()=>{
+  if(!track.isConnected||!track.clientWidth)return;
+  const gap=parseFloat(getComputedStyle(track).columnGap)||0;
+  step=cards[0].getBoundingClientRect().width+gap;visible=Math.max(1,Math.round((track.clientWidth+gap)/step));
+  buttons.forEach(b=>b.disabled=!loops());
+  paint();
+ }).observe(track);
 }
 // One transform rail; dragging and settling share the same coordinate space.
 // The first/last clones are visual only. Reset is invisible after arrival.
@@ -1563,8 +1581,7 @@ function renderEvent(tab, limited) {
   const active = item => item.start <= now && now < item.end;
   const event = EVENT_WINDOWS.find(active);
   const pools = PICKUPS.filter(active);
-  const history = bulletinSelection==='history';
-  const skinGroups = OUTFIT_SALES.filter(g=>history ? g.end<=now : active(g));
+  const skinGroups = OUTFIT_SALES.filter(active);
   let annual = now >= announcedAt ? NEWYEAR_ANNOUNCEMENTS.filter(a=>now<a.end) : [];
   const newyearPacks=annual.filter(a=>a.key==='newyear-rhodespack');
   if(newyearPacks.length){annual=annual.filter(a=>a.key!=='newyear-rhodespack');annual.push({...newyearPacks[0],title:'신년 한정 패키지',end:Math.max(...newyearPacks.map(x=>x.end)),sections:newyearPacks});}
@@ -1573,12 +1590,10 @@ function renderEvent(tab, limited) {
     end:Date.parse('2026-12-30T04:00:00+08:00'),source:'https://ak.hypergryph.com/news/4912',
     desc: now < Date.parse('2026-12-26T04:00:00+08:00') ? '스테이지 12/26 05:00 마감 · 상점 12/30 05:00 마감' : '스테이지 종료 · 교환소 12/30 05:00 마감'
   });
-  const extra=$('#extraShop'), panel=$('#schedule');
+  const panel=$('#schedule');
   if($('#jn').nextElementSibling!==panel)$('#jn').after(panel);
-  if (tab==='past') panel.after(extra); else $('#list').after(extra);
-  extra.hidden=tab!=='past'||!OUTFIT_SALES.some(g=>g.end<=now);
   panel.hidden=false;
-  renderShopNotices(skinGroups,annual,now,history);
+  renderShopNotices(skinGroups,annual,now);
   $('#schedule').dataset.pickupCount=String(pools.length);
   $('#schedule').dataset.skinCount=String(OUTFIT_SALES.filter(active).reduce((n,g)=>n+g.items.length,0));
   $('#schedule').dataset.noticeCount=String(annual.length);
@@ -1615,7 +1630,7 @@ function renderEvent(tab, limited) {
           <img loading="lazy" src="${esc(p.detailArt||p.art||'i/events/pickup-'+p.day+'.webp')}" alt="">
           <section class="poolFacts"><div class="poolPeriod"><strong>헤드헌팅 기간</strong><small>${koreaTime(p.start)} ~ ${koreaTime(p.end)}<br>한국 시간</small></div><div class="operators">${p.summary?'<p>'+esc(p.summary)+'</p>':lineup(6,p.six)+lineup(5,p.five)}</div></section>
         </div>
-        ${p.day==='2026-12-16'?'<p>6성 중 내스티 확률 50%, 5성 중 케언·재신타 합산 50%. 픽업 6성을 150회 연속 획득하지 못하면 다음 6성은 내스티가 확정됩니다.</p><p class="articleSource"><a href="https://ak.hypergryph.com/news/4912" target="_blank" rel="noopener noreferrer">중국 공식 공지 원문 ↗</a></p>':''}
+        ${p.day==='2026-12-16'?'<p>6성이 나오면 50%로 내스티, 5성이 나오면 50%로 케언이나 재신타입니다. 픽업 6성이 150번 연속으로 안 나오면 그다음 6성은 내스티로 확정됩니다.</p><p class="articleSource"><a href="https://ak.hypergryph.com/news/4912" target="_blank" rel="noopener noreferrer">중국 공식 공지 원문 ↗</a></p>':''}
       </div>`).join('');
   }
   syncBulletinPanel();
@@ -1684,7 +1699,7 @@ function render() {
         e: m === 'a' ? 0 : 1
       },
       sb = (k, t) => `<button data-so="${k}" class="${so===k?'on':''}">${t}${so===k?`<span class="ar">${UP[k]^st.sd?'↑':'↓'}</span>`:''}</button>`;
-    if (r) basis.innerHTML = m==='a' ? '예상가 대비 환산 가치' : `1트럭 기준 1뽑 <span class="hi">${fmt(UT())}원</span>`;
+    if (r) basis.innerHTML = `1트럭 기준 1뽑 <span class="hi">${fmt(UT())}원</span>`;
     h += `<div class="row thg"><div class="n">상품</div><div class="v"><i>${sb('p','예상가')}</i><i class="p">${sb('n','뽑')}</i><i>${sb('e',m==='a'?'효율':'1뽑')}</i><i class="ad" aria-label="수량"></i></div></div>` + SEC[tab].map(x=>packageRow(x,m)).join('') + `<div id="empty" role="status" hidden>검색 결과가 없습니다.${tab==='all'?'':'<button class="inlineAction" id="searchSales">판매 중에서 검색</button>'}</div>`;
   }
   renderNav(tab, SEC);
@@ -1695,17 +1710,7 @@ function render() {
   panelList.dataset.renderedTab = tab;
   if(tab==='s'){
     const track=$('#list .skinShopGrid');
-    if(track&&track.firstElementChild){
-      const step=()=>track.firstElementChild.getBoundingClientRect().width+parseFloat(getComputedStyle(track).columnGap||0);
-      function syncSkin(){
-        skinPage=Math.max(0,Math.min(track.children.length-1,Math.round(track.scrollLeft/step())));
-        const visible=Math.max(1,Math.round(track.clientWidth/step()));
-        
-        const prev=$('[data-skin-page="-1"]'),next=$('[data-skin-page="1"]');
-        if(prev)prev.disabled=track.scrollWidth<=track.clientWidth+2;if(next)next.disabled=track.scrollWidth<=track.clientWidth+2;
-      }
-      track.scrollLeft=skinPage*step();syncSkin();bindCarousel(track,syncSkin);new ResizeObserver(()=>{if(!track.isConnected)return;track.scrollLeft=skinPage*step();syncSkin();}).observe(track);
-    }
+    if(track?.firstElementChild)bindSkinRail(track);
   }
 
   if (editingValue) {
@@ -1736,24 +1741,23 @@ function refreshExpiryViews(){
 }
 
 function paypalNotice() {
-  return '페이팔 결제창의 <b>사용 가능한 통화 옵션</b>에서 결제할 통화로 변경하세요.';
+  return '페이팔 결제창 → <b>사용 가능한 통화 옵션</b>에서 변경';
 }
 
 function openHelp() {
   const sections = [
-    ['1위안당 원화', '¥648 상품의 통화별 결제 가격을 원화로 환산한 뒤 648로 나눕니다. 상단 환율에는 수수료를 제외하고, 상품 예상가와 장바구니에는 반영합니다.'],
-    ['페이팔 통화 옵션', '비리비리 결제창에서 USD가 선택되어 있다면 '+paypalNotice()+'<br><b>TWD·HKD 사용</b> — 해당 통화로 청구, 카드 발급기관 환율 적용<br><b>USD 사용</b> — TWD·HKD를 USD로 환전할 때 페이팔 수수료 1% 포함'],
-    ['통화별 가격', '비리비리는 위안 가격에 고정 배율을 적용합니다.<br><b>TWD</b> ×4.61 (건별 정수 올림)<br><b>HKD</b> ×1.15 · <b>USD</b> ×0.15 (소수 둘째 자리 반올림)<br>비리비리 결제 화면 예: ¥30 → NT$139 · HK$34.50 · US$4.50<br>알리페이는 건당 ¥200 초과 시 결제액 전체에 3%가 붙습니다. 면제 여부는 수수료 설정에서 변경할 수 있습니다.'],
-    ['카드 수수료', '<b>트래블</b> 해외 결제 수수료 0% 기준<br><b>신용·체크</b> 브랜드·카드사 수수료 + 환율 차이 약 1%<br>수수료율을 직접 입력하거나 <b>청구액으로 계산</b>에서 실제 청구액을 기준으로 역산할 수 있습니다.'],
-    ['1뽑과 1트럭', '1뽑 = 합성옥 600개 또는 일반 헤드헌팅 허가증 1장<br>1트럭 = 일반 ¥648 상품 · 순오리지늄 185개 · 55.5뽑<br>커널 허가증은 일반 뽑기 수와 효율 계산에서 제외합니다.'],
-    ['패키지 효율', '<b>뽑기만</b>은 일반 뽑기 재화만, <b>재료 포함</b>은 재료의 환산 가치까지 1트럭과 비교합니다.<br>재료는 一图流의 이성 가치(순오리지늄 1개 = 이성 135), 작전기록은 경험치 1 = 용문폐 1 기준입니다.<br>효율(%) = (환산 가치 ÷ 예상가 − 1) × 100'],
-    ['장바구니와 한도', '상품별로 별도 결제하는 기준으로 수수료까지 합산합니다. 상품별 구매 한도를 적용하며 실제 게임 내 구매 이력과 남은 먼슬리 카드 기간은 반영하지 않습니다. 초회 오리지늄은 금액별 1회, 먼슬리 카드는 최대 3장(90일)입니다.'],
-    ['스크린샷 추가', '상점이나 공지에서 상품명, 가격, 구성품과 수량이 보이는 화면을 캡처하세요. 우측 상단 메뉴에서 <b>스크린샷 추가</b>를 누르거나 Ctrl+V로 붙여넣습니다.<br>인식 결과를 확인·수정한 뒤 <b>목록에 추가</b>를 누르면 내 패키지에 저장됩니다.<br>클립보드 자동 인식은 창이 활성화된 동안 동작하며 새로고침하면 꺼집니다.<img class="helpExample" src="i/guide/package-example.png" alt="중국 서버 상점 패키지 상세 화면 예시" loading="lazy">'],
+    ['1위안당 원화', '¥648 결제 금액(원) ÷ 648<br>상품 예상가와 장바구니에는 수수료 포함'],
+    ['페이팔 통화 옵션', 'USD로 뜨면 '+paypalNotice()+'<br><b>TWD·HKD</b> 카드사 환율<br><b>USD</b> 페이팔 환율 + 환전 수수료 1%'],
+    ['통화별 가격', '위안 가격 × 비리비리 배율<br><b>TWD</b> ×4.61 (건별 정수 올림)<br><b>HKD</b> ×1.15 · <b>USD</b> ×0.15 (소수 둘째 자리 반올림)<br>예: ¥30 → NT$139 · HK$34.50 · US$4.50<br>알리페이는 한 번에 ¥200을 넘으면 전체 금액의 3% 추가'],
+    ['카드 수수료', '<b>트래블</b> 0%<br><b>신용·체크</b> 브랜드 + 카드사 수수료 + 환율 차이 약 1%<br><b>청구액으로 계산</b> 실제 청구된 금액으로 수수료율 계산'],
+    ['1뽑과 1트럭', '1뽑 = 합성옥 600개 또는 일반 헤드헌팅 허가증 1장<br>1트럭 = 일반 ¥648 상품 · 순오리지늄 185개 · 55.5뽑<br>커널 허가증은 뽑기 수와 효율에서 제외'],
+    ['패키지 효율', '효율(%) = (환산 가치 ÷ 예상가 − 1) × 100<br><b>뽑기만</b> 일반 뽑기 재화만 계산<br><b>재료 포함</b> 재료 가치까지 계산<br>재료 가치는 一图流 기준 (순오리지늄 1개 = 이성 135)'],
+    ['장바구니와 한도', '수수료는 상품마다 따로 결제하는 기준<br>초회 오리지늄 금액별 1회 · 먼슬리 카드 3장(90일)까지<br>게임에서 이미 산 횟수와 남은 먼슬리 카드 기간은 반영 안 됨'],
+    ['스크린샷 추가', '1. 상품명, 가격, 구성품, 수량이 보이게 캡처<br>2. 오른쪽 위 메뉴 → <b>스크린샷 추가</b> 또는 Ctrl+V<br>3. 인식 결과 확인 후 <b>목록에 추가</b><br>클립보드 자동 인식은 새로고침하면 꺼짐<img class="helpExample" src="i/guide/package-example.png" alt="중국 서버 상점 패키지 상세 화면 예시" loading="lazy">'],
   ];
   const sheet = $('#sheet');
   sheet.innerHTML = `<div class="nm helpTitle">사용법<button type="button" class="shx" aria-label="닫기">×</button></div>
-    <div class="help help--guide"><p class="helpIntro">현재 판매 중인 패키지와 스킨의 가격을 결제 통화별로 비교하고, 패키지 효율을 확인할 수 있습니다.<br>과거 패키지 판매 기록과 이벤트·스킨 정보도 함께 볼 수 있습니다.</p>
-      <div class="helpTopicList">${sections.map(([title,body],i)=>`<details name="help-topic" ${i===0?'open':''}><summary>${title}</summary><p>${body}</p></details>`).join('')}</div></div>
+    <div class="help help--guide"><div class="helpTopicList">${sections.map(([title,body],i)=>`<details name="help-topic" ${i===0?'open':''}><summary>${title}</summary><p>${body}</p></details>`).join('')}</div></div>
     <div class="sb helpActions"><button type="button" class="p" id="pok">닫기</button></div>`;
   sheet.onchange = null;
   sheet.onclick = e => {
@@ -2241,7 +2245,7 @@ async function scan(files) {
     if (R.length) openResult(R);
     else toast('패키지 구성품이 보이는 화면을 올려 주세요.');
   } catch (e) {
-    toast(tess ? '이미지를 인식할 수 없습니다.' : '인식 도구를 불러올 수 없습니다. 다시 시도해 주세요.', 3500)
+    toast(tess ? '이미지를 읽지 못했습니다.' : '인식 기능을 불러오지 못했습니다. 다시 시도해 주세요.', 3500)
   } finally {
     fab.classList.remove('busy');
     SCANNING = false;
@@ -2261,7 +2265,7 @@ function resultTotals(p) {
       p: p.price,
       items: p.items
     }, 'g');
-  return `<div class="rs"><div><span>예상가</span><b>${fmt(A.c)}원</b></div><div><span>뽑</span><b>${A.pu>0?fP(A.pu):'—'}</b><small>${A.pu>0?'1뽑 '+fmt(G.u)+'원':''}</small></div><div><span>재료 가치</span><b>${fmt(A.mw)}원</b></div><div><span>효율</span><b class="${PL(A.r)}">${tpct(A.r)}</b><small>재료 포함</small></div></div><div class="ds">재료 포함 환산액 ${fmt(A.tot)}원 · ${parts(A)}</div>`
+  return `<div class="rs"><div><span>예상가</span><b>${fmt(A.c)}원</b></div><div><span>뽑</span><b>${A.pu>0?fP(A.pu):'—'}</b><small>${A.pu>0?'1뽑 '+fmt(G.u)+'원':''}</small></div><div><span>재료 가치</span><b>${fmt(A.mw)}원</b></div><div><span>효율</span><b class="${PL(A.r)}">${tpct(A.r)}</b><small>재료 포함</small></div></div><div class="ds">환산액 ${fmt(A.tot)}원</div>`
 }
 
 function resultItem(n, c) {
@@ -2277,8 +2281,8 @@ function resHTML() {
         return `<div class="rl" data-i="${i}" data-n="${esc(n)}">${ICON(n)?`<img src="${ICON(n)}" width="22" height="22" alt="">`:''}<span>${kn(n)}</span><input class="rq${(p.unsure||[]).includes(n)?' uq':''}" inputmode="numeric" value="${c}" aria-label="${kn(n)} 수량"><em>${resultItem(n,c)}</em><button class="rx" aria-label="${kn(n)} 빼기">×</button></div>`
       }).join('');
       return `<div class="rp"><div class="rh"><input class="rn" data-i="${i}" value="${esc(p.known?pnR(p.known):p.name?pnR(p.name):'')}" placeholder="패키지 이름"><span class="fi">¥<input class="rpr" data-i="${i}" inputmode="numeric" value="${p.price||''}" placeholder="가격"></span></div>
-    ${p.known?`<div class="ds">${esc(p.known)} · 등록된 상품 정보 적용</div>`:p.notice && p.name && pnR(p.name)!==p.name?`<div class="ds" lang="zh-CN">${esc(p.name)}</div>`:''}
-    ${p.unsure?.length?'<div class="ds a3">빨간색으로 표시된 수량을 확인해 주세요.</div>':''}${rows}
+    ${p.known?`<div class="ds">${esc(p.known)} · 등록된 상품</div>`:p.notice && p.name && pnR(p.name)!==p.name?`<div class="ds" lang="zh-CN">${esc(p.name)}</div>`:''}
+    ${p.unsure?.length?'<div class="ds a3">빨간색 수량을 확인해 주세요.</div>':''}${rows}
     <div class="ln"><input class="ra" data-i="${i}" list="ivl" placeholder="+ 아이템 추가"></div>
     <div class="resultTotals">${resultTotals(p)}</div></div>`
     }).join('') +
@@ -2508,7 +2512,7 @@ function openSheet(id,officialView=false) {
   };
   $('#sheet .shx').onclick = $('#cx').onclick = closeSheet;
   $('#del').onclick = () => {
-    if (!confirm('이 패키지를 삭제하시겠습니까?')) return;
+    if (!confirm('이 패키지를 삭제할까요?')) return;
     if (id[0] === 'y') st.hide.push(id);
     else st.custom = st.custom.filter(x => x.id !== id);
     if (CART[id]) {
@@ -2563,7 +2567,7 @@ function saleRecords(rows, now) {
     const item = rows.find(d=>d[3]==='chip' && d[1]===sale.name && d[4]>4e12);
     if (item) scheduled.push([item[0],sale.name,sale.price,'chip',sale.end,item[5],sale.start]);
   }
-  for (let [rowId,raw,price,type,end,items,start] of [...scheduled,...NEWYEAR_PACK_ROWS,...rows.filter(d=>!NEWYEAR_PACK_ROWS.some(a=>a[1]===d[1]&&a[6]===d[6]))]) {
+  for (let [rowId,raw,price,type,end,items,start] of [...scheduled,...SCHEDULED_PACK_ROWS,...rows.filter(d=>!SCHEDULED_PACK_ROWS.some(a=>a[1]===d[1]&&a[6]===d[6]))]) {
     if (isDecemberFunds(rowId,raw,start,end)) ({start,end}=decemberSale);
     const boundary=packEnd(end),active=boundary>now;
     // Validate before saleDay: older cached rows may have no start.
@@ -2684,8 +2688,7 @@ function pastRows(start=0) {
     const end = Math.max(...group.map(x=>x.end));
     return details(p.day)+eventSummary(p.day,pn(p.name),end>now?end:0,end>now?badge:'')+items+'</details>';
   }).join('');
-  return (start?'':'<p class="pastNote">중섭 기준'+
-    (st.rate?' · 현재 환율':'')+'</p>')+cards+(rows.length>limit?'<button class="pastMore">더 보기</button>':'');
+  return (start||!st.rate?'':'<p class="pastNote">현재 환율 기준</p>')+cards+(rows.length>limit?'<button class="pastMore">더 보기</button>':'');
 }
 function updatePast() {
   pastView.limit=8;
@@ -2700,7 +2703,7 @@ $('#list').addEventListener('change',e=>{
 function limitedNote(x) {
   if (x.g!=='a') return '';
   const notes=[];
-  if (x.name==='月夜梦城资金箱') notes.push('패키지명은 임시 번역입니다.');
+  if (['月夜梦城资金箱','时光缝具资金箱'].includes(x.name)) notes.push('임시 번역');
   const key=compositionKey(x.p,x.items);
   const now=Date.now();
   const prior=pastPacks.find(p=>p.end<=now && p.key===key && !p.kinds.includes('신입·복귀'));
@@ -2723,7 +2726,7 @@ function chipsD(x) {
       ic = ICON(n);
     return `<i class="dt">${ic?`<img src="${ICON(n)}" width="18" height="18" alt="">`:'<span class="ipx"></span>'}<span>${kn(n)} <b>${cnt(c)}</b></span><em>${k?'커널 전용':st.mode==='g'&&!g?'효율 제외':fmt(w)+'원'}</em></i>`
   }).join('');
-  return `${limitedNote(x)}<div class="dg">${it}</div>${st.mode==='a'||(x.id&&x.id[0]!=='y')?`<div class="sm">${st.mode==='a'?`재료 포함 환산액 <b>${fmt(E.tot)}원</b> · ${parts(E)}`:''}${x.id&&x.id[0]!=='y'?` <button class="ed" data-e="${x.id}">수정</button>`:''}</div>`:''}`
+  return `${limitedNote(x)}<div class="dg">${it}</div>${st.mode==='a'||(x.id&&x.id[0]!=='y')?`<div class="sm">${st.mode==='a'?`환산액 <b>${fmt(E.tot)}원</b> · ${parts(E)}`:''}${x.id&&x.id[0]!=='y'?` <button class="ed" data-e="${x.id}">수정</button>`:''}</div>`:''}`
 }
 
 function togPk(row) {
@@ -2846,9 +2849,9 @@ function paypalOptions(P, sg) {
   const usd = st.rate ? (n * st.rate.USD / st.rate[c] * PPF).toFixed(2) : '—';
   const diff = st.rate ? '약 ' + fmt(paypalDifference(price,P)) + '원 추가' : '—';
   return `<div class="lb">페이팔 청구 통화<button class="qm" type="button" aria-label="통화 옵션 설명" aria-expanded="false" aria-describedby="fxTip">?</button>
-    <div class="qp" id="fxTip" role="tooltip" hidden><b>통화별 예상액 · ¥648 기준</b>
-    <div class="qo${P.pp==='c'?' on':''}"><i></i><span>${c} 사용 · ${bill(price,st.cur)}<br><small>카드 발급기관의 환율이 적용됩니다.</small></span></div>
-    <div class="qo${P.pp==='p'?' on':''}"><i></i><span>USD 사용 · US$${usd}<br><small>PayPal 환율 적용</small></span><small class="r">${diff}</small></div></div></div>
+    <div class="qp" id="fxTip" role="tooltip" hidden><b>¥648 기준</b>
+    <div class="qo${P.pp==='c'?' on':''}"><i></i><span>${c} 사용 · ${bill(price,st.cur)}<br><small>카드사 환율</small></span></div>
+    <div class="qo${P.pp==='p'?' on':''}"><i></i><span>USD 사용 · US$${usd}<br><small>페이팔 환율</small></span><small class="r">${diff}</small></div></div></div>
     ${sg('pp',[['c',c+' 사용'],['p','USD 사용 · +1%']],P.pp)}
     <div class="ds">${paypalNotice()}</div>`;
 }
@@ -2887,13 +2890,13 @@ function openPay(mo = PRT) {
     if (st.cur === 'cny') CALC.u = 'y'
   }
   const P = mo === 'c' ? null : feeDraft;
-  let h = `<div class="nm">${rt==='a'?'알리페이':'페이팔'} 수수료<small>${st.cur.toUpperCase()}</small><button class="shx" aria-label="닫기">×</button></div><div class="seg ptab">${[['s','수수료 설정'],['c','청구액으로 계산']].map(([k,t])=>`<button data-pt="${k}" aria-pressed="${mo===k}" class="${mo===k?'on':''}">${t}</button>`).join('')}</div>`;
+  let h = `<div class="nm">${rt==='a'?'알리페이':'페이팔'} 수수료<small>${mo==='c'||rt==='a'?st.cur.toUpperCase():'TWD · HKD · USD'}</small><button class="shx" aria-label="닫기">×</button></div><div class="seg ptab">${[['s','수수료 설정'],['c','청구액으로 계산']].map(([k,t])=>`<button data-pt="${k}" aria-pressed="${mo===k}" class="${mo===k?'on':''}">${t}</button>`).join('')}</div>`;
   if (P) {
-    h += `<div class="ds scope">${rt==='a'?'알리페이 CNY에 적용':'페이팔 TWD·HKD·USD에 공통 적용'}</div>${sg('kind',[['t','트래블 0%'],['c','신용·체크'],['m','직접 입력']],P.kind)}
+    h += `${sg('kind',[['t','트래블 0%'],['c','신용·체크'],['m','직접 입력']],P.kind)}
   ${P.kind==='c'?`${feeSelect('br','국제 브랜드',Object.entries(BRN),P.br)}${feeSelect('sv','카드사 수수료',SVO,P.sv)}<div class="ds">예상 수수료 ${feeP(rt,P)}%${P.sv==='f'?' + 건당 $0.5':''} · 카드사 환율 차이 약 1% 포함</div>`:''}
   ${P.kind==='m'?`<div class="dl r1"><span>수수료</span><span class="fi"><input id="pfee" aria-label="카드 수수료율" inputmode="decimal" autocomplete="off" aria-describedby="ferr" value="${P.fee||0}">%</span></div><div class="ds" id="ferr" role="status"></div><label class="ds" style="display:block;margin-top:8px"><input type="checkbox" id="fixedFee" ${P.fixed?'checked':''}> 건당 $0.5 추가</label>`:''}
-  ${rt==='a'?`<div class="lb">¥200 초과 3% 면제 프로모션</div>${sg('u',[['0','미적용'],['1','적용']],P.u?'1':'0')}${P.u?'':'<div class="ds">¥200 초과 결제 시 +3%</div>'}`:st.cur==='usd'?'':paypalOptions(P,sg)}`
-  } else h += `<div class="ds">과거 환율은 결제일로 조회합니다. 금액은 전송하지 않습니다.</div><div class="dl"><span>가격${st.cur==='cny'?'':`<span class="useg">${[['y','¥'],['f',FX[st.cur][1]]].map(([k,t])=>`<button data-cu="${k}" aria-pressed="${CALC.u===k}" class="${CALC.u===k?'on':''}">${t}</button>`).join('')}</span>`}</span><span class="fi">${st.cur!=='cny'&&CALC.u==='f'?FX[st.cur][1]:'¥'}<input id="ca" aria-label="가격" inputmode="decimal" autocomplete="off" value="${esc(CALC.a)}"></span></div>
+  ${rt==='a'?`<div class="lb">¥200 초과 3% 면제 프로모션</div>${sg('u',[['0','미적용'],['1','적용']],P.u?'1':'0')}`:st.cur==='usd'?'':paypalOptions(P,sg)}`
+  } else h += `<div class="ds">입력한 금액은 전송되지 않음</div><div class="dl"><span>가격${st.cur==='cny'?'':`<span class="useg">${[['y','¥'],['f',FX[st.cur][1]]].map(([k,t])=>`<button data-cu="${k}" aria-pressed="${CALC.u===k}" class="${CALC.u===k?'on':''}">${t}</button>`).join('')}</span>`}</span><span class="fi">${st.cur!=='cny'&&CALC.u==='f'?FX[st.cur][1]:'¥'}<input id="ca" aria-label="가격" inputmode="decimal" autocomplete="off" value="${esc(CALC.a)}"></span></div>
   <div class="dl"><span>청구된 원화</span><span class="fi"><input id="ck" aria-label="청구된 원화" inputmode="numeric" autocomplete="off" value="${esc(CALC.k)}">원</span></div>
   <div class="dl"><span>결제한 날</span><span class="fi"><input id="cd" aria-label="결제한 날" type="date" max="${TODAY()}" value="${esc(CALC.d)}" style="width:140px!important"></span></div>
   <div id="cr" aria-live="polite"></div>`;
@@ -3040,7 +3043,7 @@ async function calcFee(id, button) {
     m = o && (C === 'USD' ? o.KRW : o[C] ? o.KRW / o[C] : 0);
   if (!m) return show(today?'환율을 불러오지 못했습니다.':'해당 날짜의 환율이 없습니다.');
   const fixed = hasFixed(RT(c), feeDraft) ? o.KRW * .5 : 0;
-  if (k0 <= fixed) return show('청구액이 건당 수수료를 초과해야 합니다.');
+  if (k0 <= fixed) return show('청구된 금액이 건당 수수료보다 커야 합니다.');
   const ar = (k0 - fixed) / a;
   let x = ar / m;
   const a3 = c === 'cny' && y > 200 && !feeDraft.u;
@@ -3053,7 +3056,7 @@ async function calcFee(id, button) {
   const sym = c === 'cny' ? '¥' : FX[c][1],
     ex = a * m * (a3 ? 1.03 : 1) * (pp ? PPF : 1),
     df = Math.round(k0) - Math.round(ex + fixed);
-  show(`<div class="cres">${c==='cny'?'':`<div><span>결제 금액</span><b>${sym}${a.toLocaleString(undefined,{minimumFractionDigits:FX[c][3],maximumFractionDigits:FX[c][3]})}</b></div>`}<div><span>${today?'최근 환율':'결제일 환율'}</span><b>${sym}1 = ${m.toFixed(2)}원</b></div><div><span>카드 수수료 제외${a3?' (알리페이 3% 포함)':''}${pp?' (페이팔 환전 1% 포함)':''}</span><b>${fmt(ex)}원</b></div>${fixed?`<div><span>건당 수수료 $0.5</span><b>${fmt(fixed)}원</b></div>`:''}<div><span>청구된 원화</span><b>${fmt(k0)}원</b></div><div><span>차이${fixed?' (정액 제외)':''}</span><b>${df===0?'':df>0?'+':'−'}${fmt(Math.abs(df))}원</b></div><div class="cfx"><span>카드 수수료</span><b>${Math.max(0,p)}%${fixed?' + $0.5':''}</b></div></div>${p<0?'<div class="ds">청구액이 환산액보다 낮아 수수료를 0%로 적용합니다.</div>':''}<button class="applyBoth" id="capply">알리페이와 페이팔에 모두 적용</button>`, Math.max(0, p))
+  show(`<div class="cres">${c==='cny'?'':`<div><span>결제 금액</span><b>${sym}${a.toLocaleString(undefined,{minimumFractionDigits:FX[c][3],maximumFractionDigits:FX[c][3]})}</b></div>`}<div><span>${today?'최근 환율':'결제일 환율'}</span><b>${sym}1 = ${m.toFixed(2)}원</b></div><div><span>카드 수수료 제외${a3?' (알리페이 3% 포함)':''}${pp?' (페이팔 환전 1% 포함)':''}</span><b>${fmt(ex)}원</b></div>${fixed?`<div><span>건당 수수료 $0.5</span><b>${fmt(fixed)}원</b></div>`:''}<div><span>청구된 원화</span><b>${fmt(k0)}원</b></div><div><span>차이${fixed?' (정액 제외)':''}</span><b>${df===0?'':df>0?'+':'−'}${fmt(Math.abs(df))}원</b></div><div class="cfx"><span>카드 수수료</span><b>${Math.max(0,p)}%${fixed?' + $0.5':''}</b></div></div>${p<0?'<div class="ds">청구액이 더 적어 0%로 적용</div>':''}<button class="applyBoth" id="capply">알리페이와 페이팔에 모두 적용</button>`, Math.max(0, p))
 }
 $('#rf').onclick = () => fetchRate(1);
 $('#pay').onclick = () => {
@@ -3237,7 +3240,7 @@ function skinShopPage(){
  if(!active.length)return '<p class="skinShopEmpty">현재 판매 중인 스킨이 없습니다.</p>';
  const cards=active.map(({group:g,op,kr,key,price})=>{
  const days=Math.max(1,Math.floor((g.end-now)/86400000));
- return `<button type="button" class="skinShopCard" data-skin-detail="${key}" aria-label="${esc(op+' '+kr+' 상세 보기')}"><div class="skinShopArt"><img class="officialSkinPortrait" src="${skinPortraitAsset(key)}" alt="${esc(op+' '+kr)}" loading="lazy"><span class="skinDays">잔여 ${days}일</span>${key==='moon'?'<span class="skinGift" aria-label="프로필 아이콘 증정"><img src="'+MOON_GIFT.image+'" alt=""><b>GIFT</b></span>':''}<div class="skinShopLabel"><img class="skinBrandLogo" src="${OFFICIAL_SHOP+skinBrandAsset(g)}.png" alt="${skinBrand(g)}"><b>${esc(kr)}</b><small>${esc(op)}</small></div></div><div class="skinShopPrice"><img src="${OFFICIAL_SHOP}shop-icon-diamond.png" alt="순오리지늄"> ${price}</div></button>`;
+ return `<button type="button" class="skinShopCard" data-skin-detail="${key}" aria-label="${esc(op+' '+kr+' 상세 보기')}"><div class="skinShopArt"><img class="officialSkinPortrait" src="${skinPortraitAsset(key)}" alt="${esc(op+' '+kr)}" loading="lazy"><span class="skinDays">잔여 ${days}일</span>${key==='moon'?'<span class="skinGift" aria-label="프로필 아이콘 선물"><img src="'+MOON_GIFT.image+'" alt=""><b>GIFT</b></span>':''}<div class="skinShopLabel"><img class="skinBrandLogo" src="${OFFICIAL_SHOP+skinBrandAsset(g)}.png" alt="${skinBrand(g)}"><b>${esc(kr)}</b><small>${esc(op)}</small></div></div><div class="skinShopPrice"><img src="${OFFICIAL_SHOP}shop-icon-diamond.png" alt="순오리지늄"> ${price}</div></button>`;
  });
  skinPage=Math.max(0,Math.min(skinPage,cards.length-1));
  return '<div class="skinShopShell"><div class="skinShopGrid" tabindex="0" aria-label="판매 스킨 목록">'+cards.join('')+'</div>'+(cards.length>2?`<div class="skinPager"><button data-skin-page="-1" aria-label="이전 스킨">‹</button><button data-skin-page="1" aria-label="다음 스킨">›</button></div>`:'')+'</div>';
@@ -3267,13 +3270,13 @@ function openSkinDetail(key,invoker){
  return `<button type="button" data-detail-select="${r.key}" class="skinDetailSlide ${n===0?'current':Math.abs(n)===2?'outer':'near'}" aria-label="${esc(r.op+' '+r.kr)}" aria-current="${n===0?'true':'false'}" ${n===0?'data-detail-current':''}><img class="skinSlidePortrait" src="${skinPortraitAsset(r.key)}" alt=""><img class="skinSlideBrand" src="${OFFICIAL_SHOP+skinBrandAsset(r.group)}.png" alt=""><span>${esc(r.kr)}</span></button>`;
  }).join('');
  $('#skinDetailTitle').textContent=op+' · '+kr;
- $('#skinDetailBody').innerHTML=`<div class="skinDetailMedia" data-skin-group-theme="${skinGroupAsset(group)}" style="--skin-main:${palette[0]};--skin-accent:${palette[1]};--skin-card:${palette[3]};--skin-name:${palette[4]}"><img class="skinBackdropBrand" src="${OFFICIAL_SHOP+skinGroupAsset(group)}.png" alt="" aria-hidden="true"><button type="button" id="skinViewAdjust" class="skinDetailCrosshair" aria-label="미리보기 배치 조정" title="미리보기 배치 조정" aria-pressed="false"><img src="${OFFICIAL_SHOP}select-deco-static.png" alt=""></button>
- <div class="skinDetailVisual"><div class="skinDetailRender"><img class="skinDetailArtwork" src="${skinArtAsset(key)}" alt="${esc(op+' '+kr+' 전체 일러스트')}"><video id="skinDetailVideo" muted playsinline preload="none" loop disablepictureinpicture disableremoteplayback hidden aria-label="무음 모션 미리보기"></video></div></div>
- <aside class="skinDetailPortraits" aria-label="공식 인게임 초상"><img id="skinDetailAvatar" src="${skinPortraitAsset(key,'avatar')}" alt="${esc(op+' 정사각 초상')}"><img id="skinDetailTall" src="${skinPortraitAsset(key,'tall')}" alt="${esc(op+' 세로 초상')}"></aside>
+ $('#skinDetailBody').innerHTML=`<div class="skinDetailMedia" data-skin-group-theme="${skinGroupAsset(group)}" style="--skin-main:${palette[0]};--skin-accent:${palette[1]};--skin-card:${palette[3]};--skin-name:${palette[4]}"><img class="skinBackdropBrand" src="${OFFICIAL_SHOP+skinGroupAsset(group)}.png" alt="" aria-hidden="true"><button type="button" id="skinViewAdjust" class="skinDetailCrosshair" aria-label="위치 조정" title="위치 조정" aria-pressed="false"><img src="${OFFICIAL_SHOP}select-deco-static.png" alt=""></button>
+ <div class="skinDetailVisual"><div class="skinDetailRender"><img class="skinDetailArtwork" src="${skinArtAsset(key)}" alt="${esc(op+' '+kr+' 전체 일러스트')}"><video id="skinDetailVideo" muted playsinline preload="none" loop disablepictureinpicture disableremoteplayback hidden aria-label="Live2D"></video></div></div>
+ <aside class="skinDetailPortraits" aria-label="게임 속 초상화"><img id="skinDetailAvatar" src="${skinPortraitAsset(key,'avatar')}" alt="${esc(op+' 정사각 초상화')}"><img id="skinDetailTall" src="${skinPortraitAsset(key,'tall')}" alt="${esc(op+' 세로 초상화')}"></aside>
  <div class="skinDetailCaption"><img class="skinDetailDeco" src="${OFFICIAL_SHOP+skinGroupAsset(group)}-deco.png" alt="${skinBrand(group)}"><p class="skinDetailCaptionName"><span>${esc(meta.model)}</span><small>일러스트 · ${esc(meta.drawer.join(", "))}</small></p><p class="skinDescription" data-source="${meta.locale}">${esc(SKIN_DESCRIPTION[key]||'')}</p>${key==='moon'?'<div class="skinDetailGift"><img src="'+MOON_GIFT.image+'" alt=""><div><b>'+MOON_GIFT.name+' ×1</b><small>프로필 아이콘</small></div></div>':''}</div>
- <div class="skinDetailToolbar"><div class="skinGameControls"><button type="button" id="skinDetailZoom" aria-label="원화 확대" title="원화 확대" aria-pressed="false"><img src="i/official-ui/zoom.png" alt=""></button>${key==='amiya-guard'?'<button type="button" id="skinFormSwitch" aria-label="말에서 내린 모습으로 전환" title="말에서 내린 모습으로 전환" data-form="amiya-guard"><img src="i/official-ui/form-mount.png" alt=""></button>':''}<span id="skinMotionSlot"></span></div></div><p id="skinDetailMotionNote" role="status" hidden></p>
- <div class="skinViewAdjustTools" hidden role="group" aria-label="미리보기 배치 조정"><button type="button" id="skinViewSmaller" aria-label="미리보기 축소" title="축소">−</button><button type="button" id="skinViewReset" aria-label="미리보기 배치 초기화" title="배치 초기화"><img src="i/official-ui/adjust-reset.png" alt=""></button><button type="button" id="skinViewLarger" aria-label="미리보기 확대" title="확대">+</button></div>
- <div class="skinZoomControls" hidden role="group" aria-label="원화 확대 조절"><button type="button" id="skinZoomOut" aria-label="축소" title="축소">−</button><button type="button" id="skinZoomFit" aria-label="전체 맞춤" title="전체 맞춤"><img src="i/official-ui/adjust-reset.png" alt=""></button><button type="button" id="skinZoomIn" aria-label="확대" title="확대">+</button></div>
+ <div class="skinDetailToolbar"><div class="skinGameControls"><button type="button" id="skinDetailZoom" aria-label="일러스트 확대" title="일러스트 확대" aria-pressed="false"><img src="i/official-ui/zoom.png" alt=""></button>${key==='amiya-guard'?'<button type="button" id="skinFormSwitch" aria-label="말에서 내린 모습으로 전환" title="말에서 내린 모습으로 전환" data-form="amiya-guard"><img src="i/official-ui/form-mount.png" alt=""></button>':''}<span id="skinMotionSlot"></span></div></div><p id="skinDetailMotionNote" role="status" hidden></p>
+ <div class="skinViewAdjustTools" hidden role="group" aria-label="위치 조정"><button type="button" id="skinViewSmaller" aria-label="축소" title="축소">−</button><button type="button" id="skinViewReset" aria-label="처음 위치로" title="처음 위치로"><img src="i/official-ui/adjust-reset.png" alt=""></button><button type="button" id="skinViewLarger" aria-label="확대" title="확대">+</button></div>
+ <div class="skinZoomControls" hidden role="group" aria-label="일러스트 확대 조절"><button type="button" id="skinZoomOut" aria-label="축소" title="축소">−</button><button type="button" id="skinZoomFit" aria-label="전체 맞춤" title="전체 맞춤"><img src="i/official-ui/adjust-reset.png" alt=""></button><button type="button" id="skinZoomIn" aria-label="확대" title="확대">+</button></div>
  </div>
  <div class="skinDetailInfo"><div class="skinDetailCollection" style="--skin-main:${palette[0]}"><small>#OUTFIT OF THE DAY</small><b>${esc(meta.group)}</b></div>
  <div class="skinDetailCarousel" role="group" aria-label="다른 의상 선택"><div class="skinDetailRail">${carousel}</div>
@@ -3369,8 +3372,8 @@ function openSkinDetail(key,invoker){
  function setViewAdjust(on,focus=false){
   releasePointers();viewAdjust=on;visual.classList.toggle('is-preview-adjusting',on);viewTools.hidden=!on;
   crosshair.setAttribute('aria-pressed',String(on));
-  crosshair.setAttribute('aria-label',on?'미리보기 배치 조정 완료':'미리보기 배치 조정');crosshair.title=crosshair.getAttribute('aria-label');
-  if(on){visual.tabIndex=0;visual.setAttribute('role','group');visual.setAttribute('aria-label','미리보기 배치 조정: 드래그로 이동, 휠·두 손가락으로 확대 및 축소');if(focus)visual.focus({preventScroll:true});}
+  crosshair.setAttribute('aria-label',on?'위치 조정 끝내기':'위치 조정');crosshair.title=crosshair.getAttribute('aria-label');
+  if(on){visual.tabIndex=0;visual.setAttribute('role','group');visual.setAttribute('aria-label','위치 조정: 드래그로 옮기고, 휠이나 두 손가락으로 확대·축소');if(focus)visual.focus({preventScroll:true});}
   else if(!dialog.classList.contains('art-only')){visual.removeAttribute('tabindex');visual.removeAttribute('role');visual.removeAttribute('aria-label');if(focus)crosshair.focus({preventScroll:true});}
  }
  crosshair.onclick=()=>{setViewAdjust(!viewAdjust,true);};
@@ -3397,9 +3400,9 @@ function openSkinDetail(key,invoker){
   if(on)setViewAdjust(false);releasePointers();
   visual.classList.toggle('is-zoomed',on);media.classList.toggle('show-zoom',on);dialog.classList.toggle('art-only',on);zoomTools.hidden=!on;
   dialog.querySelector('.skinGameBack').setAttribute('aria-label',on?'상세로 돌아가기':'뒤로가기');
-  zoom.setAttribute('aria-pressed',String(on));zoom.setAttribute('aria-label',on?'원화 확대 해제':'원화 확대');zoom.title=on?'원화 확대 해제':'원화 확대';
+  zoom.setAttribute('aria-pressed',String(on));zoom.setAttribute('aria-label',on?'확대 끝내기':'일러스트 확대');zoom.title=on?'확대 끝내기':'일러스트 확대';
   scale=on?1.55:1;panX=panY=0;
-  if(on){visual.tabIndex=0;visual.setAttribute('role','group');visual.setAttribute('aria-label','원화 확대 화면. 드래그로 이동, 휠 또는 두 손가락으로 확대·축소');}
+  if(on){visual.tabIndex=0;visual.setAttribute('role','group');visual.setAttribute('aria-label','일러스트 확대: 드래그로 옮기고, 휠이나 두 손가락으로 확대·축소');}
   else{visual.removeAttribute('tabindex');visual.removeAttribute('role');visual.removeAttribute('aria-label');}
   paintZoom();if(!on)scheduleSkinFit();
  }
@@ -3408,7 +3411,7 @@ function openSkinDetail(key,invoker){
   slot.replaceChildren();
   if(skinPreview(selectedForm)){
    const b=document.createElement('button');b.type='button';b.id='skinDetailPlay';b.className='skinMotionButton';b.innerHTML=skinMotionIcon;
-   b.setAttribute('aria-label','모션 미리보기 (무음)');b.title='모션 미리보기 (무음)';b.setAttribute('aria-pressed','false');
+   b.setAttribute('aria-label','Live2D 재생');b.title='Live2D 재생';b.setAttribute('aria-pressed','false');
    b.addEventListener('click',()=>playing?stopMotion():startMotion());slot.append(b);
   }
   slot.hidden=!slot.children.length;
@@ -3416,23 +3419,23 @@ function openSkinDetail(key,invoker){
  function stopMotion(){
   revision++;playing=false;clearTimeout(loadingTimer);loadingTimer=0;unloadVideo(v);v.hidden=true;art.hidden=false;
   visual.classList.remove('is-video');media.classList.remove('show-video');showNote('');
-  const b=$('#skinDetailPlay');if(b){b.setAttribute('aria-pressed','false');b.removeAttribute('aria-busy');b.setAttribute('aria-label','모션 미리보기 (무음)');b.title='모션 미리보기 (무음)';}
+  const b=$('#skinDetailPlay');if(b){b.setAttribute('aria-pressed','false');b.removeAttribute('aria-busy');b.setAttribute('aria-label','Live2D 재생');b.title='Live2D 재생';}
   if(!dialog.classList.contains('art-only'))dialog.querySelector('.skinGameBack').setAttribute('aria-label','뒤로가기');
  }
  function startMotion(){
   const src=skinPreview(selectedForm);if(!src)return;
   stopMotion();setZoom(false);
-  if(!v.canPlayType('video/webm; codecs="vp9"')&&!v.canPlayType('video/webm')){showNote('이 브라우저에서는 무음 모션(WebM)을 재생할 수 없습니다.');return;}
+  if(!v.canPlayType('video/webm; codecs="vp9"')&&!v.canPlayType('video/webm')){showNote('이 브라우저에서는 Live2D를 재생할 수 없습니다.');return;}
   const rev=revision,valid=()=>skinDetailGeneration===gen&&revision===rev&&dialog.open;
-  const fail=(message='모션 미리보기를 재생하지 못했습니다. 다시 시도해 주세요.')=>{if(!valid())return;stopMotion();showNote(message);};
+  const fail=(message='Live2D를 재생하지 못했습니다. 다시 시도해 주세요.')=>{if(!valid())return;stopMotion();showNote(message);};
   playing=true;
-  const b=$('#skinDetailPlay');if(b){b.setAttribute('aria-pressed','true');b.setAttribute('aria-busy','true');b.setAttribute('aria-label','모션 미리보기 중지 · 원화로 돌아가기');b.title='모션 미리보기 중지 · 원화로 돌아가기';}
-  dialog.querySelector('.skinGameBack').setAttribute('aria-label','원화로 돌아가기');
-  showNote('모션 미리보기 불러오는 중…');
+  const b=$('#skinDetailPlay');if(b){b.setAttribute('aria-pressed','true');b.setAttribute('aria-busy','true');b.setAttribute('aria-label','Live2D 끄기');b.title='Live2D 끄기';}
+  dialog.querySelector('.skinGameBack').setAttribute('aria-label','일러스트로 돌아가기');
+  showNote('Live2D 불러오는 중…');
   v.defaultMuted=true;v.muted=true;v.volume=0;
   v.onloadeddata=()=>{if(!valid()||!v.hasAttribute('src'))return;clearTimeout(loadingTimer);loadingTimer=0;visual.classList.add('is-video');media.classList.add('show-video');v.hidden=false;art.hidden=true;if(b)b.removeAttribute('aria-busy');showNote('');};
   v.onerror=()=>fail();
-  loadingTimer=setTimeout(()=>fail('모션 미리보기 로딩이 지연되었습니다. 다시 시도해 주세요.'),20000);
+  loadingTimer=setTimeout(()=>fail('Live2D를 불러오지 못했습니다. 다시 시도해 주세요.'),20000);
   v.src=src;
   v.play().catch(()=>fail());
  }
@@ -3587,7 +3590,6 @@ $('#list').addEventListener('input', e => {
 $('#list').onclick = e => {
   const packView=e.target.closest('[data-pack-view]');if(packView){openSheet(packView.dataset.packView,true);return;}
   const detail=e.target.closest('[data-skin-detail]');if(detail){openSkinDetail(detail.dataset.skinDetail,detail);return;}
-  const skin=e.target.closest('[data-skin-page]');if(skin){scrollCarousel($('#list .skinShopGrid'),Number(skin.dataset.skinPage));return;}
   if (e.target.id==='searchSales') {
     goTab('all',1,true);
     $('#find').focus({preventScroll:true});
@@ -3744,7 +3746,7 @@ async function fetchPacks() {
   } catch {
     saleRows = storedPacks('saleArchive');
     const t = ld('ytt', 0);
-    PKSRC = t ? `(패키지 갱신 실패 · ${md(new Date(t))} 저장본 표시)` : '(패키지 갱신 실패 · 기본 목록 표시)'
+    PKSRC = t ? `(새 패키지 목록을 못 불러와 ${md(new Date(t))} 목록 표시 중)` : '(새 패키지 목록을 못 불러와 기본 목록 표시 중)'
   }
   pastPacks = saleRecords(saleRows,Date.now());
   PKREADY = true;
@@ -3766,10 +3768,10 @@ refreshChipSales();
  function apply(v){root.style.setProperty('--lobby-user-scale',v.scale);root.style.setProperty('--lobby-user-x',v.x+'dvh');root.style.setProperty('--lobby-user-y',v.y+'dvh')}
  function normalize(v){v.scale=clamp(v.scale,.85,1.6);if(motionKeys.has(editing)){const stage=layer.getBoundingClientRect().width/innerHeight*100;v.x=clamp(v.x,stage*.5+6-(162.5-56.25)*v.scale,56.25*v.scale-stage*.5);v.y=clamp(v.y,69.5-84.5*v.scale,45.5*v.scale-30.5)}else{v.x=clamp(v.x,-35,35);v.y=clamp(v.y,-35,35)}return v}
  const header=$('#characterDialog header'),button=document.createElement('button');
- button.type='button';button.id='lobbyAdjustOpen';button.title='배치 조정';button.setAttribute('aria-label','배치 조정');button.innerHTML='<img src="i/official-ui/adjust.png" alt="">';button.className='lobbyAdjustOpen';header.insertBefore(button,header.querySelector('[data-close-dialog]'));
+ button.type='button';button.id='lobbyAdjustOpen';button.title='위치 조정';button.setAttribute('aria-label','위치 조정');button.innerHTML='<img src="i/official-ui/adjust.png" alt="">';button.className='lobbyAdjustOpen';header.insertBefore(button,header.querySelector('[data-close-dialog]'));
  const layer=document.createElement('div');layer.id='lobbyAdjustDrag';layer.hidden=true;layer.tabIndex=0;layer.setAttribute('aria-label','캐릭터 위치 조정: 드래그 또는 방향키');document.body.append(layer);
- const panel=document.createElement('section');panel.id='lobbyAdjustPanel';panel.hidden=true;panel.setAttribute('role','region');panel.setAttribute('aria-label','로비 캐릭터 배치 조정');
- panel.innerHTML='<button id="lobbyAdjustReset" title="기본값으로"><img src="i/official-ui/adjust-reset.png" alt="">기본값으로</button><div class="adjustReadout"><span>위치</span><b id="lobbyAdjustPosition">(0, 0)</b><span>크기</span><b id="lobbyAdjustSize">100%</b></div><div class="adjustZoom"><span>160%</span><input id="lobbyAdjustScale" type="range" min="0.85" max="1.6" step="0.01" value="1" aria-label="캐릭터 크기"><span>85%</span></div><div class="adjustActions"><button id="lobbyAdjustCancel" aria-label="배치 조정 취소"><img src="i/official-ui/adjust-cancel.png" alt="">조정 취소</button><button id="lobbyAdjustSave"><img src="i/official-ui/adjust-confirm.png" alt="">조정 저장</button></div>';document.body.append(panel);
+ const panel=document.createElement('section');panel.id='lobbyAdjustPanel';panel.hidden=true;panel.setAttribute('role','region');panel.setAttribute('aria-label','로비 캐릭터 위치 조정');
+ panel.innerHTML='<button id="lobbyAdjustReset" title="기본값으로"><img src="i/official-ui/adjust-reset.png" alt="">기본값으로</button><div class="adjustReadout"><span>위치</span><b id="lobbyAdjustPosition">(0, 0)</b><span>크기</span><b id="lobbyAdjustSize">100%</b></div><div class="adjustZoom"><span>160%</span><input id="lobbyAdjustScale" type="range" min="0.85" max="1.6" step="0.01" value="1" aria-label="캐릭터 크기"><span>85%</span></div><div class="adjustActions"><button id="lobbyAdjustCancel" aria-label="위치 조정 취소"><img src="i/official-ui/adjust-cancel.png" alt="">조정 취소</button><button id="lobbyAdjustSave"><img src="i/official-ui/adjust-confirm.png" alt="">조정 저장</button></div>';document.body.append(panel);
  const range=$('#lobbyAdjustScale');
  function refresh(){if(!draft)return;normalize(draft);range.value=draft.scale;range.setAttribute('aria-valuetext',Math.round(draft.scale*100)+'%');$('#lobbyAdjustPosition').textContent='('+Math.round(draft.x*innerHeight/100)+', '+Math.round(draft.y*innerHeight/100)+')';$('#lobbyAdjustSize').textContent=Math.round(draft.scale*100)+'%';apply(draft)}
  function close(save){if(!draft)return;if(save){settings[editing]={...draft};localStorage.setItem(key,JSON.stringify(settings))}else apply(state(editing));draft=null;editing='';drag=null;panel.hidden=layer.hidden=true;root.classList.remove('lobby-adjusting');$('#characterMenu').focus({preventScroll:true})}

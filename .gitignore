@@ -10,6 +10,8 @@
 !/RESEARCH.md
 !/tests/
 !/tests/browser.py
+!/tools/
+!/tools/update.py
 !/i/
 !/i/*.webp
 !/i/events/

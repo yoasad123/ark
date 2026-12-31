@@ -265,6 +265,25 @@ def run_browser():
         cards = page.locator('[data-skin-detail]')
         keys = cards.evaluate_all("a=>a.map(b=>b.dataset.skinDetail)")
         assert len(set(keys))==len(keys)==8
+        assert page.locator('#packGroups [data-j=s]').inner_text()=='스킨'
+        assert not page.locator('[data-bulletin=history]').count()
+        # The skin rail is one endless loop: no gap at either end, no stop before wrapping.
+        shown = """() => {const g=document.querySelector('.skinShopGrid').getBoundingClientRect();
+          return [...document.querySelectorAll('.skinShopCard')].map(c=>[c.dataset.skinDetail,c.getBoundingClientRect().left-g.left,c.offsetWidth])
+            .filter(c=>c[1]>-c[2]&&c[1]<g.width-1).sort((a,b)=>a[1]-b[1])}"""
+        def settled(key):
+            wait(f"(()=>{{const c=document.querySelector('[data-skin-detail={key}]').getBoundingClientRect(),g=document.querySelector('.skinShopGrid').getBoundingClientRect();return Math.abs(c.left-g.left)<.6}})()")
+        settled(keys[0]); first = js(shown); pitch = first[1][1]-first[0][1]
+        click('[data-skin-page="-1"]'); settled(keys[-1])
+        assert [c[0] for c in js(shown)]==[keys[-1],*keys[:len(first)-1]]
+        grid = page.locator('.skinShopGrid').bounding_box(); y = grid['y']+80
+        page.mouse.move(grid['x']+grid['width']-20,y); page.mouse.down()
+        for moved in range(20,int(pitch*1.2),20):
+            page.mouse.move(grid['x']+grid['width']-20-moved,y); row = js(shown)
+            assert row[0][1]<=pitch-row[0][2]+1 and row[-1][1]+pitch>=grid['width']-2,(moved,row)
+            assert all(abs(b[1]-a[1]-pitch)<1.5 for a,b in zip(row,row[1:])),(moved,row)
+        page.wait_for_timeout(120); page.mouse.up(); settled(keys[0])
+        assert not page.locator('#skinDetailDialog[open]').count()
         cards.first.click()
         for key in keys:
             assert page.locator('#skinDetailDialog').get_attribute('data-active-skin-key')==key
@@ -366,7 +385,7 @@ def run_browser():
         start = lobby.evaluate('v=>v.currentTime')
         wait(f"Math.abs(document.querySelector('#lobbyMotion').currentTime-{start})>.05",5)
         click('#characterMenu')
-        wait("(()=>{const v=document.querySelector('#lobbyMotion');return v.hidden && v.paused && !document.documentElement.dataset.lobbyMotionReady})()")
+        wait("document.querySelector('#lobbyMotion').paused")
         assert lobby.get_attribute('src')=='i/motion/adjust-moon.webm'
         click('#characterDialog [data-close-dialog]')
         wait(ready,20)

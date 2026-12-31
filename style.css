@@ -2423,7 +2423,6 @@ h1 small {
   }
 }
 
-.scope { margin: 10px 0; }
 #ferr { color: var(--win) }
 #cartb span { overflow-wrap: anywhere }
 #cartb { flex-wrap: wrap }
@@ -3052,8 +3051,6 @@ h1 small {
 .annualNotice span {min-width:0}
 .annualNotice small {display:block;font-size:11px;color:var(--s);margin-top:3px;overflow-wrap:anywhere}
 
-#extraShop:not([hidden]) {border:1px solid var(--g);border-radius:8px;margin-top:10px}
-#extraShop #skinSales:first-child {border-top:0}
 
 /* Compact independent lobby news; details in a bounded, keyboard accessible dialog. */
 #bulletinNav {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--g);border-top:1px solid var(--g)}
@@ -3090,8 +3087,6 @@ h1 small {
 .eventDetailCard img {display:block;width:100%;height:auto;margin-bottom:10px}
 .eventDetailCard h3 {margin:6px 0}
 .eventDetailCard small {color:var(--s)}
-.skinHistoryButton {padding:10px;color:var(--a);width:100%;text-align:left}
-#extraShop:not([hidden]) {margin:10px var(--inset) 0}
 .characterChoices {display:grid;gap:1px;background:var(--g);overflow:auto}
 .characterChoices button {display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--b);color:var(--t);text-align:left;border-radius:0}
 .characterChoices button[aria-pressed=true] {background:var(--ab);color:var(--a);font-weight:800}
@@ -3433,7 +3428,7 @@ html.rhodes[data-character=skybox] {--lobby-character:url('i/lobby-skybox.webp')
 #bulletinDialog .bulletinBody #pickups > small {display:none}
 .rhodes #eventBanner:not([hidden]) {display:block!important;position:relative;overflow:hidden;margin:0!important}
 .rhodes #eventBanner .lobbyTrack {display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;gap:0;padding:0;min-height:0;touch-action:pan-x pan-y;overscroll-behavior-x:contain;user-select:none}
-.rhodes #eventBanner .lobbyTrack::-webkit-scrollbar,.skinShopGrid::-webkit-scrollbar{display:none}
+.rhodes #eventBanner .lobbyTrack::-webkit-scrollbar{display:none}
 .rhodes #eventBanner .lobbySlide {flex:0 0 100%;width:100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:block;padding:0;text-align:left;border:none;background:#172027;color:#fff;min-height:0}
 .rhodes #eventBanner .lobbySlide>img{width:100%;height:auto;max-width:none;max-height:none;aspect-ratio:3.12;object-fit:contain;display:block;background:#161c21}
 .rhodes #eventBanner .lobbySlide>span{display:block;padding:7px 12px 13px}
@@ -3444,9 +3439,9 @@ html.rhodes[data-character=skybox] {--lobby-character:url('i/lobby-skybox.webp')
 .rhodes #eventBanner .lobbyDots {position:absolute;right:10px;bottom:9px;display:flex;gap:5px;min-height:0;background:none;padding:0;z-index:3}
 .rhodes #eventBanner .lobbyDots button{width:9px;height:9px;min-height:0;padding:0;border-radius:0;background:#7c858b;border:0;transform:skewX(-12deg)}
 .rhodes #eventBanner .lobbyDots button[aria-pressed=true]{background:#fff}
-.rhodes #eventBanner .lobbyTrack.dragging,.skinShopGrid.dragging{scroll-snap-type:none;cursor:grabbing}
-.skinShopGrid {display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;gap:12px;overscroll-behavior-x:contain;touch-action:pan-x pan-y;user-select:none;min-width:0}
-.skinShopCard{flex:0 0 calc((100% - 36px)/4);scroll-snap-align:start;min-width:0}
+.skinShopGrid.dragging{cursor:grabbing}
+.skinShopGrid {display:flex;overflow:hidden;overflow:clip;gap:12px;touch-action:pan-y pinch-zoom;user-select:none;min-width:0}
+.skinShopCard{flex:0 0 calc((100% - 36px)/4);min-width:0}
 @media(max-width:680px){.skinShopGrid{gap:9px}.skinShopCard{flex-basis:calc((100% - 9px)/2)}
  #bulletinDialog .bulletinBody #pickups .rank{grid-template-columns:32px minmax(0,1fr);gap:6px}
  #bulletinDialog .bulletinBody #pickups .rank div{gap:6px 10px}
@@ -3461,7 +3456,7 @@ html.rhodes[data-character=skybox] {--lobby-character:url('i/lobby-skybox.webp')
 /* Preserve a complete banner and room for the actual pickup details. */
 #bulletinDialog .bulletinBody #pickups .poolHead>img {width:min(100%,max(260px,calc(31dvh * 1.835)));margin:0 auto clamp(10px,1.2vh,16px)}
 #bulletinDialog .bulletinBody #pickups [data-pool="2026-12-16"] .poolHead>img {width:min(100%,max(260px,calc(31dvh * 3.12)))}
-.rhodes #eventBanner .lobbyTrack,.skinShopGrid{touch-action:pan-x pan-y pinch-zoom}
+.rhodes #eventBanner .lobbyTrack{touch-action:pan-x pan-y pinch-zoom}
 .rhodes #eventBanner .lobbyDots{gap:0;right:4px;bottom:2px}
 .rhodes #eventBanner .lobbyDots button{width:24px;height:24px;background:transparent;transform:none;position:relative}
 .rhodes #eventBanner .lobbyDots button::after{content:'';position:absolute;width:9px;height:9px;left:8px;top:8px;background:#7c858b;transform:skewX(-12deg)}
@@ -3559,10 +3554,6 @@ html.rhodes[data-character=skybox] {--lobby-character:url('i/lobby-skybox.webp')
 .skinShopShell .skinPager button{position:absolute;top:40%;z-index:3;width:32px;height:48px;background:#17242be0;color:white;border-radius:0;font-size:24px;box-shadow:0 1px 5px #0006}
 .skinShopShell .skinPager button:first-child{left:0}
 .skinShopShell .skinPager button:last-child{right:0}
-#bulletinDialog[data-history="true"] .bulletinTabs{display:none}
-#bulletinDialog[data-history="true"] #bulletinTitle{position:static;width:auto;height:auto;clip-path:none;white-space:normal;padding:10px 60px 10px 12px;color:white}
-#bulletinDialog[data-history="true"] header{position:relative;align-self:stretch;background:#252525;display:flex;justify-content:center}
-#bulletinDialog[data-history="true"] .bulletinWorkspace{padding-top:16px}
 #bulletinDialog .bulletinTabs button{flex-basis:23%}
 @media(max-width:899px),(max-width:1079px) and (orientation:portrait),(max-height:450px){
  .rhodes #schedule{display:none!important}
@@ -4472,11 +4463,6 @@ html.rhodes::-webkit-scrollbar-thumb:hover,.rhodes .viewport::-webkit-scrollbar-
 #sheet:has(.help--guide) .help--guide{
   flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;
   padding:16px 22px 8px;scrollbar-width:thin;
-}
-#sheet:has(.help--guide) .helpIntro{
-  font-size:15px;line-height:1.65;font-weight:450;
-  color:var(--s);word-break:keep-all;overflow-wrap:anywhere;
-  margin:0 0 16px;padding:0;
 }
 #sheet:has(.help--guide) .helpTopicList{border-top:1px solid var(--g)}
 #sheet:has(.help--guide) .helpTopicList details{

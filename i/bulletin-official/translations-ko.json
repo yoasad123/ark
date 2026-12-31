@@ -16,7 +16,7 @@
   "unverifiedTerms_ko": [
     "별들은 잠들기 싫어",
     "별의 소원을 편지에 담아",
-    "바에르사의 재건",
+    "발로르사차의 재건",
     "탄우 작전",
     "위수 협의·규정·시퀀스 I",
     "하늘 탐색",
@@ -1387,7 +1387,7 @@
         {
           "type": "paragraph",
           "source": "●SideStory「再造霸迩萨」限时活动将于2027年1月上旬开启，该活动除包含全新活动关卡与剧情外，新干员和新时装以及相关主题家具也将伴随本次活动登场及上架。",
-          "ko": "●SideStory 「바에르사의 재건」 기간 한정 이벤트가 2027년 1월 상순 개방됩니다. 새로운 이벤트 스테이지와 스토리 외에도 신규 오퍼레이터, 신규 의상 및 관련 테마 가구가 이번 이벤트와 함께 등장하고 판매될 예정입니다.",
+          "ko": "●SideStory 「발로르사차의 재건」 기간 한정 이벤트가 2027년 1월 상순 개방됩니다. 새로운 이벤트 스테이지와 스토리 외에도 신규 오퍼레이터, 신규 의상 및 관련 테마 가구가 이번 이벤트와 함께 등장하고 판매될 예정입니다.",
           "align": "left",
           "links": [],
           "translationBasis": "cn_translation",
@@ -3973,14 +3973,921 @@
         ],
         "label_ko": "2026.12.23 21:30 ~ 2027.01.20 04:59"
       }
+    },
+    "1053": {
+      "title_ko": "상시 표준 헤드헌팅\n기간 한정 획득 확률 UP",
+      "header_ko": "",
+      "title_source": "常驻标准寻访\\n限时出率上升",
+      "header_source": "",
+      "displayType": 2,
+      "category": 1,
+      "displayTime": "2026-12-31",
+      "blocks": [],
+      "titleTranslationBasis": "cn_translation",
+      "kstVerified": true,
+      "posterPeriodKst": {
+        "sourceImage": "https://web.hycdn.cn/announce/images/20261218/7f95c30da8fb969e066d6b1cfb459694.png",
+        "sourceImageFile": "images/20261218-7f95c30da8fb969e066d6b1cfb459694.png",
+        "sourceImageSha256": "80fa43a0ccfa632da3a2d08093cd0dc945880c1d0e6751f7009b65ea84bb75cb",
+        "cn": [
+          "2026-12-31T04:00:00+08:00",
+          "2027-01-14T03:59:00+08:00"
+        ],
+        "kst": [
+          "2026-12-31T05:00:00+09:00",
+          "2027-01-14T04:59:00+09:00"
+        ],
+        "label_ko": "2026.12.31 05:00 ~ 2027.01.14 04:59"
+      }
+    },
+    "5689": {
+      "title_ko": "커널 셀레브레이션\n기간 한정 헤드헌팅 개방",
+      "header_ko": "",
+      "title_source": "跨年欢庆·中坚\\n限时寻访开启",
+      "header_source": "",
+      "displayType": 2,
+      "category": 1,
+      "displayTime": "2026-12-24",
+      "blocks": [],
+      "titleTranslationBasis": "cn_translation",
+      "kstVerified": true,
+      "posterPeriodKst": {
+        "sourceImage": "https://web.hycdn.cn/announce/images/20261218/2fbda46c98ac57563293f41743e387c9.jpg",
+        "sourceImageFile": "images/20261218-2fbda46c98ac57563293f41743e387c9.jpg",
+        "sourceImageSha256": "038aabc8ff558d3e97de63ce31be32f978b9f07945f70f6ca8882d7593c58773",
+        "cn": [
+          "2026-12-24T04:00:00+08:00",
+          "2027-01-07T03:59:00+08:00"
+        ],
+        "kst": [
+          "2026-12-24T05:00:00+09:00",
+          "2027-01-07T04:59:00+09:00"
+        ],
+        "label_ko": "2026.12.24 05:00 ~ 2027.01.07 04:59"
+      }
+    },
+    "9109": {
+      "title_ko": "【발로르사차의 재건】\n이벤트 개방 예정",
+      "header_ko": "SideStory 「발로르사차의 재건」 기간 한정 이벤트 개방 예정",
+      "title_source": "【再造霸迩萨】\\n活动即将开启",
+      "header_source": "SideStory「再造霸迩萨」限时活动即将开启",
+      "displayType": 1,
+      "category": 1,
+      "displayTime": "2026-12-31",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261229/caecb7a22e057ad58a71bb169094fe7b.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**一、全新SideStory「再造霸迩萨」，活动关卡开启**",
+          "ko": "**1. 신규 SideStory 「발로르사차의 재건」, 이벤트 스테이지 개방**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动时间：**01月05日 12:00 - 01月26日 03:59",
+          "ko": "**이벤트 기간:** 01월 05일 12:00 - 01월 26일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "ko_kst": "**이벤트 기간:** 01월 05일 13:00 - 01월 26일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "**解锁条件：**通关主线1-10",
+          "ko": "**개방 조건:** 메인 스테이지 1-10 클리어",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动说明：**活动期间将开放「再造霸迩萨」活动关卡，玩家可通过活动关卡作战、完成相关活动任务以及活动商店获取相关活动奖励",
+          "ko": "**이벤트 상세:** 이벤트 기간 동안 「발로르사차의 재건」 이벤트 스테이지가 개방됩니다. 이벤트 스테이지를 클리어하고 관련 임무를 달성하거나, 이벤트 상점에서 이벤트 보상을 획득할 수 있습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动关卡将进行分段式开启：**",
+          "ko": "**이벤트 스테이지는 단계별로 개방됩니다:**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "**◆「绳结往事」开启时间：**01月05日 12:00 - 01月19日 03:59",
+          "ko": "**◆「매듭의 지난날」 개방 기간:** 01월 05일 12:00 - 01월 19일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "ko_kst": "**◆「매듭의 지난날」 개방 기간:** 01월 05일 13:00 - 01월 19일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "**◆「织补未来」开启时间：**01月12日 16:00 - 01月19日 03:59",
+          "ko": "**◆「미래를 깁다」 개방 기간:** 01월 12일 16:00 - 01월 19일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "ko_kst": "**◆「미래를 깁다」 개방 기간:** 01월 12일 17:00 - 01월 19일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "◆本次活动开启时间存在提前或延迟的可能，详情请关注后续公告",
+          "ko": "◆이번 이벤트의 개방 시간은 빨라지거나 늦어질 수 있습니다. 자세한 내용은 이후 공지를 확인해 주세요.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261229/47ea05ad59984326ca2d089a62aa1d4a.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**【课后作业】**",
+          "ko": "**【방과 후 숙제】**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动说明：**活动期间，玩家可通过活动关卡作战完成【课后作业】中相关任务获取奖励",
+          "ko": "**이벤트 상세:** 이벤트 기간 동안 이벤트 스테이지를 클리어하면 【방과 후 숙제】 임무를 달성하고 보상을 획득할 수 있습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "**主要奖励：**活动干员{R}【★★★★★：语迹】{/R}、{R}【巫妖的休息室】家具（部分）{/R}、模组养成材料、「故障终端」等",
+          "ko": "**주요 보상:** 이벤트 보상 오퍼레이터 {R}【★★★★★: 트레이스(语迹)】{/R}, {R}【리치의 휴게실】 테마 가구(일부){/R}, 모듈 육성 재료, 「고장 난 단말기」 등",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**【小方块商店】**",
+          "ko": "**【작은 큐브 상점】**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "**开放时间：**01月05日 12:00 - 01月26日 03:59",
+          "ko": "**개방 기간:** 01월 05일 12:00 - 01월 26일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "ko_kst": "**개방 기간:** 01월 05일 13:00 - 01월 26일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "**兑换说明：**活动期间，玩家可通过活动关卡作战及【课后作业】获取「故障终端」，消耗「故障终端」来交易【小方块商店】中物品",
+          "ko": "**교환 안내:** 이벤트 기간 동안 이벤트 스테이지와 【방과 후 숙제】에서 「고장 난 단말기」를 모아 【작은 큐브 상점】에서 원하는 물품으로 교환할 수 있습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "**主要物品：**{R}【语迹】信物{/R}、{R}【巫妖的休息室】家具（部分）{/R}、{R}寻访凭证{/R}、时装{R}【斗争血脉系列 - 破冰 - 霜叶】{/R}、模组养成材料、高级养成素材、龙门币、作战记录等",
+          "ko": "**주요 물품:** {R}【트레이스(语迹)】 증표{/R}, {R}【리치의 휴게실】 테마 가구(일부){/R}, {R}헤드헌팅 허가증{/R}, 의상 {R}【블러드라인 오브 컴뱃 시리즈 - 쇄빙 - 프로스트리프】{/R}, 모듈 육성 재료, 고급 육성 재료, 용문폐, 작전기록 등",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "◆本次活动期间【情报处理室】将无法浏览当期活动剧情，活动结束后该活动剧情将收录至【情报处理室】中 ",
+          "ko": "◆이벤트 기간에는 【정보 처리실】에서 이 이벤트의 스토리를 볼 수 없습니다. 이벤트가 끝난 뒤 【정보 처리실】에 추가됩니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261229/9e418be23a00a5443a61dcb96462e02c.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**二、【千端之丝，万终之结】限时寻访开启**",
+          "ko": "**2. 【천 시작의 실, 만 끝의 매듭】 기간 한정 헤드헌팅 개방**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动时间：**01月05日 12:00 - 01月19日 03:59",
+          "ko": "**이벤트 기간:** 01월 05일 12:00 - 01월 19일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "ko_kst": "**이벤트 기간:** 01월 05일 13:00 - 01월 19일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动说明：**活动期间【千端之丝，万终之结】限时寻访开启，该寻访中以下干员获得概率提升",
+          "ko": "**이벤트 설명:** 이벤트 기간 동안 헤드헌팅 【천 시작의 실, 만 끝의 매듭】이 개방됩니다. 이 헤드헌팅에서는 아래 오퍼레이터의 획득 확률이 증가합니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}★★★★★★：埃芒加德（占6★出率的50%）{/R}",
+          "ko": "{R}★★★★★★: 에르망가르드 (6★ 출현 확률의 50%){/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}★★★★★：埃塔 / 空构（占5★出率的50%）{/R}",
+          "ko": "{R}★★★★★: 에타(埃塔) / 스푸리아 (5★ 출현 확률의 50%){/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}★★★★：猛钳（占4★出率的20%）{/R}",
+          "ko": "{R}★★★★: 크러시바이스(猛钳) (4★ 출현 확률의 20%){/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "**注意：**",
+          "ko": "**주의:**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "◆本次活动【千端之丝，万终之结】寻访为【标准寻访】，如果连续150次没有获得该限时寻访中出率上升的六星干员，则下一次招募到的六星干员必定为该限时寻访中出率上升的六星干员",
+          "ko": "◆이번 【천 시작의 실, 만 끝의 매듭】은 【표준 헤드헌팅】입니다. 이 헤드헌팅에서 연속 150회 동안 확률 UP 6★ 오퍼레이터를 획득하지 못하면, 다음에 획득하는 6★ 오퍼레이터는 확률 UP 6★ 오퍼레이터로 확정됩니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261229/e5bee999775b9561d539e7497241da33.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**三、新干员登场，信赖获取提升**",
+          "ko": "**3. 신규 오퍼레이터 등장, 신뢰도 획득량 증가**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "**新增干员：**",
+          "ko": "**신규 오퍼레이터:**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}★★★★★★：埃芒加德{/R}",
+          "ko": "{R}★★★★★★: 에르망가르드{/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}★★★★★：埃塔{/R}",
+          "ko": "{R}★★★★★: 에타(埃塔){/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}★★★★★：语迹{/R}",
+          "ko": "{R}★★★★★: 트레이스(语迹){/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}★★★★：猛钳{/R}",
+          "ko": "{R}★★★★: 크러시바이스(猛钳){/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "**注意：**",
+          "ko": "**주의:**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "◆新增干员【语迹】仅在本次「再造霸迩萨」活动中获取。暂不加入【千端之丝，万终之结】及任何【标准寻访】、【中坚寻访】",
+          "ko": "◆신규 오퍼레이터 【트레이스】는 이번 「발로르사차의 재건」 이벤트에서만 획득할 수 있습니다. 【천 시작의 실, 만 끝의 매듭】과 모든 【표준 헤드헌팅】, 【커널 헤드헌팅】에는 당분간 추가되지 않습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "◆新增干员【埃芒加德】、【埃塔】、【猛钳】除加入【千端之丝，万终之结】寻访外，将在01月14日04:00后加入并常驻其余【标准寻访】卡池",
+          "ko": "◆신규 오퍼레이터 【에르망가르드】, 【에타】, 【크러시바이스】는 【천 시작의 실, 만 끝의 매듭】 헤드헌팅 외에도, 01월 14일 04:00 이후 나머지 【표준 헤드헌팅】에 추가되어 상시 출현합니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "ko_kst": "◆신규 오퍼레이터 【에르망가르드】, 【에타】, 【크러시바이스】는 【천 시작의 실, 만 끝의 매듭】 헤드헌팅 외에도, 01월 14일 05:00 이후 나머지 【표준 헤드헌팅】에 추가되어 상시 출현합니다."
+        },
+        {
+          "type": "paragraph",
+          "source": "◆本次活动关卡内以上新增干员信赖获取提升",
+          "ko": "◆이번 이벤트 스테이지에서 위 신규 오퍼레이터의 신뢰도 획득량이 증가합니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261229/7e239d591bbada500ad6ba80b30359cd.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**四、【时代】&【冰原信使】系列，新装限时上架**",
+          "ko": "**4. 【에포크】 & 【아이스필드 메신저】 시리즈 신상 컬렉션 기간 한정 판매**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动时间：**01月05日 12:00 - 01月19日 03:59",
+          "ko": "**이벤트 기간:** 01월 05일 12:00 - 01월 19일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "ko_kst": "**이벤트 기간:** 01월 05일 13:00 - 01월 19일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动说明：**活动期间以下干员新增时装将在时装商店上架并限时贩售：",
+          "ko": "**이벤트 상세:** 이벤트 기간 동안 아래 오퍼레이터의 신규 컬렉션을 기간 한정으로 판매합니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}◆【时代】系列 - 新芽 - 娜斯提{/R}",
+          "ko": "{R}◆【에포크】 시리즈 - 새싹 - 내스티{/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}◆【时代】系列 - 默然抗争 - 锏{/R}",
+          "ko": "{R}◆【에포크】 시리즈 - 묵묵한 항쟁 - 데겐블레허{/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}◆【冰原信使】系列 - 新雪速递 - 撷英调香师{/R}",
+          "ko": "{R}◆【아이스필드 메신저】 시리즈 - 첫눈 배송 - 퍼퓨머 더 디스틸트{/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261229/b7485c2ba1056f69d92134059db6702d.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**五、复刻时装限时上架，时装回顾展限时开启**",
+          "ko": "**5. 복각 컬렉션 기간 한정 판매, 컬렉션 리뷰전 기간 한정 개방**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动时间：**01月05日 12:00 - 01月19日 03:59",
+          "ko": "**이벤트 기간:** 01월 05일 12:00 - 01월 19일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "ko_kst": "**이벤트 기간:** 01월 05일 13:00 - 01월 19일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动说明：**活动期间以下干员时装将在时装商店上架并限时贩售：",
+          "ko": "**이벤트 설명:** 이벤트 기간 동안 아래 오퍼레이터의 컬렉션을 기간 한정으로 다시 판매합니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}◆【寒武纪】系列 - 夜归人 - 烛煌{/R}",
+          "ko": "{R}◆【캠브리언】 시리즈 - 밤의 귀환자 - 블레이즈 디 이그나이팅 스파크{/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}◆【寒武纪】系列 - 耀目之蓝 - 隐德来希{/R}",
+          "ko": "{R}◆【캠브리언】 시리즈 - 눈부신 푸름 - 엔텔레키아{/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261229/9e9bf73c38d723de87aba37af78826f1.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}◆【时代】系列 - 博物 - 焰影苇草{/R}",
+          "ko": "{R}◆【에포크】 시리즈 - 박학다식 - 리드 더 플레임 섀도우{/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}◆【时代】系列 - 留影 - 行箸{/R}",
+          "ko": "{R}◆【에포크】 시리즈 - 기념사진 - 싱주{/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}◆【时代】系列 - 万顷阳光 - 万顷{/R}",
+          "ko": "{R}◆【에포크】 시리즈 - 만경의 햇빛 - 완칭{/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}◆时装回顾展VI{/R}",
+          "ko": "{R}◆컬렉션 리뷰전 VI{/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**注意：**",
+          "ko": "**주의:**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "◆时装回顾展使用合成玉参与，参与后可随机获得指定范围内的一件时装，每个玩家在活动期间可参与6次【时装回顾展VI】；已获得时装回顾展包含的全部时装时，参与时装回顾展将获得回顾入场券（使用后可在最新一期罗德岛风尚回顾时装范围内，自主选择并兑换一件时装）",
+          "ko": "◆컬렉션 리뷰전은 합성옥으로 참여하며, 참여할 때마다 정해진 의상 중 1벌을 무작위로 획득합니다. 이벤트 기간 동안 【컬렉션 리뷰전 VI】에는 한 사람당 6회까지 참여할 수 있습니다. 리뷰전에 포함된 의상을 모두 보유하고 있다면 의상 대신 리뷰전 입장권을 획득합니다(입장권을 사용하면 최신 회차의 로도스 아일랜드 패션 리뷰 의상 중 1벌을 직접 골라 교환할 수 있습니다).",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "◆【时装回顾展VI】包含【时代系列 - 化花 - 号角】、【0011/韵系列 - 抚云间 - 白面鸮】等20款时装",
+          "ko": "◆【컬렉션 리뷰전 VI】에는 【에포크 시리즈 - 꽃이 되어 - 혼】, 【0011/'운' 시리즈 - 구름을 어루만지며 - 프틸롭시스】 등 20종의 의상이 포함됩니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261229/85df58509c3c9b6e49125493b314ec7d.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**六、新增【巫妖的休息室】主题家具，限时获取**",
+          "ko": "**6. 신규 【리치의 휴게실】 테마 가구, 기간 한정 획득**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动说明：**活动期间新增活动限定家具【巫妖的休息室】系列 ",
+          "ko": "**이벤트 상세:** 이벤트 기간 동안 한정 가구 【리치의 휴게실】 시리즈가 추가됩니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "**获取方式：**",
+          "ko": "**획득 방법:**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "◆「再造霸迩萨」活动奖励及兑换（部分）",
+          "ko": "◆「발로르사차의 재건」 이벤트 보상 및 교환(일부)",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "◆家具商店限时售卖（部分）",
+          "ko": "◆가구 상점 기간 한정 판매(일부)",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "◆家具商店售卖时间：01月05日 12:00 - 01月19日 03:59",
+          "ko": "◆가구 상점 판매 기간: 01월 05일 12:00 - 01월 19일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "ko_kst": "◆가구 상점 판매 기간: 01월 05일 13:00 - 01월 19일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261229/d4a919fbc15a7de5f8c6404f16900d89.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**七、礼包限时上架**",
+          "ko": "**7. 패키지 기간 한정 판매**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动说明：**活动期间，采购中心将限时售卖以下组合包",
+          "ko": "**이벤트 상세:** 이벤트 기간 동안 게임 내 【구매센터】에서 아래 패키지를 기간 한정으로 판매합니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**[术师芯片礼包]**",
+          "ko": "**[캐스터 칩 패키지]**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "**售卖时间：**01月05日 12:00 - 01月19日 03:59",
+          "ko": "**판매 기간:** 01월 05일 12:00 - 01월 19일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "ko_kst": "**판매 기간:** 01월 05일 13:00 - 01월 19일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "**组合包内容：**术师双芯片*4、术师芯片*5、技巧概要·卷3*45、技巧概要·卷2*25、技巧概要·卷1*10",
+          "ko": "**패키지 구성:** 캐스터 더블 칩×4, 캐스터 칩×5, 스킬개론 제3권×45, 스킬개론 제2권×25, 스킬개론 제1권×10",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "**[时光缝具资金箱]**",
+          "ko": "**[시간의 재봉 도구 자금 상자]**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "**售卖时间：**01月05日 12:00 - 01月19日 03:59",
+          "ko": "**판매 기간:** 01월 05일 12:00 - 01월 19일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "ko_kst": "**판매 기간:** 01월 05일 13:00 - 01월 19일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "**组合包内容：**至纯源石*13、龙门币*300000",
+          "ko": "**패키지 구성:** 순오리지늄×13, 용문폐×300000",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261229/6fae1f5f279dff91e78831c9e9c33769.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**[天想星迹组合包]**",
+          "ko": "**[천상·별의 자취 패키지]**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "**售卖时间：**01月05日 12:00 - 01月26日 03:59",
+          "ko": "**판매 기간:** 01월 05일 12:00 - 01월 26일 03:59",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "ko_kst": "**판매 기간:** 01월 05일 13:00 - 01월 26일 04:59"
+        },
+        {
+          "type": "paragraph",
+          "source": "**组合包内容：**{R}动态主题【天想】*1{/R}、{R}动态场景【星迹】*1{/R}",
+          "ko": "**패키지 구성:** {R}동적 테마 【천상(天想)】×1{/R}, {R}동적 배경 【별의 자취(星迹)】×1{/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "◆[天想星迹组合包]本次返场将不再享受首次上架优惠",
+          "ko": "◆이번에 다시 판매하는 [천상·별의 자취 패키지]에는 첫 출시 할인이 적용되지 않습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "◆动态主题、动态场景均可随条件切换不同形态",
+          "ko": "◆동적 테마와 동적 배경은 모두 조건에 따라 다른 모습으로 바꿀 수 있습니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "image",
+          "url": "https://web.hycdn.cn/announce/images/20261229/af0739241d7a22d30ec55e160424fd65.jpg"
+        },
+        {
+          "type": "paragraph",
+          "source": "**八、采购中心【高级凭证区】&【通用凭证区】可兑换内容追加**",
+          "ko": "**8. 구매센터 【고급증명서 구역】 & 【범용증명서 구역】 교환 가능 항목 추가**",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "**更新时间：**01月05日 12:00",
+          "ko": "**갱신 시간:** 01월 05일 12:00",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation",
+          "ko_kst": "**갱신 시간:** 01월 05일 13:00"
+        },
+        {
+          "type": "paragraph",
+          "source": "**活动内容：**采购中心凭证交易所【高级凭证区】&【通用凭证区】将新增以下内容可供兑换：",
+          "ko": "**이벤트 내용:** 구매센터 증명서 교환소의 【고급증명서 구역】과 【범용증명서 구역】에 아래 항목이 추가됩니다.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "{R}◆【冰原信使】系列 - 未完成的礼物 - 豆苗{/R}",
+          "ko": "{R}◆【아이스필드 메신저】 시리즈 - 미완료 선물 - 빈스토크{/R}",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "更多活动内容请持续关注《明日方舟》游戏内公告及官方公告。",
+          "ko": "자세한 내용은 《명일방주》 게임 내 공지와 공식 공지를 확인해 주세요.",
+          "align": "left",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "",
+          "ko": "",
+          "align": "left",
+          "links": []
+        },
+        {
+          "type": "paragraph",
+          "source": "【明日方舟】运营组",
+          "ko": "【명일방주】 운영팀",
+          "align": "right",
+          "links": [],
+          "translationBasis": "cn_translation"
+        },
+        {
+          "type": "paragraph",
+          "source": "2026年12月31日",
+          "ko": "2026년 12월 31일",
+          "align": "right",
+          "links": [],
+          "translationBasis": "cn_translation"
+        }
+      ],
+      "titleTranslationBasis": "cn_translation",
+      "kstVerified": true
     }
   },
   "validation": {
-    "entries": 19,
-    "articleCount": 10,
-    "totalBlocks": 329,
-    "nonEmptyTranslatedParagraphs": 225,
-    "inlineImages": 21,
+    "entries": 22,
+    "articleCount": 11,
+    "totalBlocks": 441,
+    "nonEmptyTranslatedParagraphs": 328,
+    "inlineImages": 32,
     "numberAlignmentReview": [
       {
         "cid": "2037",
