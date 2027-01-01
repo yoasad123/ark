@@ -407,6 +407,31 @@ def run_browser():
               Math.abs(r.left-parseFloat(art.left))<=1 &&
               Math.abs(r.top-parseFloat(art.top))<=1;
         }""")
+        def drag_mouse(x,y,dx,dy):
+            page.mouse.move(x,y)
+            page.mouse.down()
+            page.mouse.move(x+dx,y+dy,steps=8)
+            page.mouse.up()
+        origin=lobby.bounding_box()
+        click('#characterMenu'); click('#lobbyAdjustOpen')
+        drag_mouse(410,310,610,250)
+        assert page.inner_text('#lobbyAdjustPosition')=='(610, 250)'
+        click('#lobbyAdjustSave')
+        for reload in (False,True):
+            if reload: page.reload()
+            wait(ready,20)
+            moved=lobby.bounding_box()
+            assert abs(moved['x']-origin['x']-610)<1 and abs(moved['y']-origin['y']-250)<1
+        click('#characterMenu'); click('#lobbyAdjustOpen')
+        drag_mouse(1150,620,-750,-490)
+        assert page.inner_text('#lobbyAdjustPosition')=='(-140, -240)'
+        click('#lobbyAdjustCancel')
+        wait(ready,20)
+        assert abs(lobby.bounding_box()['x']-origin['x']-610)<1
+        click('#characterMenu'); click('#lobbyAdjustOpen')
+        click('#lobbyAdjustReset'); click('#lobbyAdjustSave')
+        wait(ready,20)
+        assert abs(lobby.bounding_box()['x']-origin['x'])<1
         click('#lobbyView')
         assert lobby.is_visible() and not lobby.evaluate('v=>v.paused')
         start = lobby.evaluate('v=>v.currentTime')
@@ -445,6 +470,34 @@ def run_browser():
         page.reload()
         wait('PKREADY && !!st.rate')
         assert js("document.documentElement.dataset.character==='amiya' && JSON.parse(localStorage.lobbyCharacter)==='amiya'")
+        click('#shopNoticeMenu')
+        wait("document.querySelector('.obItem')?.dataset.obCid==='0498'")
+        wait("document.querySelector('.obPoster img')?.naturalWidth===1650")
+        assert '2027.01.15 04:59' in page.inner_text('.obPosterKst')
+        centered="""()=>{const r=document.querySelector('.obTab').getBoundingClientRect();
+          return Math.abs(r.left+r.width/2-innerWidth/2)<1}"""
+        assert js(centered)
+        click('[data-ob-cid="9109"]')
+        for box in ['.obList','.obArticle']:
+            area=page.locator(box).bounding_box()
+            x,y=area['x']+area['width']/2,area['y']+area['height']*.65
+            drag_mouse(x,y,0,-160)
+            assert page.locator(box).evaluate('b=>b.scrollTop')>=150
+            drag_mouse(x,y-160,0,160)
+            assert page.locator(box).evaluate('b=>b.scrollTop')<2
+            assert page.locator('.obItem[aria-pressed=true]').get_attribute('data-ob-cid')=='9109'
+            assert not js("String(getSelection())")
+        page.mouse.wheel(0,160)
+        wait("document.querySelector('.obArticle').scrollTop>0")
+        click('[data-ob-cid="1053"]')
+        assert page.locator('.obItem[aria-pressed=true]').get_attribute('data-ob-cid')=='1053'
+        click('.obClose')
+        click('#shopNoticeMenu')
+        wait("document.querySelector('.obItem[aria-pressed=true]')?.dataset.obCid==='0498'")
+        page.set_viewport_size({'width':390,'height':844})
+        assert js(centered)
+        click('.obClose')
+        page.set_viewport_size({'width':1920,'height':960})
         tab('all')
         key='y2027010100003'
         row='[data-x='+key+']'
@@ -497,6 +550,11 @@ def run_browser():
             assert '고급 특훈 패키지' in page.text_content(f'[data-sale="{day}"]')
         click('#endFind')
         advance('2027-01-14T20:00:00Z')
+        assert js("OFFICIAL_BULLETIN_ENDS['0498']===Date.now()")
+        click('#shopNoticeMenu')
+        wait("!!document.querySelector('.obItem')")
+        assert not page.locator('[data-ob-cid="0498"]').count()
+        click('.obClose')
         assert js("![specialId,'y2027010100004','y2027010100005'].some(id=>findP(id))")
         click('#characterMenu'); click('[data-character-choice=moon]')
         advance('2027-01-19T20:00:00Z')

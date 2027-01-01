@@ -3821,26 +3821,24 @@ refreshChipSales();
 (()=>{
  const root=document.documentElement,key='lobbyPlacementV2',defaults=()=>({scale:1,x:0,y:0});
  let settings={};try{const v=JSON.parse(localStorage.getItem(key)||'{}');if(v&&typeof v==='object')settings=v}catch{}
- const motionKeys=new Set(['rosmontis','amiya-guard','amiya-guard-alt','amiya-medic','moon','logos-new']);
  let draft=null,editing='',drag=null;
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
- function state(k){const v=settings[k];return v&&Number.isFinite(v.scale)&&Number.isFinite(v.x)&&Number.isFinite(v.y)?{scale:clamp(v.scale,.85,1.6),x:clamp(v.x,-35,35),y:clamp(v.y,-35,35)}:defaults()}
+ function state(k){const v=settings[k];return v&&Number.isFinite(v.scale)&&Number.isFinite(v.x)&&Number.isFinite(v.y)?{scale:clamp(v.scale,.85,1.6),x:v.x,y:v.y}:defaults()}
  function apply(v){root.style.setProperty('--lobby-user-scale',v.scale);root.style.setProperty('--lobby-user-x',v.x+'dvh');root.style.setProperty('--lobby-user-y',v.y+'dvh')}
- function normalize(v){v.scale=clamp(v.scale,.85,1.6);if(motionKeys.has(editing)){const stage=layer.getBoundingClientRect().width/innerHeight*100;v.x=clamp(v.x,stage*.5+6-(162.5-56.25)*v.scale,56.25*v.scale-stage*.5);v.y=clamp(v.y,69.5-84.5*v.scale,45.5*v.scale-30.5)}else{v.x=clamp(v.x,-35,35);v.y=clamp(v.y,-35,35)}return v}
  const header=$('#characterDialog header'),button=document.createElement('button');
  button.type='button';button.id='lobbyAdjustOpen';button.title='위치 조정';button.setAttribute('aria-label','위치 조정');button.innerHTML='<img src="i/official-ui/adjust.png" alt="">';button.className='lobbyAdjustOpen';header.insertBefore(button,header.querySelector('[data-close-dialog]'));
  const layer=document.createElement('div');layer.id='lobbyAdjustDrag';layer.hidden=true;layer.tabIndex=0;layer.setAttribute('aria-label','캐릭터 위치 조정: 드래그 또는 방향키');document.body.append(layer);
  const panel=document.createElement('section');panel.id='lobbyAdjustPanel';panel.hidden=true;panel.setAttribute('role','region');panel.setAttribute('aria-label','로비 캐릭터 위치 조정');
  panel.innerHTML='<button id="lobbyAdjustReset" title="기본값으로"><img src="i/official-ui/adjust-reset.png" alt="">기본값으로</button><div class="adjustReadout"><span>위치</span><b id="lobbyAdjustPosition">(0, 0)</b><span>크기</span><b id="lobbyAdjustSize">100%</b></div><div class="adjustZoom"><span>160%</span><input id="lobbyAdjustScale" type="range" min="0.85" max="1.6" step="0.01" value="1" aria-label="캐릭터 크기"><span>85%</span></div><div class="adjustActions"><button id="lobbyAdjustCancel" aria-label="위치 조정 취소"><img src="i/official-ui/adjust-cancel.png" alt="">조정 취소</button><button id="lobbyAdjustSave"><img src="i/official-ui/adjust-confirm.png" alt="">조정 저장</button></div>';document.body.append(panel);
  const range=$('#lobbyAdjustScale');
- function refresh(){if(!draft)return;normalize(draft);range.value=draft.scale;range.setAttribute('aria-valuetext',Math.round(draft.scale*100)+'%');$('#lobbyAdjustPosition').textContent='('+Math.round(draft.x*innerHeight/100)+', '+Math.round(draft.y*innerHeight/100)+')';$('#lobbyAdjustSize').textContent=Math.round(draft.scale*100)+'%';apply(draft)}
- function close(save){if(!draft)return;if(save){settings[editing]={...draft};localStorage.setItem(key,JSON.stringify(settings))}else apply(state(editing));draft=null;editing='';drag=null;panel.hidden=layer.hidden=true;root.classList.remove('lobby-adjusting');$('#characterMenu').focus({preventScroll:true})}
+ function refresh(){if(!draft)return;draft.scale=clamp(draft.scale,.85,1.6);range.value=draft.scale;range.setAttribute('aria-valuetext',Math.round(draft.scale*100)+'%');$('#lobbyAdjustPosition').textContent='('+Math.round(draft.x*innerHeight/100)+', '+Math.round(draft.y*innerHeight/100)+')';$('#lobbyAdjustSize').textContent=Math.round(draft.scale*100)+'%';apply(draft)}
+ function close(save){if(!draft)return;if(save){settings[editing]={...draft};localStorage.setItem(key,JSON.stringify(settings))}else apply(state(editing));draft=null;editing='';drag=null;layer.classList.remove('dragging');panel.hidden=layer.hidden=true;root.classList.remove('lobby-adjusting');$('#characterMenu').focus({preventScroll:true})}
  button.onclick=()=>{editing=root.dataset.character||'amiya';draft=state(editing);$('#characterDialog').close();panel.hidden=layer.hidden=false;root.classList.add('lobby-adjusting');refresh();range.focus({preventScroll:true})};
  range.oninput=()=>{draft.scale=+range.value;refresh()};
  $('#lobbyAdjustReset').onclick=()=>{draft=defaults();refresh()};
  $('#lobbyAdjustCancel').onclick=()=>close(false);
  $('#lobbyAdjustSave').onclick=()=>close(true);
- layer.addEventListener('pointerdown',e=>{if(!draft||!e.isPrimary)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,ox:draft.x,oy:draft.y};layer.setPointerCapture(e.pointerId);layer.classList.add('dragging');e.preventDefault()});
+ layer.addEventListener('pointerdown',e=>{if(!draft||!e.isPrimary||e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,ox:draft.x,oy:draft.y};layer.setPointerCapture(e.pointerId);layer.classList.add('dragging');e.preventDefault()});
  layer.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||!draft)return;draft.x=drag.ox+(e.clientX-drag.x)*100/innerHeight;draft.y=drag.oy+(e.clientY-drag.y)*100/innerHeight;refresh();e.preventDefault()});
  function end(e){if(drag&&drag.id===e.pointerId){drag=null;layer.classList.remove('dragging')}}
  layer.addEventListener('pointerup',end);layer.addEventListener('pointercancel',end);layer.addEventListener('lostpointercapture',end);

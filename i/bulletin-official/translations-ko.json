@@ -4880,10 +4880,36 @@
       ],
       "titleTranslationBasis": "cn_translation",
       "kstVerified": true
+    },
+    "0498": {
+      "title_ko": "신년 헤드헌팅 · 동심\n기간 한정 개방",
+      "header_ko": "",
+      "title_source": "跨年欢庆·同心\\n限时寻访开启",
+      "header_source": "",
+      "displayType": 2,
+      "category": 1,
+      "displayTime": "2027-01-01",
+      "blocks": [],
+      "titleTranslationBasis": "cn_translation",
+      "kstVerified": true,
+      "posterPeriodKst": {
+        "sourceImage": "https://web.hycdn.cn/announce/images/20261218/e4427c5b52942fe48477d7e7495e7e3a.jpg",
+        "sourceImageFile": "images/20261218-e4427c5b52942fe48477d7e7495e7e3a.jpg",
+        "sourceImageSha256": "c984877d8967bcc4cb9e404de312733defb36a357da3c5edc6249d37ed787d54",
+        "cn": [
+          "2027-01-01T00:00:00+08:00",
+          "2027-01-15T03:59:00+08:00"
+        ],
+        "kst": [
+          "2027-01-01T01:00:00+09:00",
+          "2027-01-15T04:59:00+09:00"
+        ],
+        "label_ko": "2027.01.01 01:00 ~ 2027.01.15 04:59"
+      }
     }
   },
   "validation": {
-    "entries": 22,
+    "entries": 23,
     "articleCount": 11,
     "totalBlocks": 441,
     "nonEmptyTranslatedParagraphs": 328,

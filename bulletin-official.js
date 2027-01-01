@@ -33,6 +33,51 @@ const workspace=E('div','obWorkspace'),left=E('nav','obLeft'),rail=E('div','obLi
 left.setAttribute('aria-label','공지 목록');rail.tabIndex=0;rail.setAttribute('aria-label','공지 목록 스크롤 영역');
 left.append(rail);
 right.tabIndex=0;right.setAttribute('aria-label','선택한 공지 본문');
+// Capture only after crossing the drag threshold so ordinary button/link clicks stay native.
+function dragScroll(box){
+ let start=null,suppressClick=false;
+ box.addEventListener('pointerdown',e=>{
+  suppressClick=false;
+  if(e.pointerType!=='mouse'||e.button!==0||!e.isPrimary||box.scrollHeight<=box.clientHeight)return;
+  const rect=box.getBoundingClientRect();
+  if(e.clientX>=rect.left+box.clientLeft+box.clientWidth)return;
+  start={id:e.pointerId,y:e.clientY,top:box.scrollTop};
+  window.addEventListener('pointermove',move,true);
+  window.addEventListener('pointerup',end,true);
+  window.addEventListener('pointercancel',end,true);
+  window.addEventListener('blur',end);
+ });
+ function move(e){
+  if(!start||e.pointerId!==start.id)return;
+  if(!(e.buttons&1)){end(e);return;}
+  const delta=start.y-e.clientY;
+  if(!suppressClick){
+   if(Math.abs(delta)<5)return;
+   suppressClick=true;
+   box.setPointerCapture(e.pointerId);
+   box.classList.add('obDragging');
+  }
+  box.scrollTop=start.top+delta;
+  e.preventDefault();
+ }
+ function end(e){
+  if(!start||(e.pointerId!=null&&start.id!==e.pointerId))return;
+  if(box.hasPointerCapture(start.id))box.releasePointerCapture(start.id);
+  start=null;
+  box.classList.remove('obDragging');
+  window.removeEventListener('pointermove',move,true);
+  window.removeEventListener('pointerup',end,true);
+  window.removeEventListener('pointercancel',end,true);
+  window.removeEventListener('blur',end);
+ }
+ box.addEventListener('dragstart',e=>{if(start)e.preventDefault()});
+ box.addEventListener('click',e=>{
+  if(suppressClick&&e.detail){e.preventDefault();e.stopImmediatePropagation();suppressClick=false;}
+ },true);
+ dialog.addEventListener('close',end);
+}
+dragScroll(rail);
+dragScroll(right);
 workspace.append(left,right);root.append(workspace);
 const mobile=E('nav','obMobileNav');mobile.setAttribute('aria-label','모바일 공지 탐색');
 const back=btn('obBack','‹ 목록',()=>{stopSectionJump();state.view='list';syncView();rail.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});});
@@ -100,7 +145,7 @@ function translationsFor(e){
 function entryTitle(e){const t=state.translations?.entries?.[e.cid]?.title_ko;return typeof t==='string'&&t.trim()?t.replace(/\\n/g,'\n'):e.title_cn;}
 function hasVerifiedKst(tr){return !!tr&&tr.kstVerified===true&&state.translations?.displayTimezoneVersion===1&&state.translations?.displayTimeZone==='Asia/Seoul';}
 function entryHeader(e,tr){const ko=hasVerifiedKst(tr)?tr.header_ko_kst??tr.header_ko:tr?.header_ko;return typeof ko==='string'&&ko.trim()?ko:e.header_cn;}
-function getRows(){const now=Date.now();return (state.data?.entries||[]).filter(e=>e.category===state.category&&(!Number.isFinite(OFFICIAL_BULLETIN_ENDS[e.cid])||now<OFFICIAL_BULLETIN_ENDS[e.cid]));}
+function getRows(){const now=Date.now();return (state.data?.entries||[]).filter(e=>e.category===state.category&&Date.parse(e.displayTime+'T00:00:00+08:00')<=now&&(!Number.isFinite(OFFICIAL_BULLETIN_ENDS[e.cid])||now<OFFICIAL_BULLETIN_ENDS[e.cid]));}
 function readEntry(cid){return state.data?.entries.find(e=>e.cid===cid);}
 function imageFor(url,alt,lazy=true){
  const f=state.data?.images[url];
@@ -331,6 +376,10 @@ function open(kind='event',invoker=null){
  right.replaceChildren();state.view='list';syncView();closer.focus({preventScroll:true});
  ensureData().then(()=>{
   if(token!==state.token||!dialog.open||root.hidden)return;
+  if(kind==='notice'){
+   state.selected.delete(selection.category);
+   rail.scrollTop=0;
+  }
   const direct=selection.cid&&readEntry(selection.cid);
   switchCat(direct?.category||selection.category,selection.cid,{mobileList:selection.mobileList,explicitBanner:selection.explicitBanner,section:selection.section});
  }).catch(()=>{

@@ -3848,8 +3848,10 @@ html.rhodes::-webkit-scrollbar-button,.rhodes .viewport::-webkit-scrollbar-butto
 /* Temporary in-game adjustment controls. */
 #lobbyAdjustOpen{margin-left:auto;margin-right:12px;width:auto;min-height:34px;padding:0 13px;background:#40505b;color:#f4f6f7;border:1px solid #798894;font-size:13px;font-weight:700;border-radius:0}
 #lobbyAdjustOpen:hover{background:#007f9e}
-#lobbyAdjustDrag{position:fixed;left:0;top:0;width:calc(var(--left) + var(--edge)*.6);height:100dvh;z-index:19;touch-action:none;cursor:grab;outline:none}
+#lobbyAdjustDrag{position:fixed;left:0;top:0;width:100vw;height:100dvh;z-index:19;touch-action:none;cursor:grab;outline:none}
 #lobbyAdjustDrag.dragging{cursor:grabbing}
+html.rhodes.lobby-adjusting main>:not(#lobbyMotion),html.rhodes.lobby-adjusting #cartbar{opacity:.16;pointer-events:none}
+html.rhodes.lobby-adjusting #lobbyAdjustDrag{z-index:39}
 #lobbyAdjustDrag:focus-visible{outline:1px solid #00acd0;outline-offset:-2px}
 #lobbyAdjustPanel{position:fixed;right:clamp(18px,4vw,76px);top:100px;width:min(340px,45vw);z-index:40;background:#18242deb;border-top:3px solid #ff692b;box-shadow:0 12px 36px #0006;color:#eaf1f5;padding:16px}
 #lobbyAdjustPanel[hidden],#lobbyAdjustDrag[hidden]{display:none!important}
@@ -3874,7 +3876,12 @@ html.rhodes[data-character=ascalon]{--char-x:0.518;--char-y:0.151;--char-zoom:1.
 html.rhodes[data-character=ascalon-new]{--char-x:0.489;--char-y:0.381;--char-zoom:2.4;}
 html.rhodes[data-character=skybox]{--char-x:0.354;--char-y:0.501;--char-zoom:2.1;}
 html.rhodes[data-character=zuole]{--char-x:0.498;--char-y:0.405;--char-zoom:3.25;}
-html.rhodes:is([data-character=rosmontis],[data-character=amiya-guard],[data-character=amiya-guard-alt],[data-character=amiya-medic],[data-character=moon],[data-character=logos-new]) main::before,html.rhodes:is([data-character=rosmontis],[data-character=amiya-guard],[data-character=amiya-guard-alt],[data-character=amiya-medic],[data-character=moon],[data-character=logos-new]) #lobbyMotion:not([hidden]){--motion-stage-width:calc(var(--left) + var(--edge)*.60);--adjust-h:calc(130dvh * var(--lobby-user-scale,1));--adjust-w:calc(162.5dvh * var(--lobby-user-scale,1));width:var(--adjust-w);height:var(--adjust-h);inset:clamp(calc(100dvh - var(--adjust-h)),calc(30.5dvh + var(--lobby-user-y,0dvh) - 45.5dvh * var(--lobby-user-scale,1)),0px) auto auto min(0px,calc(var(--motion-stage-width)*.5 + var(--lobby-user-x,0dvh) - 56.25dvh * var(--lobby-user-scale,1)));}
+html.rhodes:is([data-character=rosmontis],[data-character=amiya-guard],[data-character=amiya-guard-alt],[data-character=amiya-medic],[data-character=moon],[data-character=logos-new]) main::before,html.rhodes:is([data-character=rosmontis],[data-character=amiya-guard],[data-character=amiya-guard-alt],[data-character=amiya-medic],[data-character=moon],[data-character=logos-new]) #lobbyMotion:not([hidden]){--motion-stage-width:calc(var(--left) + var(--edge)*.60);--adjust-h:calc(130dvh * var(--lobby-user-scale,1));--adjust-w:calc(162.5dvh * var(--lobby-user-scale,1));width:var(--adjust-w);height:var(--adjust-h);
+ /* Keep the still and motion crop aligned when its edges enter the viewport. */
+ mask-image:linear-gradient(to right,transparent,#000 5dvh,#000 calc(100% - 5dvh),transparent),
+            linear-gradient(to bottom,transparent,#000 5dvh,#000 calc(100% - 5dvh),transparent);
+ mask-composite:intersect;
+ inset:calc(30.5dvh + var(--lobby-user-y,0dvh) - 45.5dvh * var(--lobby-user-scale,1)) auto auto calc(var(--motion-stage-width)*.5 + var(--lobby-user-x,0dvh) - 56.25dvh * var(--lobby-user-scale,1));}
 html.rhodes[data-character=rosmontis] main::before{background-image:url('i/private-posters/adjust-rosmontis.webp')}
 html.rhodes[data-character=amiya-guard] main::before{background-image:url('i/private-posters/adjust-amiya-guard.webp')}
 html.rhodes[data-character=amiya-guard-alt] main::before{background-image:url('i/private-posters/adjust-amiya-guard-alt.webp')}
