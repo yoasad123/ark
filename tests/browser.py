@@ -146,7 +146,14 @@ def run_browser():
                     missing.append(rel); route.fulfill(status=404, body='Not found'); return
                 kind = {'.js':'text/javascript','.json':'application/json','.webm':'video/webm',
                         '.woff2':'font/woff2'}.get(path.suffix, mimetypes.guess_type(path.name)[0] or 'application/octet-stream')
-                route.fulfill(path=path, content_type=kind)
+                if kind=='video/webm' and 'range' in route.request.headers:
+                    start,end=route.request.headers['range'].removeprefix('bytes=').split('-')
+                    size=path.stat().st_size
+                    first,last=int(start),min(int(end),size-1) if end else size-1
+                    route.fulfill(status=206,body=path.read_bytes()[first:last+1],content_type=kind,
+                                  headers={'Accept-Ranges':'bytes','Content-Range':f'bytes {first}-{last}/{size}'})
+                else:
+                    route.fulfill(path=path, content_type=kind)
             elif online and parsed.netloc == 'open.er-api.com':
                 route.fulfill(json={'rates':RATES}, headers={'Access-Control-Allow-Origin':'*'})
             else:
@@ -299,7 +306,10 @@ def run_browser():
                 q.click()
                 wait("(()=>{const v=document.querySelector('#skinDetailVideo');return v.readyState>=2 && !v.hidden && !v.paused})()")
                 assert v.get_attribute('src')=='i/motion/full-'+form+'.webm' and v.evaluate('el=>el.muted')
+                assert page.locator('.skinHDFrame canvas').count()==1
+                wait("document.querySelector('.skinHDFrame canvas')?.style.opacity==='1'")
                 q.click()
+                assert page.locator('.skinHDFrame').count()==0
                 assert v.get_attribute('src') is None and v.is_hidden()
             motion(key)
             if key=='amiya-guard':
@@ -346,7 +356,7 @@ def run_browser():
         page.reload(); wait('PKREADY && !!st.rate')
         assert js("document.documentElement.dataset.character==='rosmontis' && document.documentElement.classList.contains('dark')")
 
-        for w,h in [(1920,960),(2560,1320),(1920,1080),(2560,1440),(768,1024),(390,844),(320,740)]:
+        for w,h in [(1920,960),(2560,1272),(2560,1320),(1920,1080),(2560,1440),(768,1024),(390,844),(320,740)]:
             page.set_viewport_size({'width':w,'height':h})
             bottom=[]
             for key in ('o','all','past','s','v'):
@@ -368,6 +378,11 @@ def run_browser():
                      r.top>=-1 && r.bottom<=innerHeight+1 && d.scrollHeight<=d.clientHeight+2 &&
                      b.scrollHeight<=b.clientHeight+2;
             }"""),(w,h,'skin detail')
+            if w>=1920:
+                panel=page.locator('.workspace').bounding_box()
+                preview=page.locator('#skinDetailDialog').bounding_box()
+                assert panel['width']>=w*.43 and panel['height']>=h*.78,(w,h,panel)
+                assert preview['width']>=w*.85 and preview['height']>=h*.88,(w,h,preview)
             click('.skinGameBack')
         page.set_viewport_size({'width':1920,'height':960}); tab('o')
         wait("document.querySelector('#eventBanner .lobbySlide[data-slide-key]')!==null")

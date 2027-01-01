@@ -1417,7 +1417,7 @@ function bindSkinRail(track){
   }
   drag.trail.push([e.timeStamp,e.clientX]);
   while(drag.trail.length>2&&e.timeStamp-drag.trail[0][0]>100)drag.trail.shift();
-  pos=drag.from-dx/step;paint();
+  pos=drag.from-dx/(step*(track.currentCSSZoom||1));paint();
  });
  function release(e,cancel=false){
   if(!drag||e.pointerId!==drag.id)return;
@@ -1425,7 +1425,7 @@ function bindSkinRail(track){
   skipClick=d.locked||d.caught;
   if(!d.locked){glide(d.origin);return;}
   const [t,x]=d.trail[0],last=d.trail.at(-1);
-  const speed=cancel||e.timeStamp-last[0]>80?0:-(last[1]-x)/step/Math.max(8,last[0]-t);
+  const speed=cancel||e.timeStamp-last[0]>80?0:-(last[1]-x)/(step*(track.currentCSSZoom||1))/Math.max(8,last[0]-t);
   glide(landing(d.from,speed,!cancel&&Math.abs(pos-d.from)*step>=Math.min(50,step*.16)));
  }
  track.addEventListener('pointerup',e=>release(e));
@@ -1460,7 +1460,7 @@ function bindSkinRail(track){
  new ResizeObserver(()=>{
   if(!track.isConnected||!track.clientWidth)return;
   const gap=parseFloat(getComputedStyle(track).columnGap)||0;
-  step=cards[0].getBoundingClientRect().width+gap;visible=Math.max(1,Math.round((track.clientWidth+gap)/step));
+  step=parseFloat(getComputedStyle(cards[0]).width)+gap;visible=Math.max(1,Math.round((track.clientWidth+gap)/step));
   buttons.forEach(b=>b.disabled=!loops());
   paint();
  }).observe(track);
@@ -3301,6 +3301,59 @@ function skinShopPage(){
 }
 let skinDetailInvoker=null,skinDetailGeneration=0;
 const skinArtAsset=key=>OFFICIAL_SHOP+'art-'+key+'.webp';
+// Crop registration in full-frame pixels mapped to the 2080 x 1664 clips.
+// [scale, left, top, phase in frames at 30 fps]. Keep the entire outer illustration.
+const skinDetailCrops={
+ 'logos-new':[3.358,1010,612,40],moon:[2.549,537,364,44],
+ rosmontis:[2.991,693,832,22],'amiya-medic':[2.703,610,511,13],
+ 'amiya-guard':[4.196,1693,710,7],'amiya-guard-alt':[2.36,503,14,100]
+};
+function addSkinDetailLayer(base,key){
+ const crop=skinDetailCrops[key];
+ if(!crop||navigator.connection?.saveData||!base.requestVideoFrameCallback||
+    !CSS.supports('mask-image','radial-gradient(black,transparent)'))return;
+ const [scale,x,y,frames]=crop,unit=100/(1024*scale);
+ const frame=document.createElement('div'),hd=document.createElement('video');
+ frame.className='skinHDFrame';frame.setAttribute('aria-hidden','true');
+ hd.preload="auto";hd.muted=true;hd.playsInline=true;hd.loop=true;hd.disablePictureInPicture=true;
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ if(!ctx)return;
+ Object.assign(canvas.style,{left:x*unit+'%',top:y*unit+'%',width:2080*unit+'%',height:1664*unit+'%',opacity:'0'});
+ frame.append(canvas);base.after(frame);
+ const resize=new ResizeObserver(()=>{
+  canvas.width=Math.min(2080,Math.ceil(canvas.clientWidth*devicePixelRatio*1.5));
+  canvas.height=Math.round(canvas.width*.8);
+  ctx.imageSmoothingQuality='medium';
+  ctx.globalCompositeOperation='copy';
+ });
+ resize.observe(canvas);
+ let callback,active=true;
+ function dispose(){
+  if(!active)return;
+  active=false;resize.disconnect();if(callback!=null)base.cancelVideoFrameCallback(callback);frame.remove();unloadVideo(hd);
+ }
+ function sync(){
+  if(!active)return;
+  callback=base.requestVideoFrameCallback(sync);
+  if(!hd.duration||hd.seeking||hd.readyState<2){canvas.style.opacity='0';return;}
+  const target=(base.currentTime+frames/30)%hd.duration;
+  const drift=target-hd.currentTime,delta=drift-Math.round(drift/hd.duration)*hd.duration;
+  if(Math.abs(delta)<.05){
+   ctx.drawImage(hd,0,0,canvas.width,canvas.height);
+   canvas.style.opacity='1';
+  }else canvas.style.opacity='0';
+  if(Math.abs(delta)>1)hd.currentTime=(target+.2)%hd.duration;
+  else hd.playbackRate=1+Math.max(-.5,Math.min(.5,delta*5));
+ }
+ hd.onerror=dispose;
+ hd.onloadeddata=()=>{
+  if(!active)return;
+  hd.currentTime=(base.currentTime+frames/30)%hd.duration;
+  hd.play().then(()=>{if(active)sync();},dispose);
+ };
+ hd.src='i/motion/adjust-'+key+'.webm';
+ return dispose;
+}
 const SKIN_PREVIEW=LOCAL_FULL_MOTION;
 const skinPreview=(key)=>SKIN_PREVIEW[key]||null;
 // Standard play/stop vector; same white square and dark glyph treatment as the original zoom/form icons.
@@ -3469,7 +3522,9 @@ function openSkinDetail(key,invoker){
   }
   slot.hidden=!slot.children.length;
  }
+ let clearDetailLayer;
  function stopMotion(){
+  clearDetailLayer?.();clearDetailLayer=null;
   revision++;playing=false;clearTimeout(loadingTimer);loadingTimer=0;unloadVideo(v);v.hidden=true;art.hidden=false;
   visual.classList.remove('is-video');media.classList.remove('show-video');showNote('');
   const b=$('#skinDetailPlay');if(b){b.setAttribute('aria-pressed','false');b.removeAttribute('aria-busy');b.setAttribute('aria-label','Live2D 재생');b.title='Live2D 재생';}
@@ -3486,7 +3541,7 @@ function openSkinDetail(key,invoker){
   dialog.querySelector('.skinGameBack').setAttribute('aria-label','일러스트로 돌아가기');
   showNote('Live2D 불러오는 중…');
   v.defaultMuted=true;v.muted=true;v.volume=0;
-  v.onloadeddata=()=>{if(!valid()||!v.hasAttribute('src'))return;clearTimeout(loadingTimer);loadingTimer=0;visual.classList.add('is-video');media.classList.add('show-video');v.hidden=false;art.hidden=true;if(b)b.removeAttribute('aria-busy');showNote('');};
+  v.onloadeddata=()=>{if(!valid()||!v.hasAttribute('src'))return;clearTimeout(loadingTimer);loadingTimer=0;visual.classList.add('is-video');media.classList.add('show-video');v.hidden=false;art.hidden=true;clearDetailLayer=addSkinDetailLayer(v,selectedForm);if(b)b.removeAttribute('aria-busy');showNote('');};
   v.onerror=()=>fail();
   loadingTimer=setTimeout(()=>fail('Live2D를 불러오지 못했습니다. 다시 시도해 주세요.'),20000);
   v.src=src;

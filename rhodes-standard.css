@@ -141,3 +141,10 @@ html.rhodes #packGroups:not([hidden])>button{flex:1 0 auto!important;white-space
   max-height:calc((var(--content) - 2 * var(--inset) - 35px) * 491 / 1164 + 467px);
  }
 }
+@media(min-width:1600px) and (min-height:900px){
+ html.rhodes main{
+  --ui-scale:clamp(1,min(tan(atan2(100vw,1920px)),tan(atan2(100dvh,960px))),2);
+  zoom:var(--ui-scale);
+ }
+ html.rhodes main>.workspace{max-height:none}
+}
