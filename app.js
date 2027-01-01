@@ -243,6 +243,20 @@ const MONTHLY = {
   '每月材料自选组合包': 3
 };
 
+// 2027 신년 특별 10연. 다른 해의 같은 이름 상품에는 적용하지 않는다.
+const specialPools = new Map([
+  ['新年寻访组合包-α类','이네스 · 레이즈 더 썬더브링어 · 엔텔레키아'],
+  ['新年寻访组合包-β类','지마 더 레이징 타이드 · 데겐블레허 · 쏜즈 더 로드스타'],
+  ['新年寻访组合包-γ类','무에나 · 리드 더 플레임 섀도우 · 패신저']
+]);
+const specialIds = new Set(NEWYEAR_PACK_ROWS.filter(r=>specialPools.has(r[1])).map(r=>'y'+r[0]));
+const specialEquivalent = Math.log1p(-1/3) / Math.log1p(-.01);
+const specialTicket = '신년 특별 10연 · 6★ 보장';
+function atLimit(k){
+  if(!specialIds.has(k))return (CART[k]||0)>=purchaseLimit(k);
+  return [...specialIds].reduce((n,id)=>n+(CART[id]||0),0)>=2;
+}
+
 function purchaseLimit(k) {
   if (/^o[0-9]+f$/.test(k)) return 1;
   const x = PKM[k];
@@ -254,6 +268,7 @@ function purchaseLimit(k) {
 }
 
 function limitText(k) {
+  if(specialIds.has(k))return 'α·β·γ 합산 2회';
   const max = purchaseLimit(k);
   if (max === Infinity) return '';
   if (PKM[k]?.name === '月卡') return '최대 90일';
@@ -262,10 +277,13 @@ function limitText(k) {
 
 function enforceLimits() {
   let changed = false;
+  let remaining=2;
   for (const k of Object.keys(CART)) {
-    const max = purchaseLimit(k);
+    const max = specialIds.has(k)?remaining:purchaseLimit(k);
+    if(specialIds.has(k))remaining-=Math.min(max,CART[k]);
     if (CART[k] > max) {
-      CART[k] = max;
+      if(max)CART[k] = max;
+      else delete CART[k];
       changed = true
     }
   }
@@ -276,7 +294,7 @@ function enforceLimits() {
 }
 
 function canAdd(k) {
-  if ((CART[k] || 0) < purchaseLimit(k)) return true;
+  if (!atLimit(k)) return true;
   toast(`더 담을 수 없습니다. (${limitText(k)})`);
   return false;
 }
@@ -391,7 +409,7 @@ function cartHTML() {
       return `<div class="cl"><div class="cn">${name}<small>¥${x.p}${FX[c]?' · '+sym+fx(amt(x.p)):''}</small>
         ${limit?`<small>${limit}</small>`:''}</div>
         <button class="qb" data-cq="${x.k}" data-d="-1" aria-label="${name} 빼기">−</button>
-        <span class="q">${x.q}</span><button class="qb" data-cq="${x.k}" data-d="1" aria-label="${name} 더하기" ${x.q>=purchaseLimit(x.k)?'disabled':''}>+</button>
+        <span class="q">${x.q}</span><button class="qb" data-cq="${x.k}" data-d="1" aria-label="${name} 더하기" ${atLimit(x.k)?'disabled':''}>+</button>
         <em>${st.rate ? fmt(krw(x.p)*x.q)+'원' : '¥'+fmt(x.p*x.q)}</em></div>`;
     }).join('')}
     ${cartEstimate(L,c,f,convert,summary)}
@@ -650,7 +668,7 @@ function evl(x, m) {
   const c = cost(x.p),
     pu = value(x.items, 'g'),
     mw = Math.max(0, value(x.items, 'a') * 135 - pu * 450) * WPS(),
-    tot = pu * UT() + (m === 'a' ? mw : 0);
+    tot = (specialIds.has(x.id)?specialEquivalent:pu) * UT() + (m === 'a' ? mw : 0);
   return {
     c,
     pu,
@@ -673,6 +691,11 @@ const NA = '<span class="na">—</span>';
 
 function vcell(x, m) {
   const pulls = x.pu>0 ? fP(x.pu) : NA;
+  if(specialIds.has(x.id) && st.rate){
+    const e=evl(x,m);
+    const caption=m==='a'?'환산 '+fmt(e.tot)+'원':'1뽑 '+fmt(e.u)+'원';
+    return `<i>${wonPrice(x.p)}<small>${caption}</small></i><i class="p">${pulls}</i><i class="${PL(e.r)}">${tpct(e.r)}<small>목표 1/3</small></i>`;
+  }
   if (!st.rate) return `<i>${NA}</i><i class="p">${pulls}</i><i>${NA}</i>`;
   const E = evl(x, m);
   if (m === 'a') return `<i>${wonPrice(x.p)}${E.tot>0?`<small>환산 ${fmt(E.tot)}원</small>`:''}</i><i class="p">${pulls}</i><i class="${PL(E.r)}">${isNaN(E.r)?NA:tpct(E.r)}</i>`;
@@ -724,7 +747,7 @@ function packageRow(x, mode) {
   const official = x.g !== 'u' && officialPackArtwork(x.name);
   const art = official ? `<button type="button" class="packArt packOfficialThumb${seasonal?' packEventThumb':''}" data-pack-view="${esc(x.id)}" aria-label="${esc(pn(x.name))} 상품 상세" title="상품 상세" style="--cover:url('${official}')${seasonal?';--event-pack-focus:'+seasonal.focus:''}"></button>` : cover ? `<i class="packArt" aria-hidden="true" style="--cover:url('i/pack-${cover}.webp')"></i>` : '';
   const op = OPEN.has(x.id);
-  const info = segs([x.sp, x.e, x.d ? `<span class="nt">${x.d}</span>` : '']);
+  const info = segs([x.sp, x.e, specialIds.has(x.id)?'6★ 보장 · 목표 1/3':'', x.d ? `<span class="nt">${x.d}</span>` : '']);
   const items = op ? chipsD(x) : x.ch;
   return `<div class="row${op?' open':''}" data-x="${x.id}" aria-expanded="${op}">
     <div class="n"><div>${art}<button class="expand" aria-expanded="${op}">
@@ -741,7 +764,7 @@ const segs = a => {
 const adb = k => {
   const n = CART[k] || 0,
     name = PKM[k]?.nm || esc(cItem(k)?.nm || '상품');
-  return `<i class="ad">${n?`<button class="ca" data-rm="${k}" aria-label="${name} 하나 빼기">−</button><span class="qty">${n}</span>`:''}<button class="ca${n?' on':''}" data-ck="${k}" ${n>=purchaseLimit(k)?`disabled title="${limitText(k)}"`:""} aria-label="${name} 담기${n?', 현재 '+n+'개':''}">＋</button></i>`;
+  return `<i class="ad">${n?`<button class="ca" data-rm="${k}" aria-label="${name} 하나 빼기">−</button><span class="qty">${n}</span>`:''}<button class="ca${n?' on':''}" data-ck="${k}" ${atLimit(k)?`disabled title="${limitText(k)}"`:""} aria-label="${name} 담기${n?', 현재 '+n+'개':''}">＋</button></i>`;
 };
 const a3m = p => ali3(p) ? '<span class="a3"> +3%</span>' : '';
 const md = d => {
@@ -1138,12 +1161,12 @@ function productSections(mode) {
       sp: sub(pack.price) + a3m(pack.price),
       e: Number.isFinite(packEnd(pack.end)) ? koreaTime(pack.end)+' 종료' : '',
       d: g === 'mo' && MONTHLY[name] ? `매달 ${MONTHLY[name]}회` : NOTE[name],
-      ch: chips(pack.items),
+      ch: specialIds.has(pack.id)?chips(pack.items,()=>specialTicket):chips(pack.items),
       pu: value(pack.items, 'g')
     };
     // 환율 수신 전에는 결제 통화당 구성 가치로 순서만 잡는다. 원화·효율은 환율 수신 후 표시한다.
     product.r = st.rate ? evl(product,mode).r
-      : value(pack.items,mode) / (amt(pack.price) * (ali3(pack.price) ? 1.03 : 1)) || NaN;
+      : (specialIds.has(pack.id)?specialEquivalent*(mode==='g'?1:450/135):value(pack.items,mode)) / (amt(pack.price) * (ali3(pack.price) ? 1.03 : 1)) || NaN;
     products.push(product);
   }
   PKM = Object.fromEntries(products.map(x => [x.id, x]));
@@ -1726,6 +1749,7 @@ function render() {
   refreshExpiryViews();
 }
 function refreshExpiryViews(){
+  syncAssistant();
   const d=$('#skinDetailDialog');
   if(d?.open&&d.dataset.activeSkinKey){
     const items=activeSkinItems(),key=d.dataset.activeSkinKey,signature=items.map(i=>i.key).join(',');
@@ -1749,6 +1773,7 @@ function openHelp() {
     ['카드 수수료', '<b>트래블</b> 0%<br><b>신용·체크</b> 브랜드 + 카드사 수수료 + 환율 차이 약 1%<br><b>청구액으로 계산</b> 실제 청구된 금액으로 수수료율 계산'],
     ['1뽑과 1트럭', '1뽑 = 합성옥 600개 또는 일반 헤드헌팅 허가증 1장<br>1트럭 = 일반 ¥648 상품 · 순오리지늄 185개 · 55.5뽑<br>커널 허가증은 뽑기 수와 효율에서 제외'],
     ['패키지 효율', '효율(%) = (환산 가치 ÷ 예상가 − 1) × 100<br><b>뽑기만</b> 일반 뽑기 재화만 계산<br><b>재료 포함</b> 재료 가치까지 계산<br>재료 가치는 一图流 기준 (순오리지늄 1개 = 이성 135)'],
+    ['신년 특별 10연 (α·β·γ)', '6★ 보장 1명 중 목표 확률을 1/3로 가정합니다. 두 모드 모두 목표 확률 1%인 독립 뽑기 약 40.3회와 비교합니다. 뽑기 수와 1뽑 가격은 실제 10회 기준입니다.'],
     ['장바구니와 한도', '수수료는 상품마다 따로 결제하는 기준<br>초회 오리지늄 금액별 1회 · 먼슬리 카드 3장(90일)까지<br>게임에서 이미 산 횟수와 남은 먼슬리 카드 기간은 반영 안 됨'],
     ['스크린샷 추가', '1. 상품명, 가격, 구성품, 수량이 보이게 캡처<br>2. 오른쪽 위 메뉴 → <b>스크린샷 추가</b> 또는 Ctrl+V<br>3. 인식 결과 확인 후 <b>목록에 추가</b><br>클립보드 자동 인식은 새로고침하면 꺼짐<img class="helpExample" src="i/guide/package-example.png" alt="중국 서버 상점 패키지 상세 화면 예시" loading="lazy">'],
   ];
@@ -2631,6 +2656,7 @@ function pastLabel(n) {
 }
 // 표시명만 같은 프로필 아이콘은 한 줄로 합친다. 원본 아이템 데이터는 유지한다.
 function pastChips(p) {
+  if(p.day==='2027-01-01'&&specialPools.has(p.name))return chips(p.items,()=>specialTicket+' · 목표 1/3');
   const items = {};
   for (const [name,count] of Object.entries(p.items)) {
     const key = pastLabel(name)==='프로필 아이콘' ? '头像' : name;
@@ -2699,19 +2725,22 @@ $('#list').addEventListener('change',e=>{
 
 function limitedNote(x) {
   if (x.g!=='a') return '';
-  const notes=[];
-  if (['月夜梦城资金箱','时光缝具资金箱'].includes(x.name)) notes.push('임시 번역');
-  const key=compositionKey(x.p,x.items);
-  const now=Date.now();
-  const prior=pastPacks.find(p=>p.end<=now && p.key===key && !p.kinds.includes('신입·복귀'));
-  if (prior) {
-    const ref = prior.name===x.name ? prior.day.slice(0,7).replace('-','년 ')+'월 판매분' : pn(prior.name);
-    notes.push(ref+' · 가격·구성 동일');
-  }
-  return notes.map(t=>'<div class="original">'+t+'</div>').join('');
+  return ['月夜梦城资金箱','时光缝具资金箱'].includes(x.name)?'<div class="original">임시 번역</div>':'';
+}
+
+function specialDetails(x){
+  const quote=st.rate?` · 환산 ${fmt(evl(x,'g').tot)}원`:'';
+  return `<div class="sm"><b>${specialPools.get(x.name)}</b><br>
+    특별 10연에서 위 3명 중 6★ 최소 1명 보장 · α·β·γ 합산 2회 한정<br>
+    보장 1명 기준으로 각 후보가 같은 확률이면 목표 1명은 1/3(33.33%)입니다.
+    같은 팩을 독립적으로 2번 뽑으면 최소 한 번 얻을 확률은 55.56%입니다.<br>
+    <b>목표 확률 환산 약 ${specialEquivalent.toFixed(1)}뽑${quote}</b><br>
+    매회 목표 확률 1%인 독립 뽑기에서 1 − 0.99ⁿ = 1/3이 되는 횟수로 효율을 계산합니다.
+    추가 6★와 천장은 제외하며 실제 10뽑을 더하지 않습니다. 표준 헤드헌팅 누적 횟수와 별개입니다.</div>`;
 }
 
 function chipsD(x) {
+  if(specialIds.has(x.id))return specialDetails(x);
   if (!st.rate) return limitedNote(x) + x.ch + (x.g==='u' ? `<button class="ed" data-e="${x.id}">수정</button>` : '');
   const wps = WPS(),
     ut = UT(),
@@ -3135,8 +3164,27 @@ const LOBBY_CHARACTERS = [
 ];
 let skinPage=0;
 const skinPortrait = key => 'i/skin-'+key+'.webp';
-const characterOrder=['logos','logos-new','rosmontis','skybox','amiya','moon','amiya-guard','amiya-guard-alt','amiya-medic','ascalon','ascalon-new','zuole'];
-const orderedCharacters=()=>[...LOBBY_CHARACTERS].sort((a,b)=>characterOrder.indexOf(a[0])-characterOrder.indexOf(b[0]));
+function orderedCharacters(now=Date.now()){
+ const keys=new Set(['amiya']);
+ for(const {key} of activeSkinItems(now)){
+   keys.add(key);
+   if(key==='amiya-guard')keys.add('amiya-guard-alt');
+ }
+ const byKey=new Map(LOBBY_CHARACTERS.map(row=>[row[0],row]));
+ return [...keys].map(key=>byKey.get(key));
+}
+let assistantKeys='';
+function syncAssistant(key=document.documentElement.dataset.character){
+ const keys=orderedCharacters().map(row=>row[0]);
+ const valid=keys.includes(key);
+ const next=valid?key:'amiya';
+ if(document.documentElement.dataset.character!==next)document.documentElement.dataset.character=next;
+ if(!valid)sv('lobbyCharacter','amiya');
+ if(assistantKeys!==keys.join(',')){
+   assistantKeys=keys.join(',');
+   document.dispatchEvent(new Event('assistantAvailability'));
+ }
+}
 // Original silent lobby crops share the 2080×1664 poster coordinate system.
 const LOCAL_FULL_MOTION=Object.freeze(Object.fromEntries(['amiya-guard','amiya-guard-alt','rosmontis','amiya-medic','moon','logos-new'].map(k=>[k,'i/motion/adjust-'+k+'.webm'])));
 const lobbyVideo=$('#lobbyMotion'),reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -3521,13 +3569,14 @@ $('#characterOptions').onclick=e=>{
  const b=e.target.closest('[data-character-choice]');
  if(!b)return;
  const key=b.dataset.characterChoice;
- if(!LOBBY_CHARACTERS.some(r=>r[0]===key))return;
+ if(!orderedCharacters().some(r=>r[0]===key))return;
  document.documentElement.dataset.character=key;
  sv('lobbyCharacter',key);
  $('#characterDialog').close();
  $('#characterMenu').focus({preventScroll:true});
 };
 $('#characterDialog').addEventListener('close',()=>$('#characterMenu').focus({preventScroll:true}));
+syncAssistant(ld('lobbyCharacter','amiya'));
 syncLobbyMotion();
 const setTheme = d => {
   document.documentElement.classList.toggle('dark', d);
@@ -3654,7 +3703,7 @@ $('#list').addEventListener('click', e => {
   bar.classList.remove('bump');
   void bar.offsetWidth;
   bar.classList.add('bump');
-  const attr = (rm && CART[key]) || CART[key] >= purchaseLimit(key) ? 'data-rm' : 'data-ck';
+  const attr = (rm && CART[key]) || (CART[key] && atLimit(key)) ? 'data-rm' : 'data-ck';
   const active = document.querySelector(`[${attr}="${CSS.escape(key)}"]`);
   active?.focus({
     preventScroll: true

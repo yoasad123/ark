@@ -397,6 +397,59 @@ def run_browser():
         wait(ready,20)
         page.emulate_media(reduced_motion='reduce')
         wait(unloaded)
+        # An open gallery, persisted selection and pending preview follow the same sale clock.
+        def advance(instant):
+            page.clock.set_fixed_time(instant)
+            js("checkEventTime()")
+        advance('2026-12-29T19:59:59Z')
+        click('#characterMenu')
+        click('[data-character-choice=skybox]'); click('#arkAssistantConfirm')
+        click('#characterMenu')
+        advance('2026-12-29T20:00:00Z')
+        assert js("ArkAssistantGallery.draft==='amiya' && document.documentElement.dataset.character==='amiya' && JSON.parse(localStorage.lobbyCharacter)==='amiya'")
+        assert js("orderedCharacters().map(r=>r[0]).join()")== 'amiya,moon,logos-new,ascalon-new,zuole,amiya-guard,amiya-guard-alt,rosmontis,amiya-medic'
+        assert not page.locator('[data-character-choice=skybox]').count()
+        click('#arkAssistantConfirm')
+        advance('2027-01-01T16:00:00Z')
+        # The test blocks the archive API. Seed its September sale in the offline cache.
+        js('''localStorage.saleArchive=JSON.stringify([[2338869598301000,"高级特训组合包",168,"activity",
+            1792439940000,{"高级资深干员特训邀请函":1,"资深干员特训邀请函":2},1790668800000]])''')
+        js("localStorage.lobbyCharacter=JSON.stringify('skybox')")
+        page.reload()
+        wait('PKREADY && !!st.rate')
+        assert js("document.documentElement.dataset.character==='amiya' && JSON.parse(localStorage.lobbyCharacter)==='amiya'")
+        tab('all')
+        keys=['y202701010000'+n for n in '345']
+        for mode in ['g','a']:
+            click('[data-m='+mode+']')
+            for key,name in zip(keys,['이네스','데겐블레허','무에나']):
+                row='[data-x='+key+']'
+                click(row+' .expand')
+                detail=page.inner_text(row+' .ic')
+                assert name in detail and '33.33%' in detail and '40.3뽑' in detail and '55.56%' in detail
+                assert js("""k=>{const e=evl(PKM[k],st.mode);return e.pu===10 && e.u===e.c/10 &&
+                  Math.abs(1-Math.pow(.99,e.tot/UT())-1/3)<1e-10 && e.r>0}""",key)
+                click(row+' .expand')
+        click('[data-x=y2027010100002] .expand')
+        assert '가격·구성 동일' not in page.inner_text('#list')
+        for key in keys[:2]: click('[data-ck='+key+']')
+        assert all(page.is_disabled('[data-ck='+k+']') for k in keys)
+        assert js("cartL().filter(x=>specialIds.has(x.k)).reduce((n,x)=>n+x.pu*x.q,0)===20")
+        tab('past')
+        assert '목표 1/3' in page.text_content('[data-sale="2027-01-01"]')
+        assert js("pastPacks.filter(p=>p.name==='高级特训组合包').map(p=>p.day).includes('2026-09-29')")
+        click('#search'); page.fill('#find','고급 특훈 패키지')
+        for day in ('2026-09-29','2027-01-01'):
+            assert '고급 특훈 패키지' in page.text_content(f'[data-sale="{day}"]')
+        click('#endFind')
+        advance('2027-01-14T20:00:00Z')
+        assert js("[...specialIds].every(id=>!findP(id))")
+        click('#characterMenu'); click('[data-character-choice=moon]')
+        advance('2027-01-19T20:00:00Z')
+        assert page.locator('[data-character-choice]').count()==1 and js("ArkAssistantGallery.draft==='amiya'")
+        click('#arkAssistantConfirm')
+        advance('2026-12-15T20:00:00Z')
+        assert js("orderedCharacters().map(r=>r[0]).join()")== 'amiya,skybox'
         assert not missing,missing
         assert not errors,errors
         browser.close()

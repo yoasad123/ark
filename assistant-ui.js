@@ -14,7 +14,6 @@
   const back=hdr.querySelector('[data-close-dialog]');
   const adjust=hdr.querySelector('#lobbyAdjustOpen');
   const rows=()=>typeof orderedCharacters==='function'?orderedCharacters():[];
-  if(rows().length!==12)return;
   const rowFor=key=>rows().find(r=>r[0]===key);
   const active=()=>rowFor(root.dataset.character)?root.dataset.character:'amiya';
   const FULL_ART=Object.freeze(Object.fromEntries(['amiya','logos','ascalon','moon','logos-new','ascalon-new','skybox','zuole','amiya-guard','amiya-guard-alt','amiya-medic','rosmontis'].map(key=>[key,
@@ -145,6 +144,11 @@
   if(reset){reset.title='초기화';if(reset.lastChild.nodeType===Node.TEXT_NODE)reset.lastChild.textContent='초기화'}
   if(ac&&ac.lastChild.nodeType===Node.TEXT_NODE)ac.lastChild.textContent='취소';
   if(ok&&ok.lastChild.nodeType===Node.TEXT_NODE)ok.lastChild.textContent='확인';
+  document.addEventListener('assistantAvailability',()=>{
+    if(!dialog.open){grid.replaceChildren();return;}
+    if(!rowFor(draft))draft=active();
+    renderGrid();
+  });
   // Optional external menu integration without changing existing handlers.
   window.ArkAssistantGallery={open:()=>menu.click(),close:()=>dialog.close(),get draft(){return draft}};
 })();

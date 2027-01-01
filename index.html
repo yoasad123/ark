@@ -2,7 +2,7 @@
 <html lang="ko" class="rhodes">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-4FoiRHcHjnu8SDBstIhGTYKnt4tFchgomAsK9GXVSMg='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; frame-src 'none'; worker-src 'self'; connect-src 'self' https://open.er-api.com/v6/latest/USD https://cdn.jsdelivr.net/npm/ https://cdn.jsdelivr.net/gh/ https://api.frankfurter.dev/v1/ https://backend.yituliu.cn/item/v5/store/pack">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-hiDPXty+UIzpSw/Hte7ckbJpKHhomND9eP5LnRp6Mo0='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; frame-src 'none'; worker-src 'self'; connect-src 'self' https://open.er-api.com/v6/latest/USD https://cdn.jsdelivr.net/npm/ https://cdn.jsdelivr.net/gh/ https://api.frankfurter.dev/v1/ https://backend.yituliu.cn/item/v5/store/pack">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>명일방주 환율 계산기 · 중국 서버 · 비리비리</title>
@@ -15,12 +15,10 @@
 <script>
 {
   let dark = matchMedia('(prefers-color-scheme: dark)').matches;
-  let character='amiya';
   try {
     dark = JSON.parse(localStorage.getItem('dark')) ?? dark;
-    character=JSON.parse(localStorage.getItem('lobbyCharacter'))||character;
   } catch {}
-  document.documentElement.dataset.character=['amiya','moon','logos','logos-new','ascalon','ascalon-new','amiya-guard','amiya-guard-alt','amiya-medic','rosmontis','zuole','skybox'].includes(character)?character:'amiya';
+  document.documentElement.dataset.character='amiya';
   if (dark) {
     document.documentElement.classList.add('dark');
     document.querySelector('meta[name=theme-color]').content = '#16181c';
@@ -136,12 +134,12 @@
 <div class="drop" id="drop" hidden></div>
 <div class="sheetbg" id="sbg" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="설정" tabindex="-1"></div></div>
 <script src="catalog.js?v=1733fe436f24"></script>
-<script src="app.js?v=5f2cf54e14fa"></script>
+<script src="app.js?v=337a5611fe25"></script>
 <script src="bulletin-official.js?v=e77fbf2bbbad"></script>
 <script src="scene-catalog.js?v=18b3df2bb27e"></script>
 <script src="scene-ui.js?v=f4b19ec09d1c"></script>
 <script src="rhodes-standard.js?v=5994a24b91bd"></script>
-<script src="assistant-ui.js?v=d41cea080dd7"></script>
+<script src="assistant-ui.js?v=214dae58afd1"></script>
 <script src="icon-quality.js?v=dff7169abb8b"></script>
 </body>
 </html>
