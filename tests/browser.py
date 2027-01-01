@@ -419,31 +419,58 @@ def run_browser():
         wait('PKREADY && !!st.rate')
         assert js("document.documentElement.dataset.character==='amiya' && JSON.parse(localStorage.lobbyCharacter)==='amiya'")
         tab('all')
-        keys=['y202701010000'+n for n in '345']
+        key='y2027010100003'
+        row='[data-x='+key+']'
+        assert js("""()=>{
+          const old=BASEP, variants=['α','β','γ'].map((k,i)=>[99800+i,'新年寻访组合包-'+k+'类',168,
+            'activity',specialRow[4]-14400000,{'十连寻访凭证':1},specialRow[6]]);
+          try {
+            BASEP=old.concat(variants);
+            const history=saleRecords(variants,Date.now()).filter(p=>p.day==='2027-01-01' && p.name.startsWith('新年寻访组合包'));
+            return history.length===1 && history[0].name===specialRow[1] &&
+              packs().filter(p=>p.name.startsWith('新年寻访组合包')&&!p.name.includes('中坚')).length===1;
+          } finally {BASEP=old;}
+        }""")
+        for section in ('a','all'):
+            tab(section)
+            assert page.locator('.row[data-x] .shopName').all_text_contents().count('新年寻访组合包')==1
+            assert page.locator('.row[data-x]').filter(has_text='新年寻访组合包·中坚').count()==1
+            assert not page.locator('.row[data-x]').filter(has_text=re.compile('新年寻访组合包-[αβγ]类')).count()
         for mode in ['g','a']:
             click('[data-m='+mode+']')
-            for key,name in zip(keys,['이네스','데겐블레허','무에나']):
-                row='[data-x='+key+']'
-                click(row+' .expand')
-                detail=page.inner_text(row+' .ic')
-                assert name in detail and '33.33%' in detail and '40.3뽑' in detail and '55.56%' in detail
-                assert js("""k=>{const e=evl(PKM[k],st.mode);return e.pu===10 && e.u===e.c/10 &&
-                  Math.abs(1-Math.pow(.99,e.tot/UT())-1/3)<1e-10 && e.r>0}""",key)
-                click(row+' .expand')
+            click(row+' .expand')
+            detail=page.inner_text(row+' .ic')
+            for word in ['이네스','데겐블레허','무에나','33.33%','40.3뽑','55.56%','총 2회','10연권 1장']:
+                assert word in detail
+            assert js("""k=>{const e=evl(PKM[k],st.mode);return e.pu===10 && e.u===e.c/10 &&
+              Math.abs(1-Math.pow(.99,e.tot/UT())-1/3)<1e-10 && e.r>0}""",key)
+            click(row+' .expand')
+        click(row+' [data-pack-view]')
+        assert page.locator('.officialPackPreview .specialPools > div').count()==3
+        click('#packViewClose')
+        click('#search'); page.fill('#find','데겐블레허')
+        assert page.locator(row).is_visible()
+        click('#endFind')
         click('[data-x=y2027010100002] .expand')
         assert '가격·구성 동일' not in page.inner_text('#list')
-        for key in keys[:2]: click('[data-ck='+key+']')
-        assert all(page.is_disabled('[data-ck='+k+']') for k in keys)
-        assert js("cartL().filter(x=>specialIds.has(x.k)).reduce((n,x)=>n+x.pu*x.q,0)===20")
+        for _ in range(2): click('[data-ck='+key+']')
+        assert page.is_disabled('[data-ck='+key+']')
+        assert js("cartL().filter(x=>x.k===specialId).reduce((n,x)=>n+x.pu*x.q,0)===20")
+        js("localStorage.cart=JSON.stringify({...CART,[specialId]:0,y2027010100004:1,y2027010100005:1})")
+        page.reload()
+        wait('PKREADY && !!st.rate')
+        assert js("CART[specialId]===2 && !CART.y2027010100004 && !CART.y2027010100005 && JSON.parse(localStorage.cart)[specialId]===2")
+        click('[data-rm='+key+']')
+        assert not page.is_disabled('[data-ck='+key+']')
         tab('past')
-        assert '목표 1/3' in page.text_content('[data-sale="2027-01-01"]')
+        assert page.text_content('[data-sale="2027-01-01"]').count('α·β·γ 택 1')==1
         assert js("pastPacks.filter(p=>p.name==='高级特训组合包').map(p=>p.day).includes('2026-09-29')")
         click('#search'); page.fill('#find','고급 특훈 패키지')
         for day in ('2026-09-29','2027-01-01'):
             assert '고급 특훈 패키지' in page.text_content(f'[data-sale="{day}"]')
         click('#endFind')
         advance('2027-01-14T20:00:00Z')
-        assert js("[...specialIds].every(id=>!findP(id))")
+        assert js("![specialId,'y2027010100004','y2027010100005'].some(id=>findP(id))")
         click('#characterMenu'); click('[data-character-choice=moon]')
         advance('2027-01-19T20:00:00Z')
         assert page.locator('[data-character-choice]').count()==1 and js("ArkAssistantGallery.draft==='amiya'")

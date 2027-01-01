@@ -745,6 +745,10 @@ body:has(#sbg:not([hidden])) .viewport { overflow: hidden }
   line-height: 1.6
 }
 
+.ic .specialPack {min-width:0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.specialPools {margin:8px 0;padding-left:10px;border-left:2px solid #359cda;color:var(--t);line-height:1.8}
+.specialOdds {margin:10px 0}
+
 .ic .sm b {
   color: var(--t)
 }

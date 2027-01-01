@@ -244,31 +244,36 @@ const MONTHLY = {
 };
 
 // 2027 신년 특별 10연. 다른 해의 같은 이름 상품에는 적용하지 않는다.
-const specialPools = new Map([
-  ['新年寻访组合包-α类','이네스 · 레이즈 더 썬더브링어 · 엔텔레키아'],
-  ['新年寻访组合包-β类','지마 더 레이징 타이드 · 데겐블레허 · 쏜즈 더 로드스타'],
-  ['新年寻访组合包-γ类','무에나 · 리드 더 플레임 섀도우 · 패신저']
-]);
-const specialIds = new Set(NEWYEAR_PACK_ROWS.filter(r=>specialPools.has(r[1])).map(r=>'y'+r[0]));
+const specialRow = NEWYEAR_PACK_ROWS.find(r=>r[1]==='新年寻访组合包');
+const specialId = 'y'+specialRow[0];
+const specialPools = [
+  'α　이네스 · 레이즈 더 썬더브링어 · 엔텔레키아',
+  'β　지마 더 레이징 타이드 · 데겐블레허 · 쏜즈 더 로드스타',
+  'γ　무에나 · 리드 더 플레임 섀도우 · 패신저'
+];
+const specialRules = [
+  '¥168에 α·β·γ 중 한 유형의 특별 10연권 1장 · 총 2회 한정',
+  '구매 후 유형 변경 불가 · 선택한 세 명 중 6★ 최소 1명 보장',
+  '표준 헤드헌팅과 천장 별도 · 2/19 05:00(한국 시간) 전까지 사용'
+];
 const specialEquivalent = Math.log1p(-1/3) / Math.log1p(-.01);
 const specialTicket = '신년 특별 10연 · 6★ 보장';
-function atLimit(k){
-  if(!specialIds.has(k))return (CART[k]||0)>=purchaseLimit(k);
-  return [...specialIds].reduce((n,id)=>n+(CART[id]||0),0)>=2;
-}
+// 一图流는 한 상품의 세 유형을 별도 행으로 제공한다. 이전 연도 기록은 유지한다.
+const specialOption = d => /^新年寻访组合包-[αβγ]类$/.test(d[1]) &&
+  packStart(d[6])<specialRow[4] && specialRow[6]<packEnd(d[4]);
+const atLimit = k => (CART[k]||0)>=purchaseLimit(k);
 
 function purchaseLimit(k) {
   if (/^o[0-9]+f$/.test(k)) return 1;
   const x = PKM[k];
   if (!x || x.g === 'u') return Infinity;
-  if (/^新年寻访组合包(·中坚|-[αβγ]类)$/.test(x.name)) return 2;
+  if (k===specialId || x.name==='新年寻访组合包·中坚') return 2;
   if (x.g === 'n' || x.g === 'r' || x.limited) return 1;
   if (x.name === '月卡') return 3;
   return MONTHLY[x.name] ?? Infinity;
 }
 
 function limitText(k) {
-  if(specialIds.has(k))return 'α·β·γ 합산 2회';
   const max = purchaseLimit(k);
   if (max === Infinity) return '';
   if (PKM[k]?.name === '月卡') return '최대 90일';
@@ -277,18 +282,23 @@ function limitText(k) {
 
 function enforceLimits() {
   let changed = false;
-  let remaining=2;
+  // Keep quantities from the former β and γ rows. The combined row reuses α's ID.
+  let migrated=false;
+  for(const id of ['y2027010100004','y2027010100005']){
+    if(!CART[id])continue;
+    CART[specialId]=(CART[specialId]||0)+CART[id];
+    delete CART[id];
+    migrated=true;
+  }
   for (const k of Object.keys(CART)) {
-    const max = specialIds.has(k)?remaining:purchaseLimit(k);
-    if(specialIds.has(k))remaining-=Math.min(max,CART[k]);
+    const max = purchaseLimit(k);
     if (CART[k] > max) {
-      if(max)CART[k] = max;
-      else delete CART[k];
+      CART[k] = max;
       changed = true
     }
   }
+  if (changed||migrated)sv('cart', CART);
   if (changed) {
-    sv('cart', CART);
     toast('구매 한도를 넘은 수량은 뺐습니다.', 3500);
   }
 }
@@ -492,7 +502,7 @@ const packAvailable=(d,now)=>packStart(d[6])<=now&&now<packEnd(d[4]);
 const archivePackRows=(oldRows,newRows)=>[...new Map([...oldRows,...newRows].map(d=>[String(d[0])+'|'+String(d[6]??''),d])).values()];
 function packs() {
   const now = Date.now();
-  const coveredBySchedule=d=>SCHEDULED_PACK_ROWS.some(s=>d[1]===s[1] && packStart(d[6])<s[4] && s[6]<packEnd(d[4]));
+  const coveredBySchedule=d=>specialOption(d)||SCHEDULED_PACK_ROWS.some(s=>d[1]===s[1] && packStart(d[6])<s[4] && s[6]<packEnd(d[4]));
   return [...BASEP.filter(d=>!coveredBySchedule(d)),...SCHEDULED_PACK_ROWS].flatMap(d => {
     if (!/^\d+$/.test(String(d[0])) || st.hide.includes('y'+d[0]) || (d[3]==='lmd' && d[4]>4e12)) return [];
     const chip = CHIP8.test(d[1]);
@@ -668,7 +678,7 @@ function evl(x, m) {
   const c = cost(x.p),
     pu = value(x.items, 'g'),
     mw = Math.max(0, value(x.items, 'a') * 135 - pu * 450) * WPS(),
-    tot = (specialIds.has(x.id)?specialEquivalent:pu) * UT() + (m === 'a' ? mw : 0);
+    tot = (x.id===specialId?specialEquivalent:pu) * UT() + (m === 'a' ? mw : 0);
   return {
     c,
     pu,
@@ -691,10 +701,10 @@ const NA = '<span class="na">—</span>';
 
 function vcell(x, m) {
   const pulls = x.pu>0 ? fP(x.pu) : NA;
-  if(specialIds.has(x.id) && st.rate){
+  if(x.id===specialId && st.rate){
     const e=evl(x,m);
     const caption=m==='a'?'환산 '+fmt(e.tot)+'원':'1뽑 '+fmt(e.u)+'원';
-    return `<i>${wonPrice(x.p)}<small>${caption}</small></i><i class="p">${pulls}</i><i class="${PL(e.r)}">${tpct(e.r)}<small>목표 1/3</small></i>`;
+    return `<i>${wonPrice(x.p)}<small>${caption}</small></i><i class="p">${pulls}</i><i class="${PL(e.r)}">${tpct(e.r)}<small>보장 1/3 가정</small></i>`;
   }
   if (!st.rate) return `<i>${NA}</i><i class="p">${pulls}</i><i>${NA}</i>`;
   const E = evl(x, m);
@@ -728,7 +738,7 @@ const EVENT_PACK_ART = new Map([
   ['新年寻访组合包·中坚', {src:'i/events/newyear-kernelpack.webp',focus:'65% center',width:1000,height:321}],
   ['罗德岛新年组合包', {src:'i/events/newyear-rhodespack.webp',focus:'29% center',width:1200,height:385}],
   ['高级特训组合包', {src:'i/events/newyear-rhodespack.webp',focus:'76% center',width:1200,height:385}],
-  ...['α','β','γ'].map(k=>['新年寻访组合包-'+k+'类', {src:'i/events/newyear-specialpack.webp',focus:'center',width:1200,height:385}]),
+  [specialRow[1], {src:'i/events/newyear-specialpack.webp',focus:'center',width:1200,height:385}],
   ['时光缝具资金箱', {src:'i/events/pack-2027-01-05.webp',focus:'84% center',width:1560,height:500}],
   // 칩 패키지는 같은 이름으로 다시 팔리므로 날짜가 적힌 이 배너는 이번 판매 기간에만 쓴다.
   ...(Date.now()<Date.parse('2027-01-19T04:00:00+08:00') ? [['术师芯片礼包', {src:'i/events/pack-2027-01-05.webp',focus:'17% center',width:1560,height:500}]] : []),
@@ -747,7 +757,7 @@ function packageRow(x, mode) {
   const official = x.g !== 'u' && officialPackArtwork(x.name);
   const art = official ? `<button type="button" class="packArt packOfficialThumb${seasonal?' packEventThumb':''}" data-pack-view="${esc(x.id)}" aria-label="${esc(pn(x.name))} 상품 상세" title="상품 상세" style="--cover:url('${official}')${seasonal?';--event-pack-focus:'+seasonal.focus:''}"></button>` : cover ? `<i class="packArt" aria-hidden="true" style="--cover:url('i/pack-${cover}.webp')"></i>` : '';
   const op = OPEN.has(x.id);
-  const info = segs([x.sp, x.e, specialIds.has(x.id)?'6★ 보장 · 목표 1/3':'', x.d ? `<span class="nt">${x.d}</span>` : '']);
+  const info = segs([x.sp, x.e, x.id===specialId?'α·β·γ 택 1 · 총 2회':'', x.d ? `<span class="nt">${x.d}</span>` : '']);
   const items = op ? chipsD(x) : x.ch;
   return `<div class="row${op?' open':''}" data-x="${x.id}" aria-expanded="${op}">
     <div class="n"><div>${art}<button class="expand" aria-expanded="${op}">
@@ -1068,6 +1078,7 @@ function matchesPack(query, name, items, price, day, group) {
   if (!query) return true;
   if (/^¥?\d+(?:위안)?$/.test(query)) return Number(query.replace(/\D/g,''))===price;
   const words = [name, pnR(name), TABN[group], ...(searchAliases[name]||[]), ...(SALE_EVENTS[day]||[])];
+  if(name===specialRow[1] && (day==='2027-01-01'||!day))words.push(...specialPools,'알파','베타','감마','신년 특별 10연');
   if (name.includes('月卡') && name!=='月卡') words.push('월카','월정액','먼슬리 카드');
   const hit = w=>searchKey(w).includes(query);
   return words.some(hit) || Object.keys(items).some(n=>hit(pastLabel(n)) || itemKeywords(n).some(hit));
@@ -1161,12 +1172,12 @@ function productSections(mode) {
       sp: sub(pack.price) + a3m(pack.price),
       e: Number.isFinite(packEnd(pack.end)) ? koreaTime(pack.end)+' 종료' : '',
       d: g === 'mo' && MONTHLY[name] ? `매달 ${MONTHLY[name]}회` : NOTE[name],
-      ch: specialIds.has(pack.id)?chips(pack.items,()=>specialTicket):chips(pack.items),
+      ch: pack.id===specialId?chips(pack.items,()=>specialTicket):chips(pack.items),
       pu: value(pack.items, 'g')
     };
     // 환율 수신 전에는 결제 통화당 구성 가치로 순서만 잡는다. 원화·효율은 환율 수신 후 표시한다.
     product.r = st.rate ? evl(product,mode).r
-      : (specialIds.has(pack.id)?specialEquivalent*(mode==='g'?1:450/135):value(pack.items,mode)) / (amt(pack.price) * (ali3(pack.price) ? 1.03 : 1)) || NaN;
+      : (pack.id===specialId?specialEquivalent*(mode==='g'?1:450/135):value(pack.items,mode)) / (amt(pack.price) * (ali3(pack.price) ? 1.03 : 1)) || NaN;
     products.push(product);
   }
   PKM = Object.fromEntries(products.map(x => [x.id, x]));
@@ -1238,7 +1249,7 @@ const NOTICE_DETAIL={
  'newyear-login':['1일 용문폐 30,000·이성 농축액 1개 / 2일 공개모집 허가증 5개·칩 첨가제 1개 / 3일 스킬개론 1권 30개·합성옥 200개.','4일 신년 기념 풍선 가구·스킬개론 2권 20개 / 5일 가구 부품 300·중급 작전기록 20 / 6일 순금 20·모듈 데이터 칩 1 / 7일 긴급채용권 5·스킬개론 3권 8.'],
  'newyear-unowned':['처음 나오는 6성은 대상 중 아직 없는 오퍼레이터로 확정입니다. 전부 갖고 있으면 대상 중 한 명이 나옵니다.','대상은 게임 출시부터 진실 너머 600미터까지 표준 헤드헌팅에 추가된 오퍼레이터이고, 명단은 공지에 있습니다. 다른 헤드헌팅과 천장을 공유하지 않습니다.'],
  'newyear-kernelpack':['68위안 · 2번까지 구매 가능 · 커널 10연차 허가증 1장'],
- 'newyear-specialpack':['168위안 · 2번까지 구매 가능. 살 때 α/β/γ 중 하나를 고르고, 산 뒤에는 바꿀 수 없습니다.','α: 이네스 · 레이즈 더 썬더브링어 · 엔텔레키아','β: 지마 더 레이징 타이드 · 데겐블레허 · 쏜즈 더 로드스타','γ: 무에나 · 리드 더 플레임 섀도우 · 패신저','고른 유형의 세 명 중 6성 한 명이 확정이고, 나머지 뽑기에서 6성이 더 나올 수도 있습니다. 한국 시간 2/19 05:00 전까지 써야 합니다. 일반 헤드헌팅과 천장을 공유하지 않습니다.'],
+ 'newyear-specialpack':[specialRules[0],...specialPools,...specialRules.slice(1)],
  'newyear-rhodespack':['패키지마다 구성이 다릅니다. 로도스 198위안: 순오리지늄 51, 10연차 허가증 1, 합성옥 2,100, 모듈 데이터 칩 4. 고급 특훈 168위안: 5성 초대장 2, 6성 초대장 1.']
 };
 const noticeArt = k => 'i/events/'+(['2026-12-23','2026-12-16','skin-test23','skin-test18','skin-test14'].includes(k)?'kr-':'')+k+'.webp';
@@ -2589,7 +2600,7 @@ function saleRecords(rows, now) {
     const item = rows.find(d=>d[3]==='chip' && d[1]===sale.name && d[4]>4e12);
     if (item) scheduled.push([item[0],sale.name,sale.price,'chip',sale.end,item[5],sale.start]);
   }
-  for (let [rowId,raw,price,type,end,items,start] of [...scheduled,...SCHEDULED_PACK_ROWS,...rows.filter(d=>!SCHEDULED_PACK_ROWS.some(a=>a[1]===d[1]&&a[6]===d[6]))]) {
+  for (let [rowId,raw,price,type,end,items,start] of [...scheduled,...SCHEDULED_PACK_ROWS,...rows.filter(d=>!specialOption(d)&&!SCHEDULED_PACK_ROWS.some(a=>a[1]===d[1]&&a[6]===d[6]))]) {
     if (isDecemberFunds(rowId,raw,start,end)) ({start,end}=decemberSale);
     const boundary=packEnd(end),active=boundary>now;
     // Validate before saleDay: older cached rows may have no start.
@@ -2656,7 +2667,7 @@ function pastLabel(n) {
 }
 // 표시명만 같은 프로필 아이콘은 한 줄로 합친다. 원본 아이템 데이터는 유지한다.
 function pastChips(p) {
-  if(p.day==='2027-01-01'&&specialPools.has(p.name))return chips(p.items,()=>specialTicket+' · 목표 1/3');
+  if(p.day==='2027-01-01'&&p.name===specialRow[1])return chips(p.items,()=>specialTicket+' · α·β·γ 택 1');
   const items = {};
   for (const [name,count] of Object.entries(p.items)) {
     const key = pastLabel(name)==='프로필 아이콘' ? '头像' : name;
@@ -2730,17 +2741,20 @@ function limitedNote(x) {
 
 function specialDetails(x){
   const quote=st.rate?` · 환산 ${fmt(evl(x,'g').tot)}원`:'';
-  return `<div class="sm"><b>${specialPools.get(x.name)}</b><br>
-    특별 10연에서 위 3명 중 6★ 최소 1명 보장 · α·β·γ 합산 2회 한정<br>
-    보장 1명 기준으로 각 후보가 같은 확률이면 목표 1명은 1/3(33.33%)입니다.
-    같은 팩을 독립적으로 2번 뽑으면 최소 한 번 얻을 확률은 55.56%입니다.<br>
-    <b>목표 확률 환산 약 ${specialEquivalent.toFixed(1)}뽑${quote}</b><br>
-    매회 목표 확률 1%인 독립 뽑기에서 1 − 0.99ⁿ = 1/3이 되는 횟수로 효율을 계산합니다.
-    추가 6★와 천장은 제외하며 실제 10뽑을 더하지 않습니다. 표준 헤드헌팅 누적 횟수와 별개입니다.</div>`;
+  return `<div class="sm specialPack">
+    <b>${specialRules[0]}</b>
+    <div class="specialPools">${specialPools.map(line=>`<div>${line}</div>`).join('')}</div>
+    ${specialRules[1]}<br>${specialRules[2]}
+    <div class="specialOdds"><b>원하는 한 명을 얻을 확률</b> · 보장 6★만 계산<br>
+    세 후보가 균등하면 1회 33.33%(1/3), 같은 유형을 독립적으로 2회 뽑으면 최소 한 번 얻을 확률은 55.56%(5/9)입니다.
+    다른 유형에 쓴 횟수는 이 목표에 포함되지 않습니다.</div>
+    <b>1회분 효율 비교 · 약 ${specialEquivalent.toFixed(1)}뽑${quote}</b><br>
+    매회 목표 확률 1%인 독립 뽑기에서 1 − 0.99ⁿ = 1/3이 되는 횟수입니다.
+    추가 6★와 천장은 제외합니다. 실제 지급량은 10뽑입니다.</div>`;
 }
 
 function chipsD(x) {
-  if(specialIds.has(x.id))return specialDetails(x);
+  if(x.id===specialId)return specialDetails(x);
   if (!st.rate) return limitedNote(x) + x.ch + (x.g==='u' ? `<button class="ed" data-e="${x.id}">수정</button>` : '');
   const wps = WPS(),
     ut = UT(),
