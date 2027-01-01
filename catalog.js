@@ -1098,7 +1098,7 @@ const PICKUPS = [
   // fixed featured lineup, so no operator portraits or invented rates.
   {day:'2026-12-24',title:'신년 커널 헤드헌팅',label:'커널 셀레브레이션',six:'',five:'',art:'i/bulletin-official/images/20261218-ae6a160eb21ece4b12030fd256db4032.jpg',detailArt:'i/events/newyear-kernel.webp',
     summary:'첫 6성은 아직 없는 커널 오퍼레이터로 확정',start:Date.parse('2026-12-24T04:00:00+08:00'),end:Date.parse('2027-01-07T04:00:00+08:00')},
-  {day:'2027-01-01',title:'신년 헤드헌팅 · 동심',label:'셀레브레이션 한마음',six:'',five:'',art:'i/events/newyear-unowned.webp',
+  {day:'2027-01-01',title:'신년 헤드헌팅 · 동심',label:'신년 헤드헌팅 · 동심',six:'',five:'',art:'i/events/newyear-unowned.webp',
     summary:'첫 6성은 대상 중 아직 없는 오퍼레이터로 확정',start:Date.parse('2027-01-01T00:00:00+08:00'),end:Date.parse('2027-01-15T04:00:00+08:00')}
 ];
 // Exact active notice cutoffs from captured official CN posters/articles.

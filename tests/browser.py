@@ -396,11 +396,13 @@ def run_browser():
         wait(unloaded)
         page.emulate_media(reduced_motion='no-preference')
         wait(ready,20)
-        assert lobby.get_attribute('src')=='i/motion/adjust-moon.webm'
+        assert lobby.get_attribute('src')=='i/motion/full-moon.webm'
         assert js("""() => {
             const v=document.querySelector('#lobbyMotion'), r=v.getBoundingClientRect(),
                 art=getComputedStyle(document.querySelector('main'),'::before');
-            return v.muted && v.volume===0 && v.videoWidth===2080 && v.videoHeight===1664 &&
+            return v.muted && v.volume===0 && v.videoWidth===1024 && v.videoHeight===1024 && art.maskImage==='none' &&
+              art.backgroundImage.includes('official-shop/art-moon.webp') && art.backgroundSize==='contain' &&
+              r.left>=-1 && r.top>=-1 && r.bottom<=innerHeight+1 && r.right<=innerWidth+1 &&
               videoHasAlpha(v) && art.opacity==='0' &&
               Math.abs(r.width-parseFloat(art.width))<=1 &&
               Math.abs(r.height-parseFloat(art.height))<=1 &&
@@ -440,7 +442,7 @@ def run_browser():
         wait("!document.querySelector('#lobbyViewDialog').open")
         click('#characterMenu')
         wait("document.querySelector('#lobbyMotion').paused")
-        assert lobby.get_attribute('src')=='i/motion/adjust-moon.webm'
+        assert lobby.get_attribute('src')=='i/motion/full-moon.webm'
         click('#characterDialog [data-close-dialog]')
         wait(ready,20)
         page.set_viewport_size({'width':390,'height':844})
@@ -462,6 +464,15 @@ def run_browser():
         assert js("orderedCharacters().map(r=>r[0]).join()")== 'amiya,moon,logos-new,ascalon-new,zuole,amiya-guard,amiya-guard-alt,rosmontis,amiya-medic'
         assert not page.locator('[data-character-choice=skybox]').count()
         click('#arkAssistantConfirm')
+        advance('2026-12-31T15:59:59Z')
+        click('#shopNoticeMenu')
+        click('[data-ob-cid="8202"]')
+        assert '개방 예정' in page.inner_text('.obItem[aria-pressed=true]')
+        advance('2026-12-31T16:00:00Z')
+        assert page.locator('.obItem[aria-pressed=true]').get_attribute('data-ob-cid')=='0498'
+        assert not page.locator('[data-ob-cid="8202"]').count()
+        assert '진행 중' in page.inner_text('.obItem[aria-pressed=true]')
+        click('.obClose')
         advance('2027-01-01T16:00:00Z')
         # The test blocks the archive API. Seed its September sale in the offline cache.
         js('''localStorage.saleArchive=JSON.stringify([[2338869598301000,"高级特训组合包",168,"activity",
@@ -474,6 +485,17 @@ def run_browser():
         wait("document.querySelector('.obItem')?.dataset.obCid==='0498'")
         wait("document.querySelector('.obPoster img')?.naturalWidth===1650")
         assert '2027.01.15 04:59' in page.inner_text('.obPosterKst')
+        assert page.locator('.obArticle img').count()==1
+        click('.obReadDetails')
+        assert page.locator('.obArticle').evaluate('e=>e.scrollTop>0')
+        assert '신년 헤드헌팅 · 동심' in page.inner_text('.obArticleText')
+        click('[data-ob-cid="8201"]')
+        assert '개방 예정' not in page.inner_text('.obArticleHeader')
+        click('.obOngoing [data-related="8202"]')
+        assert page.locator('.obItem[aria-pressed=true]').get_attribute('data-ob-cid')=='0498'
+        click('.obClose')
+        js("openBulletin('8202')")
+        wait("document.querySelector('.obItem[aria-pressed=true]')?.dataset.obCid==='0498'")
         centered="""()=>{const r=document.querySelector('.obTab').getBoundingClientRect();
           return Math.abs(r.left+r.width/2-innerWidth/2)<1}"""
         assert js(centered)
@@ -520,7 +542,7 @@ def run_browser():
             click('[data-m='+mode+']')
             click(row+' .expand')
             detail=page.inner_text(row+' .ic')
-            for word in ['이네스','데겐블레허','무에나','33.33%','40.3뽑','55.56%','총 2회','10연권 1장']:
+            for word in ['이네스','데겐블레허','무에나','33.33%','40.3뽑','55.56%','총 2회','10연권 1장','같은 유형 2회 구매 가능']:
                 assert word in detail
             assert js("""k=>{const e=evl(PKM[k],st.mode);return e.pu===10 && e.u===e.c/10 &&
               Math.abs(1-Math.pow(.99,e.tot/UT())-1/3)<1e-10 && e.r>0}""",key)
@@ -549,6 +571,13 @@ def run_browser():
         for day in ('2026-09-29','2027-01-01'):
             assert '고급 특훈 패키지' in page.text_content(f'[data-sale="{day}"]')
         click('#endFind')
+        advance('2027-01-05T03:59:59Z')
+        js("openBulletin('9109')")
+        wait("document.querySelector('.obArticleHeader')?.textContent.includes('개방 예정')")
+        advance('2027-01-05T04:00:00Z')
+        assert '진행 중' in page.inner_text('.obArticleHeader')
+        assert '진행 중' in page.inner_text('.obItem[aria-pressed=true]')
+        click('.obClose')
         advance('2027-01-14T20:00:00Z')
         assert js("OFFICIAL_BULLETIN_ENDS['0498']===Date.now()")
         click('#shopNoticeMenu')

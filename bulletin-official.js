@@ -142,10 +142,45 @@ function translationsFor(e){
  }))return null;
  return tr;
 }
-function entryTitle(e){const t=state.translations?.entries?.[e.cid]?.title_ko;return typeof t==='string'&&t.trim()?t.replace(/\\n/g,'\n'):e.title_cn;}
+// One list entry per pickup. The opening poster and the advance article have separate official IDs.
+const newYearPool=PICKUPS.find(p=>p.day==='2027-01-01');
+const noticeStarts={
+ '7574':EVENT_WINDOWS.find(e=>e.day==='2026-12-16').start,
+ '4830':EVENT_WINDOWS.find(e=>e.day==='2026-12-23').start,
+ '9109':EVENT_WINDOWS.find(e=>e.day==='2027-01-05').start,
+ '8201':NEWYEAR_ANNOUNCEMENTS.find(e=>e.key==='newyear-kernel').start,
+ '8202':newYearPool.start
+};
+function openedPool(now=Date.now()){
+ return now>=newYearPool.start && now<newYearPool.end && !!readEntry('0498');
+}
+function activeCid(cid){return cid==='8202'&&openedPool()?'0498':cid;}
+function liveTitle(e,text){
+ if(e.cid==='9109'&&Date.now()>=EVENT_WINDOWS.find(v=>v.day==='2027-01-05').end)return '발로르사차의 재건\n교환소 운영 중';
+ if(e.cid==='8202'||e.cid==='0498')return newYearPool.title+'\n'+(openedPool()?'진행 중':'개방 예정');
+ if(Date.now()>=noticeStarts[e.cid]){
+  if(e.cid==='8201')return '연말연시 기념\n이벤트·패키지 안내';
+  if(e.cid==='4830')return '영롱한 소원\n이벤트·스킨 안내';
+  return text.replace('개방 예정','진행 중');
+ }
+ return text;
+}
+function entryTitle(e){
+ const t=state.translations?.entries?.[e.cid]?.title_ko;
+ return liveTitle(e,t?.trim()?t.replace(/\\n/g,'\n'):e.title_cn);
+}
 function hasVerifiedKst(tr){return !!tr&&tr.kstVerified===true&&state.translations?.displayTimezoneVersion===1&&state.translations?.displayTimeZone==='Asia/Seoul';}
-function entryHeader(e,tr){const ko=hasVerifiedKst(tr)?tr.header_ko_kst??tr.header_ko:tr?.header_ko;return typeof ko==='string'&&ko.trim()?ko:e.header_cn;}
-function getRows(){const now=Date.now();return (state.data?.entries||[]).filter(e=>e.category===state.category&&Date.parse(e.displayTime+'T00:00:00+08:00')<=now&&(!Number.isFinite(OFFICIAL_BULLETIN_ENDS[e.cid])||now<OFFICIAL_BULLETIN_ENDS[e.cid]));}
+function entryHeader(e,tr){
+ const ko=hasVerifiedKst(tr)?tr.header_ko_kst??tr.header_ko:tr?.header_ko;
+ return liveTitle(e,ko?.trim()?ko:e.header_cn).replace('\n',' · ');
+}
+function getRows(){
+ const now=Date.now();
+ return (state.data?.entries||[]).filter(e=>e.category===state.category&&
+  Date.parse(e.displayTime+'T00:00:00+08:00')<=now&&
+  (!Number.isFinite(OFFICIAL_BULLETIN_ENDS[e.cid])||now<OFFICIAL_BULLETIN_ENDS[e.cid])&&
+  !(e.cid==='8202'&&openedPool(now)));
+}
 function readEntry(cid){return state.data?.entries.find(e=>e.cid===cid);}
 function imageFor(url,alt,lazy=true){
  const f=state.data?.images[url];
@@ -190,20 +225,46 @@ function poster(e){
  }
  return wrap;
 }
-function paragraphArticle(e){
+function relatedNotice(cid,label){
+ const link=btn('obRelated',label+'　›',()=>{
+  showEntry(activeCid(cid),{focus:true});
+  rail.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+ });
+ link.dataset.related=cid;
+ return link;
+}
+function paragraphArticle(e,combined=false){
  const t=translationsFor(e);
  const article=E('article','obArticleText');
  if(e.banner)article.append(imageFor(e.banner,'',false));
  let header=null;
- if(e.header_cn){header=E('h3','obArticleHeader',entryHeader(e,t));article.append(header);}
+ if(e.header_cn&&!combined){header=E('h3','obArticleHeader',entryHeader(e,t));article.append(header);}
  const kst=hasVerifiedKst(t);
  const note=E('small','obTimeNote',kst?'한국 시간 (KST · UTC+9)':t?'중국 시각 · UTC+8':'중국어 원문 · UTC+8');
  note.title=kst?'본문 시간은 한국 시간으로 바꿔 적었습니다. 날짜만 적힌 공지 작성일은 원문 그대로입니다.':t?'본문 시간은 모두 중국 시간입니다.':'아직 한국어 번역이 없어서 중국어 원문을 보여 줍니다.';
- if(header)header.append(note);else article.append(note);
+ if(header)header.append(note);else if(!combined)article.append(note);
+ // The overview repeats the pickup article between these two official banners.
+ const overview=e.cid==='8201'&&e.blocks[29]?.url===readEntry('8202')?.blocks[1]?.url&&
+   e.blocks[39]?.url?.endsWith('/c9a6ae7e895e4e94ed3055f7074463d3.jpg');
+ const poolLink=overview&&getRows().some(row=>row.cid===activeCid('8202'));
+ if(overview){
+  const nav=E('div','obOngoing');
+  if(getRows().some(row=>row.cid==='5689'))nav.append(relatedNotice('5689','신년 커널 헤드헌팅'));
+  if(openedPool())nav.append(relatedNotice('8202',newYearPool.title));
+  if(nav.childElementCount)article.append(nav);
+ }
  e.blocks.forEach((b,i)=>{
+  if(combined&&i<=2)return; // The poster already contains the artwork and KST period.
+  if(poolLink&&i>=29&&i<39){
+   if(i===29){
+    const link=relatedNotice('8202','3. '+newYearPool.title+' · '+(openedPool()?'진행 중':'개방 예정'));
+    article.append(link);
+   }
+   return;
+  }
   if(b.type==='image'){const image=imageFor(b.url,'공지 이미지');image.dataset.obBlock=String(i);article.append(image);return;}
   const p=E('p','obParagraph'+(b.align==='right'?' obRight':''));p.dataset.obBlock=String(i);
-  if(t)translationParagraph(p,{...t.blocks[i],ko:kst?t.blocks[i].ko_kst??t.blocks[i].ko:t.blocks[i].ko,links:t.blocks[i].links});
+  if(t)translationParagraph(p,{...t.blocks[i],ko:(kst?t.blocks[i].ko_kst??t.blocks[i].ko:t.blocks[i].ko).replaceAll('셀레브레이션 한마음',newYearPool.title),links:t.blocks[i].links});
   else sourceParagraph(p,b);
   if(!p.textContent.trim()&&!p.querySelector('br'))p.classList.add('obSpacer');
   article.append(p);
@@ -269,8 +330,17 @@ function showEntry(cid,{focus=false,reset=true}={}){
  if(!e||!getRows().some(row=>row.cid===cid))return;
  state.cid=cid;state.selected.set(state.category,cid);state.view='detail';
  for(const b of rail.querySelectorAll('[data-ob-cid]'))b.setAttribute('aria-pressed',String(b.dataset.obCid===cid));
- right.replaceChildren();right.dataset.kind=e.displayType===2?'poster':'article';
+ const details=cid==='0498'&&readEntry('8202');
+ right.replaceChildren();
+ right.dataset.kind=details?'combined':e.displayType===2?'poster':'article';
  right.append(e.displayType===2?poster(e):paragraphArticle(e));
+ if(details){
+  const article=paragraphArticle(details,true);
+  const jump=btn('obReadDetails','대상 · 상세 규칙 ↓');
+  jump.onclick=()=>{right.scrollTop+=article.getBoundingClientRect().top-right.getBoundingClientRect().top;};
+  right.querySelector('.obPosterKst')?.append(jump);
+  right.append(article);
+ }
  const rows=getRows(),idx=rows.findIndex(r=>r.cid===cid);
  prev.disabled=idx<=0;next.disabled=idx>=rows.length-1;
  syncView();
@@ -293,7 +363,8 @@ function switchCat(category,requested=null,{mobileList=false,explicitBanner=fals
  stopSectionJump();delete right.dataset.obAnchorBlock;delete right.dataset.obAnchorSection;
  category=1;
  state.lists.set(state.category,rail.scrollTop);state.category=category;
- const rows=getRows();const candidate=requested||state.selected.get(category);
+ requested=activeCid(requested);
+ const rows=getRows();const candidate=requested||activeCid(state.selected.get(category));
  const captured=rows.find(e=>e.cid===candidate);
  const missingBanner=explicitBanner&&(!requested||!rows.some(e=>e.cid===requested));
  const sel=missingBanner?null:captured||rows[0];
@@ -315,7 +386,11 @@ function switchCat(category,requested=null,{mobileList=false,explicitBanner=fals
 function refreshTime(){
  if(!dialog.open||root.hidden||!state.data)return;
  const rows=getRows(),keys=rows.map(r=>r.cid).join(','),shown=[...rail.querySelectorAll('[data-ob-cid]')].map(b=>b.dataset.obCid).join(',');
- if(keys===shown)return;
+ const changed=rows.some(e=>rail.querySelector('[data-ob-cid="'+e.cid+'"] .obItemTitle')?.textContent!==entryTitle(e));
+ if(keys===shown&&!changed)return;
+ if(state.cid==='8202'&&openedPool()){
+  switchCat(state.category,'0498',{mobileList:state.view==='list'});return;
+ }
  const selected=rows.find(e=>e.cid===state.cid),oldView=state.view;
  if(!selected){
   if(state.cid===null&&right.querySelector('.obStatus')){
@@ -326,6 +401,11 @@ function refreshTime(){
   switchCat(state.category,null,{mobileList:oldView==='list'});return;
  }
  state.lists.set(state.category,rail.scrollTop);buildList();
+ if(selected.displayType===1){
+  const offset=right.scrollTop;
+  showEntry(selected.cid,{reset:false});
+  state.view=oldView;syncView();right.scrollTop=offset;
+ }
  const idx=rows.indexOf(selected);prev.disabled=idx<=0;next.disabled=idx>=rows.length-1;
 }
 function step(offset){const rows=getRows(),idx=rows.findIndex(e=>e.cid===state.cid),entry=rows[idx+offset];if(entry){showEntry(entry.cid,{focus:true});rail.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});}}
