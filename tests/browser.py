@@ -542,13 +542,18 @@ def run_browser():
             click('[data-m='+mode+']')
             click(row+' .expand')
             detail=page.inner_text(row+' .ic')
-            for word in ['이네스','데겐블레허','무에나','33.33%','40.3뽑','55.56%','총 2회','10연권 1장','같은 유형 2회 구매 가능']:
+            for word in ['이네스','데겐블레허','무에나','33.33%','55.56%','2/19 04:59','10연권 1장','같은 유형 2회 구매 가능']:
                 assert word in detail
+            assert '총 2회' in page.inner_text(row+' .n')
+            assert not page.locator(row+' .specialPack a').count()
+            assert not any(word in page.inner_text(row) for word in ('공략 근거','보장 6★만','가정','40.3뽑','천장 제외'))
+            assert js("specialEquivalent.toFixed(1)==='40.3'")
             assert js("""k=>{const e=evl(PKM[k],st.mode);return e.pu===10 && e.u===e.c/10 &&
               Math.abs(1-Math.pow(.99,e.tot/UT())-1/3)<1e-10 && e.r>0}""",key)
             click(row+' .expand')
         click(row+' [data-pack-view]')
         assert page.locator('.officialPackPreview .specialPools > div').count()==3
+        assert page.inner_text('.officialPackPreview .specialPack')==detail
         click('#packViewClose')
         click('#search'); page.fill('#find','데겐블레허')
         assert page.locator(row).is_visible()

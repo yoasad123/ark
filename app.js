@@ -252,9 +252,9 @@ const specialPools = [
   'γ　무에나 · 리드 더 플레임 섀도우 · 패신저'
 ];
 const specialRules = [
-  '¥168 · 특별 10연권 1장 · α·β·γ 택 1 · 총 2회',
-  '같은 유형 2회 구매 가능(예: α + α) · 구매 후 변경 불가',
-  '선택한 유형의 6★ 3명 중 1명 이상 보장 · 표준 천장 별도'
+  '특별 10연권 1장 · 선택한 유형의 6★ 3명 중 1명 확정',
+  '같은 유형 2회 구매 가능 · 구매 후 변경 불가',
+  '사용 기한 2/19 04:59 (한국 시간)'
 ];
 const specialEquivalent = Math.log1p(-1/3) / Math.log1p(-.01);
 const specialTicket = '신년 특별 10연 · 6★ 보장';
@@ -704,7 +704,7 @@ function vcell(x, m) {
   if(x.id===specialId && st.rate){
     const e=evl(x,m);
     const caption=m==='a'?'환산 '+fmt(e.tot)+'원':'1뽑 '+fmt(e.u)+'원';
-    return `<i>${wonPrice(x.p)}<small>${caption}</small></i><i class="p">${pulls}</i><i class="${PL(e.r)}">${tpct(e.r)}<small>보장 1/3 가정</small></i>`;
+    return `<i>${wonPrice(x.p)}<small>${caption}</small></i><i class="p">${pulls}</i><i class="${PL(e.r)}">${tpct(e.r)}</i>`;
   }
   if (!st.rate) return `<i>${NA}</i><i class="p">${pulls}</i><i>${NA}</i>`;
   const E = evl(x, m);
@@ -1249,7 +1249,7 @@ const NOTICE_DETAIL={
  'newyear-login':['1일 용문폐 30,000·이성 농축액 1개 / 2일 공개모집 허가증 5개·칩 첨가제 1개 / 3일 스킬개론 1권 30개·합성옥 200개.','4일 신년 기념 풍선 가구·스킬개론 2권 20개 / 5일 가구 부품 300·중급 작전기록 20 / 6일 순금 20·모듈 데이터 칩 1 / 7일 긴급채용권 5·스킬개론 3권 8.'],
  'newyear-unowned':['첫 6★ 미보유 오퍼레이터 확정 · 전원 보유 시 무작위','출시부터 진실 너머 600미터까지의 표준 헤드헌팅 대상 · 천장 별도'],
  'newyear-kernelpack':['68위안 · 2번까지 구매 가능 · 커널 10연차 허가증 1장'],
- 'newyear-specialpack':[specialRules[0],...specialPools,...specialRules.slice(1)],
+ 'newyear-specialpack':['¥168 · α·β·γ 택 1 · 총 2회',specialRules[0],...specialPools,...specialRules.slice(1)],
  'newyear-rhodespack':['패키지마다 구성이 다릅니다. 로도스 198위안: 순오리지늄 51, 10연차 허가증 1, 합성옥 2,100, 모듈 데이터 칩 4. 고급 특훈 168위안: 5성 초대장 2, 6성 초대장 1.']
 };
 const noticeArt = k => 'i/events/'+(['2026-12-23','2026-12-16','skin-test23','skin-test18','skin-test14'].includes(k)?'kr-':'')+k+'.webp';
@@ -1784,7 +1784,7 @@ function openHelp() {
     ['카드 수수료', '<b>트래블</b> 0%<br><b>신용·체크</b> 브랜드 + 카드사 수수료 + 환율 차이 약 1%<br><b>청구액으로 계산</b> 실제 청구된 금액으로 수수료율 계산'],
     ['1뽑과 1트럭', '1뽑 = 합성옥 600개 또는 일반 헤드헌팅 허가증 1장<br>1트럭 = 일반 ¥648 상품 · 순오리지늄 185개 · 55.5뽑<br>커널 허가증은 뽑기 수와 효율에서 제외'],
     ['패키지 효율', '효율(%) = (환산 가치 ÷ 예상가 − 1) × 100<br><b>뽑기만</b> 일반 뽑기 재화만 계산<br><b>재료 포함</b> 재료 가치까지 계산<br>재료 가치는 一图流 기준 (순오리지늄 1개 = 이성 135)'],
-    ['신년 특별 10연 (α·β·γ)', '동일 유형 2회 구매 가능 · 유형별 6★ 3명 중 1명 보장<br>목표 1명 1/3 가정 · 매회 1% 기준 약 40.3뽑 상당 · 실제 10뽑'],
+    ['신년 특별 10연 (α·β·γ)', '효율 환산 · 목표 확률 1/3 ≈ 단독 픽업 1% 기준 40.3뽑'],
     ['장바구니와 한도', '수수료는 상품마다 따로 결제하는 기준<br>초회 오리지늄 금액별 1회 · 먼슬리 카드 3장(90일)까지<br>게임에서 이미 산 횟수와 남은 먼슬리 카드 기간은 반영 안 됨'],
     ['스크린샷 추가', '1. 상품명, 가격, 구성품, 수량이 보이게 캡처<br>2. 오른쪽 위 메뉴 → <b>스크린샷 추가</b> 또는 Ctrl+V<br>3. 인식 결과 확인 후 <b>목록에 추가</b><br>클립보드 자동 인식은 새로고침하면 꺼짐<img class="helpExample" src="i/guide/package-example.png" alt="중국 서버 상점 패키지 상세 화면 예시" loading="lazy">'],
   ];
@@ -2739,21 +2739,17 @@ function limitedNote(x) {
   return ['月夜梦城资金箱','时光缝具资金箱'].includes(x.name)?'<div class="original">임시 번역</div>':'';
 }
 
-function specialDetails(x){
-  const quote=st.rate?` · 환산 ${fmt(evl(x,'g').tot)}원`:'';
+function specialDetails(){
   return `<div class="sm specialPack">
     <b>${specialRules[0]}</b>
     <div class="specialPools">${specialPools.map(line=>`<div>${line}</div>`).join('')}</div>
-    <b>${specialRules[1]}</b> <a href="https://www.gghubs.com/cn/blog/year-2027" target="_blank" rel="noopener noreferrer">공략 근거</a><br>
-    ${specialRules[2]}<br>사용 기한 · 2/19 04:59까지 (한국 시간)
-    <div class="specialOdds"><b>목표 1명 획득 확률</b> · 1회 33.33% · 같은 유형 2회 55.56%<br>
-    보장 6★만 계산 · 3명 균등 확률 및 독립 추첨 가정</div>
-    <b>1회분 가치 · 약 ${specialEquivalent.toFixed(1)}뽑${quote}</b><br>
-    매회 목표 확률 1% 기준 · 추가 6★ 및 천장 제외</div>`;
+    ${specialRules[1]}<br>
+    목표 1명 획득 확률 · 1회 <b>33.33%</b> · 같은 유형 2회 <b>55.56%</b><br>
+    ${specialRules[2]}</div>`;
 }
 
 function chipsD(x) {
-  if(x.id===specialId)return specialDetails(x);
+  if(x.id===specialId)return specialDetails();
   if (!st.rate) return limitedNote(x) + x.ch + (x.g==='u' ? `<button class="ed" data-e="${x.id}">수정</button>` : '');
   const wps = WPS(),
     ut = UT(),
@@ -3646,7 +3642,6 @@ $('#list').addEventListener('input', e => {
   }
 });
 $('#list').onclick = e => {
-  if(e.target.closest('.specialPack a'))return;
   const packView=e.target.closest('[data-pack-view]');if(packView){openSheet(packView.dataset.packView,true);return;}
   const detail=e.target.closest('[data-skin-detail]');if(detail){openSkinDetail(detail.dataset.skinDetail,detail);return;}
   if (e.target.id==='searchSales') {
