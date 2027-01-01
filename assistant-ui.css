@@ -136,9 +136,36 @@ html.rhodes .mast .tools>#shopNoticeMenu img{width:38px;height:38px;transform:tr
 @media(max-width:360px){html.rhodes .mast h1{padding-left:0;font-size:14px}html.rhodes .mast .tower{display:none}}
 
 /* Reuse original hidden assistant entry within existing compact utility panel. */
-html.rhodes #moreTools .toolPanel>#characterMenu{display:flex!important;align-items:center;justify-content:flex-start;width:100%;min-height:44px;height:auto;min-width:0;padding:8px 12px;box-sizing:border-box;text-align:left;white-space:normal}
+html.rhodes #moreTools .toolPanel>#characterMenu{background:transparent;font-size:14px;display:flex!important;align-items:center;justify-content:flex-start;width:100%;min-height:44px;height:auto;min-width:0;padding:8px 12px;box-sizing:border-box;text-align:left;white-space:normal}
 /* Gallery header has one non-overlapping touch row at every size. */
 #characterDialog.arkAssistantUI>header{justify-content:flex-end!important}
 #characterDialog.arkAssistantUI>header>button[data-close-dialog]{margin:0 auto 0 0!important}
 #characterDialog.arkAssistantUI>header>button:not([data-close-dialog]){margin:0!important;flex:none}
 #characterDialog.arkAssistantUI>header>#arkSceneFromCharacter.arkLobbyActionIcon{width:44px!important;min-width:44px;height:44px;min-height:44px;flex:none}
+/* Lobby shortcuts and a transparent modal over the existing character stage. */
+#lobbyActions{position:fixed;left:var(--edge);top:46dvh;display:flex;gap:8px;z-index:5}
+#lobbyActions:empty,.lobby-adjusting #lobbyActions{display:none}
+html.rhodes #lobbyActions button{
+ display:grid;place-items:center;width:44px;height:44px;min-width:0;padding:0;color:white;
+ border-radius:50%;border:1px solid #ffffff54;background:#101820cf;box-shadow:0 2px 7px #0005
+}
+#lobbyActions span{display:none}
+html.rhodes #lobbyActions button:is(:hover,:focus-visible){background:#006b99;border-color:#94dcff}
+html.rhodes #lobbyActions button:focus-visible{outline:2px solid white;outline-offset:2px}
+#lobbyActions button:active{transform:scale(.95)}
+html.rhodes #moreTools .toolPanel>#lobbyView{display:flex;align-items:center;width:100%;min-height:44px;padding:8px 12px}
+#moreTools :is(#characterMenu,#lobbyView) svg{flex:none;width:20px;height:20px}
+html.rhodes #moreTools .toolPanel>#characterMenu:is(:hover,:focus-visible){background:var(--l)}
+#lobbyViewDialog,#lobbyViewDialog>button{
+ position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+ margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent;outline:0
+}
+#lobbyViewDialog::backdrop{background:transparent}
+#lobbyViewDialog>button{background-position:center;background-size:contain;background-repeat:no-repeat;touch-action:manipulation}
+html.rhodes:has(#lobbyViewDialog[open]) .viewport{overflow:hidden}
+html.rhodes:has(#lobbyViewDialog[open]) :is(main> :not(#lobbyMotion),#toast,#cartbar,#drop){
+ visibility:hidden!important;opacity:0!important;pointer-events:none!important
+}
+@media(max-width:899px),(max-width:1079px) and (orientation:portrait),(max-height:450px){
+ #lobbyViewDialog[open]{background:#17232c var(--scene) center/cover no-repeat}
+}

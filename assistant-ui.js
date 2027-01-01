@@ -101,16 +101,36 @@
     selected?.focus({preventScroll:true});
     requestAnimationFrame(()=>selected?.scrollIntoView({block:'nearest',inline:'nearest'}));
   }
-  // The original compact CSS hides #characterMenu. Reuse the same action in
-  // the existing tools panel, with no extra toolbar button or duplicate menu.
-  const tools=$('#moreTools'),toolPanel=tools?.querySelector('.toolPanel');
-  const menuHome=menu.parentElement,menuNext=menu.nextElementSibling;
+  const tools=$('#moreTools'),toolPanel=tools.querySelector('.toolPanel');
+  const dock=$('#lobbyActions'), view=$('#lobbyView'), viewer=$('#lobbyViewDialog');
+  const exitView=viewer.querySelector('button');
   const compactEntry=matchMedia('(max-width:899px),(max-width:1079px) and (orientation:portrait),(max-height:450px)');
+  menu.title='어시스턴트 변경';
+  menu.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 0 1 15.5-5L21 9m0-5v5h-5M21 13a9 9 0 0 1-15.5 5L3 15m0 5v-5h5"/></svg><span>어시스턴트</span>';
+  // Compact layouts normally omit the lobby artwork. Show the full still there.
+  function syncViewer(){
+    if(viewer.open && compactEntry.matches){
+      exitView.style.backgroundImage='url("'+FULL_ART[active()]+'")';
+    }else exitView.style.removeProperty('background-image');
+  }
   function placeEntry(){
-    if(compactEntry.matches&&toolPanel){if(menu.parentElement!==toolPanel)toolPanel.prepend(menu);}
-    else if(menu.parentElement!==menuHome)menuHome.insertBefore(menu,menuNext?.parentElement===menuHome?menuNext:null);
+    if(compactEntry.matches)toolPanel.prepend(menu,view);
+    else dock.append(view,menu);
+    syncViewer();
   }
   compactEntry.addEventListener('change',placeEntry);placeEntry();
+  view.onclick=()=>{
+    tools.open=false;
+    viewer.showModal();
+    syncViewer();
+  };
+  exitView.onclick=()=>viewer.close();
+  viewer.addEventListener('close',()=>{
+    syncViewer();
+    (compactEntry.matches?tools.querySelector('summary'):view).focus({preventScroll:true});
+  });
+  document.addEventListener('assistantAvailability',syncViewer);
+  new MutationObserver(syncViewer).observe(root,{attributes:true,attributeFilter:['data-character']});
   menu.onclick=()=>{if(dialog.open)return;if(tools)tools.open=false;draft=active();dialog.showModal();begin()};
   grid.onclick=e=>{
     const b=e.target.closest('[data-character-choice]');

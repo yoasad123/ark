@@ -3220,7 +3220,7 @@ function stopLobbyMotion(){
 }
 function lobbyCovered(){
  const sheet=$('#sbg'),adjust=$('#lobbyAdjustPanel');
- return Boolean(document.querySelector('dialog[open]')||(sheet&&!sheet.hidden)||(adjust&&!adjust.hidden));
+ return Boolean(document.querySelector('dialog[open]:not(#lobbyViewDialog)')||(sheet&&!sheet.hidden)||(adjust&&!adjust.hidden));
 }
 function lobbyEligible(key){
  return Boolean(LOCAL_FULL_MOTION[key]&&!document.hidden&&!compactSchedule.matches&&!reducedMotion.matches&&!navigator.connection?.saveData&&!['slow-2g','2g'].includes(navigator.connection?.effectiveType)&&

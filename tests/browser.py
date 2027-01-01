@@ -312,6 +312,29 @@ def run_browser():
         if js('cartL().length'): click('#resetCart')
         wait("document.querySelector('#cartbar').hidden",8)
 
+        # Lobby view covers all controls without moving the character or changing the calculator.
+        assert page.locator('#lobbyActions button:visible').count()==2
+        framing = """()=>{const a=getComputedStyle(document.querySelector('main'),'::before');
+          return [location.hash,a.backgroundImage,a.backgroundPosition,a.width,a.height,document.documentElement.dataset.character]}"""
+        before=js(framing)
+        click('#lobbyView')
+        assert page.locator('#lobbyViewDialog[open]').count()==1 and js(framing)==before
+        for selector in ['.mast','.workspace','.ft','#eventBanner','#lobbyActions','#cartbar']:
+            assert not page.locator(selector).is_visible(),selector
+        page.mouse.click(1200,500)
+        wait("!document.querySelector('#lobbyViewDialog').open")
+        assert page.locator('.workspace').is_visible() and js(framing)==before
+        click('#characterMenu'); click('#lobbyAdjustOpen')
+        assert page.locator('#lobbyAdjustPanel').is_visible()
+        click('#lobbyAdjustCancel')
+        page.set_viewport_size({'width':390,'height':844})
+        click('#moreTools summary')
+        click('#moreTools #lobbyView')
+        assert js("""getComputedStyle(document.querySelector('#lobbyViewDialog button')).backgroundImage.includes('art-base-amiya.webp')""")
+        page.keyboard.press('Escape')
+        wait("!document.querySelector('#lobbyViewDialog').open")
+        page.set_viewport_size({'width':1920,'height':960})
+        wait("!!document.querySelector('#lobbyActions #characterMenu')")
         click('#characterMenu')
         assert page.locator('[data-character-choice]').count()>=8
         click('[data-character-choice=rosmontis]'); click('#arkAssistantConfirm')
@@ -384,8 +407,12 @@ def run_browser():
               Math.abs(r.left-parseFloat(art.left))<=1 &&
               Math.abs(r.top-parseFloat(art.top))<=1;
         }""")
+        click('#lobbyView')
+        assert lobby.is_visible() and not lobby.evaluate('v=>v.paused')
         start = lobby.evaluate('v=>v.currentTime')
         wait(f"Math.abs(document.querySelector('#lobbyMotion').currentTime-{start})>.05",5)
+        page.keyboard.press('Escape')
+        wait("!document.querySelector('#lobbyViewDialog').open")
         click('#characterMenu')
         wait("document.querySelector('#lobbyMotion').paused")
         assert lobby.get_attribute('src')=='i/motion/adjust-moon.webm'
